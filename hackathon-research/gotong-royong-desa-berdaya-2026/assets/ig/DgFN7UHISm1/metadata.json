@@ -1,0 +1,39 @@
+{
+  "shortcode": "DgFN7UHISm1",
+  "url": "https://www.instagram.com/p/DgFN7UHISm1/",
+  "typename": "GraphVideo",
+  "taken_at_utc": null,
+  "owner": {
+    "username": "dflabs_",
+    "full_name": "",
+    "followers": 220
+  },
+  "coauthors": [],
+  "tagged_users": [],
+  "mentions_in_caption": [],
+  "hashtags": [
+    "AI",
+    "AIagents",
+    "DFLabs"
+  ],
+  "urls_in_caption": [],
+  "likes": 13,
+  "comments": 0,
+  "slide_count": 1,
+  "caption": "So much to do, so little time. Lucky us, we've got bots! 🤖\n\nWant to start? Talk to us. Link in bio.\n\n#AIagents #AI #DFLabs",
+  "slides": [
+    {
+      "index": 1,
+      "shortcode": "DgFN7UHISm1",
+      "is_video": true,
+      "dimensions": {
+        "height": 1280,
+        "width": 720
+      },
+      "accessibility_caption": null,
+      "display_url": "https://instagram.fjog3-1.fna.fbcdn.net/v/t51.82787-15/925673760_2642732042857867_1551630149290979626_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ig_cache_key=NDAzNjY5Mzg5MTY1NTczOTgyOQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNMSVBTLnhwaWRyLjcyMC5zZHIudmlkZW9fdXNlcl91cGxvYWRlZF90aHVtYm5haWwuQzMuSyJ9&_nc_ohc=X97OLeVcbp8Q7kNvwHfZLLE&_nc_oc=AdojAtGHTYl-PgjUpCORA6QmXpg7bVEb-DpI3f91b-vx2gsFrzmL10mG8CwcUaAVnbo&_nc_zt=23&_nc_ht=instagram.fjog3-1.fna&_nc_gid=3Kyzzp-Y1lNcYM1khfeOcw&_nc_ss=79b02&_nc_ct=FQQ1Ciw8FQgVDCUEAAAA&oh=00_AQWjp_yhen0HEBsvFXffn1zLp8__xuiAnoVesq4i96GP-g&oe=6B1CC769",
+      "video_url": null,
+      "local_image": "/home/faiz/hackaton/dflabs/hackathon-research/gotong-royong-desa-berdaya-2026/assets/ig/DgFN7UHISm1/slide_01.jpg"
+    }
+  ]
+}
