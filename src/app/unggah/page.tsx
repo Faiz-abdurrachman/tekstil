@@ -504,7 +504,7 @@ export default function UnggahPage() {
               {
                 label: "Pakai Sampel Sogan (Uji Cepat)",
                 onClick: async () => {
-                  await handleUseDemoSample("/samples/wahyu-tumurun-sogan.jpg", "");
+                  await handleUseDemoSample("/samples/wahyu-tumurun.jpg", "");
                   setStep("input");
                 },
               },
