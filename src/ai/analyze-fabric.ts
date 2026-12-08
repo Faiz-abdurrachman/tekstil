@@ -115,6 +115,25 @@ function buildLocalFallback(input: AnalyzeFabricInput): FabricAnalysisResponse {
   };
 }
 
+// Circuit-breaker cooldown for models experiencing Google peak-hour 503/timeout spikes
+const visionModelCooldown: Record<string, number> = {};
+
+function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`TIMEOUT_503:${label}`)), ms);
+    promise.then(
+      (val) => {
+        clearTimeout(timer);
+        resolve(val);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      }
+    );
+  });
+}
+
 export async function analyzeFabricWithGemini(
   input: AnalyzeFabricInput
 ): Promise<FabricAnalysisResponse> {
@@ -135,40 +154,80 @@ export async function analyzeFabricWithGemini(
   const { mimeType, base64 } = parseDataUrl(input.image_base64);
   const ai = getGeminiClient();
 
-  const response = await ai.models.generateContent({
-    model: getVisionModel(),
-    contents: [
-      {
-        role: "user",
-        parts: [
-          { text: promptText },
-          {
-            inlineData: {
-              mimeType,
-              data: base64,
-            },
-          },
-        ],
-      },
-    ],
-    config: {
-      temperature: version === "v2" ? 0.15 : 0.6,
-      responseMimeType: "application/json",
-      responseSchema: FABRIC_RESPONSE_SCHEMA,
-    },
-  });
+  // Resilient multi-model fallback chain with circuit-breaker cooldown
+  const allCandidates = Array.from(
+    new Set([
+      getVisionModel(),
+      "gemini-2.5-flash",
+      "gemini-3-flash-preview",
+      "gemini-3.5-flash",
+      "gemini-3.6-flash",
+    ])
+  );
+  let lastErr: unknown;
 
-  const text = response.text;
-  if (!text) {
-    throw new Error("Empty JSON response from Gemini Vision.");
+  for (let pass = 0; pass < 2; pass++) {
+    const now = Date.now();
+    const healthy = allCandidates.filter((m) => (visionModelCooldown[m] ?? 0) <= now);
+    const modelsToTry = healthy.length > 0 ? healthy : allCandidates;
+
+    for (const model of modelsToTry) {
+      try {
+        const response = await withTimeout(
+          ai.models.generateContent({
+            model,
+            contents: [
+              {
+                role: "user",
+                parts: [
+                  { text: promptText },
+                  {
+                    inlineData: {
+                      mimeType,
+                      data: base64,
+                    },
+                  },
+                ],
+              },
+            ],
+            config: {
+              temperature: version === "v2" ? 0.15 : 0.6,
+              responseMimeType: "application/json",
+              responseSchema: FABRIC_RESPONSE_SCHEMA,
+            },
+          }),
+          18000,
+          model
+        );
+
+        const text = response.text;
+        if (!text) throw new Error("Empty JSON response from Gemini Vision.");
+
+        const parsed = JSON.parse(text) as RawGeminiFabricPayload;
+        return applyFabricGuardrails(parsed, {
+          length_cm: input.length_cm,
+          width_cm: input.width_cm,
+          dye_type: input.dye_type,
+          user_motif_hint: input.user_motif_hint,
+          prompt_version: version,
+        });
+      } catch (err) {
+        lastErr = err;
+        const msg = err instanceof Error ? err.message : String(err);
+        const retryNextModel =
+          /503|UNAVAILABLE|429|RESOURCE_EXHAUSTED|404|NOT_FOUND|TIMEOUT_503|overloaded/i.test(msg);
+        if (retryNextModel) {
+          visionModelCooldown[model] = Date.now() + 3 * 60_000;
+          continue;
+        }
+        break;
+      }
+    }
+
+    if (pass === 0) {
+      await new Promise((r) => setTimeout(r, 2500));
+    }
   }
 
-  const parsed = JSON.parse(text) as RawGeminiFabricPayload;
-  return applyFabricGuardrails(parsed, {
-    length_cm: input.length_cm,
-    width_cm: input.width_cm,
-    dye_type: input.dye_type,
-    user_motif_hint: input.user_motif_hint,
-    prompt_version: version,
-  });
+  throw lastErr instanceof Error ? lastErr : new Error("Gemini Vision gagal memproses foto.");
 }

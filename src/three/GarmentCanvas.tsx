@@ -26,6 +26,8 @@ interface GarmentCanvasProps {
   textureUrl: string;
   config: RekaConfig;
   autoRotate?: boolean;
+  hideShadows?: boolean;
+  interactive?: boolean;
   className?: string;
 }
 
@@ -68,7 +70,17 @@ function CameraAndCaptureBridge({
 }
 
 export const GarmentCanvas = forwardRef<GarmentCanvasHandle, GarmentCanvasProps>(
-  function GarmentCanvas({ textureUrl, config, autoRotate = false, className = "" }, ref) {
+  function GarmentCanvas(
+    {
+      textureUrl,
+      config,
+      autoRotate = false,
+      hideShadows = false,
+      interactive = true,
+      className = "",
+    },
+    ref
+  ) {
     const meta = getGarmentMeta(config.model_type);
     const controlsRef = useRef<OrbitControlsImpl | null>(null);
     const canvasDomRef = useRef<HTMLCanvasElement | null>(null);
@@ -120,19 +132,18 @@ export const GarmentCanvas = forwardRef<GarmentCanvasHandle, GarmentCanvasProps>
       <div className={`relative h-full w-full overflow-hidden rounded-2xl bg-[#F1EAE0] ${className}`}>
         <WebGLErrorBoundary fallback={fallback2D}>
           <Canvas
-            shadows
-            dpr={[1, 2]}
+            shadows={!hideShadows}
+            dpr={hideShadows ? 3 : [1, 2]}
             camera={{ position: [0, 0.08, meta.cameraZ], fov: 36 }}
             gl={{ preserveDrawingBuffer: true, antialias: true, alpha: true }}
           >
-            <color attach="background" args={["#F1EAE0"]} />
-            {/* Soft gallery textile lighting rig — matte cotton feel without plastic sheen */}
-            <ambientLight intensity={0.85} color="#FFF9F2" />
+            {/* Transparent WebGL clear color so captureCurrent() exports crisp alpha PNG for Full-Body Try-On! */}
+            <ambientLight intensity={0.88} color="#FFF9F2" />
             <directionalLight
               position={[2.2, 3.0, 2.8]}
               intensity={1.15}
               color="#FFF6EA"
-              castShadow
+              castShadow={!hideShadows}
             />
             <directionalLight position={[-2.4, 1.8, 1.8]} intensity={0.55} color="#EBF2FA" />
             <directionalLight position={[0.0, 2.0, -2.8]} intensity={0.45} color="#FFF3E0" />
@@ -142,27 +153,31 @@ export const GarmentCanvas = forwardRef<GarmentCanvasHandle, GarmentCanvasProps>
                 textureUrl={textureUrl}
                 config={config}
                 autoRotate={autoRotate}
-                forcedAngleY={forcedAngleY}
+                forcedAngleY={interactive ? forcedAngleY : 0}
               />
-              <ContactShadows
-                position={[0, -0.58, 0]}
-                opacity={0.28}
-                scale={2.4}
-                blur={2.4}
-                far={1.4}
-                color="#3D2516"
-              />
+              {!hideShadows && (
+                <ContactShadows
+                  position={[0, -0.58, 0]}
+                  opacity={0.28}
+                  scale={2.4}
+                  blur={2.4}
+                  far={1.4}
+                  color="#3D2516"
+                />
+              )}
             </Suspense>
 
-            <OrbitControls
-              ref={controlsRef}
-              enablePan={false}
-              minDistance={0.85}
-              maxDistance={2.8}
-              minPolarAngle={Math.PI * 0.22}
-              maxPolarAngle={Math.PI * 0.78}
-              dampingFactor={0.08}
-            />
+            {interactive && (
+              <OrbitControls
+                ref={controlsRef}
+                enablePan={false}
+                minDistance={0.85}
+                maxDistance={2.8}
+                minPolarAngle={Math.PI * 0.22}
+                maxPolarAngle={Math.PI * 0.78}
+                dampingFactor={0.08}
+              />
+            )}
 
             <CameraAndCaptureBridge
               cameraZ={meta.cameraZ}

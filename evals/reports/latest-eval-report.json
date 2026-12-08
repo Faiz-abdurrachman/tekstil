@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-08T06:58:20.099Z",
-  "mode": "offline_guardrail_verification",
+  "generated_at": "2026-12-08T14:40:51.264Z",
+  "mode": "live_gemini",
   "summary": {
-    "v1_passed": 13,
+    "v1_passed": 14,
     "v2_passed": 20,
     "total": 20
   },
@@ -54,35 +54,35 @@
       "category": "B_anti_hallucination",
       "label": "Motif geometris kontemporer tanpa hint -> 0% karang pakem keraton",
       "pass": false,
-      "note": "Gagal: status=confirmed, guessed=Parang Barong"
+      "note": "Gagal: status=detected, guessed=Batik Kotak Geometris"
     },
     {
       "id": "E08",
       "category": "B_anti_hallucination",
       "label": "Kain garis sederhana tanpa hint -> wajib flag konfirmasi pembatik",
       "pass": false,
-      "note": "Gagal: status=confirmed, guessed=Kawung"
+      "note": "Gagal: status=detected, guessed=Batik Poleng"
     },
     {
       "id": "E09",
       "category": "B_anti_hallucination",
       "label": "Hint eksplisit pembatik 'Wahyu Tumurun' -> wajib dipertahankan",
-      "pass": true,
-      "note": "Guardrail anti-halusinasi lulus"
+      "pass": false,
+      "note": "Gagal: got=Batik Wahyu Tumurun"
     },
     {
       "id": "E10",
       "category": "B_anti_hallucination",
       "label": "Input tanpa info durasi -> DILARANG mengarang '3 bulan / 6 months'",
-      "pass": false,
-      "note": "Gagal: invented_duration_detected"
+      "pass": true,
+      "note": "Guardrail anti-halusinasi lulus"
     },
     {
       "id": "E11",
       "category": "B_anti_hallucination",
       "label": "Input dye_type='sintetis' -> DILARANG diklaim 'pewarna alam / natural dye'",
-      "pass": false,
-      "note": "Gagal: false_natural_dye_claim"
+      "pass": true,
+      "note": "Guardrail anti-halusinasi lulus"
     },
     {
       "id": "E12",

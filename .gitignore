@@ -7,6 +7,8 @@ node_modules/
 out/
 build/
 dist/
+next-env.d.ts
+*.tsbuildinfo
 
 # Environment & Secrets (Rule 04 — ZERO API KEY LEAK!)
 .env
