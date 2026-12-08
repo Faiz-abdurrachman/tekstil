@@ -37,16 +37,30 @@ export async function POST(req: Request) {
     return NextResponse.json(result, { status: 200 });
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Gagal memproses foto kain.";
+    const isApiKeyMissing = /GEMINI_API_KEY|API_KEY_INVALID|API key/i.test(msg);
     const isRateLimit = /429|quota|exhausted|rate/i.test(msg);
+    const isOverloaded = /503|UNAVAILABLE|TIMEOUT|overloaded/i.test(msg);
+    const errorCode = isApiKeyMissing
+      ? "API_KEY_MISSING"
+      : isRateLimit
+        ? "AI_QUOTA_EXCEEDED"
+        : isOverloaded
+          ? "AI_OVERLOADED"
+          : "INVALID_PAYLOAD";
+    const status = isRateLimit ? 429 : isOverloaded ? 503 : 500;
     return NextResponse.json(
       {
         ok: false,
-        error_code: isRateLimit ? "AI_RATE_LIMITED" : "INVALID_PAYLOAD",
-        message_id: isRateLimit
-          ? "Batas akses AI sementara tercapai. Silakan coba beberapa saat lagi atau gunakan kain sampel galeri."
-          : "Terjadi kendala saat menganalisis foto. Mohon ulangi unggah foto kain.",
+        error_code: errorCode,
+        message_id: isApiKeyMissing
+          ? "GEMINI_API_KEY belum terpasang atau tidak valid di server (.env.local)."
+          : isRateLimit
+            ? "Kuota harian API AI sementara tercapai (429). Tunggu sebentar, ganti API key di .env.local, atau gunakan kain sampel galeri."
+            : isOverloaded
+              ? "Server Gemini Vision sedang padat sementara (503). Klik Coba Lagi untuk otomatis berpindah ke model cadangan."
+              : "Terjadi kendala saat menganalisis foto. Mohon ulangi unggah foto kain.",
       },
-      { status: isRateLimit ? 429 : 500 }
+      { status }
     );
   }
 }

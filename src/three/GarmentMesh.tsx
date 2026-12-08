@@ -167,8 +167,20 @@ export function GarmentMesh({
     });
   }, [clonedScene, materials]);
 
+  const targetFitScale = useMemo<[number, number, number]>(() => {
+    if (config.fit_style === "slim") return [0.91, 0.99, 0.92];
+    if (config.fit_style === "relaxed") return [1.09, 1.03, 1.07];
+    return [1.0, 1.0, 1.0];
+  }, [config.fit_style]);
+
   useFrame((_, delta) => {
     if (!groupRef.current) return;
+    // Smoothly morph 3D garment silhouette when switching Slim Fit / Regular / Relaxed
+    const lerpAlpha = Math.min(1, delta * 9);
+    groupRef.current.scale.x += (targetFitScale[0] - groupRef.current.scale.x) * lerpAlpha;
+    groupRef.current.scale.y += (targetFitScale[1] - groupRef.current.scale.y) * lerpAlpha;
+    groupRef.current.scale.z += (targetFitScale[2] - groupRef.current.scale.z) * lerpAlpha;
+
     if (forcedAngleY !== null) {
       groupRef.current.rotation.y = forcedAngleY;
     } else if (autoRotate) {

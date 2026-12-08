@@ -10,6 +10,7 @@ const TechPackSchema = z.object({
   fabric_id: z.string().regex(FABRIC_ID_REGEX),
   tailor_id: z.string().max(48).default("tlr_wkr_01"),
   model_type: z.enum(["kemeja_panjang", "kemeja_pendek", "outer_modern", "tunik_dress"]),
+  fit_style: z.enum(["slim", "regular", "relaxed"]).optional().default("regular"),
   size_mode: z.enum(["standard", "custom"]).default("standard"),
   size_code: z.enum(["S", "M", "L", "XL", "XXL"]).default("L"),
   measurements_cm: z
@@ -52,6 +53,7 @@ export async function POST(req: Request) {
     const tailor = SAMPLE_TAILORS.find((t) => t.id === d.tailor_id) ?? SAMPLE_TAILORS[0];
     const cutting = calculateFabricCutting({
       model_type: d.model_type,
+      fit_style: d.fit_style,
       fabric_length_cm: fabric.length_cm,
       fabric_width_cm: fabric.width_cm,
       size_mode: d.size_mode,
@@ -73,6 +75,7 @@ export async function POST(req: Request) {
       tailor,
       reka: {
         model_type: d.model_type,
+        fit_style: d.fit_style,
         uv_offset_x: d.uv_offset_x,
         uv_offset_y: d.uv_offset_y,
         uv_scale: d.uv_scale,

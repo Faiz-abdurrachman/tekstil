@@ -3,6 +3,7 @@ import type {
   CuttingCalculationResult,
   CuttingStatus,
   CuttingSuggestion,
+  FitStyle,
   GarmentModelType,
   GarmentSizeCode,
 } from "./types";
@@ -11,6 +12,18 @@ import type {
  * 100% DETERMINISTIC CUTTING & SANGGIT ENGINE (0% AI / LLM MATH!)
  * Mengacu pada standar konveksi kain batik tulis lembaran lebar 110-115 cm.
  */
+
+export const FIT_LABELS: Record<FitStyle, { id: string; en: string; deltaLabel: string }> = {
+  slim: { id: "Slim Fit", en: "Slim Fit", deltaLabel: "-5 cm" },
+  regular: { id: "Regular", en: "Regular Fit", deltaLabel: "Standar" },
+  relaxed: { id: "Relaxed / Longgar", en: "Relaxed Fit", deltaLabel: "+15 cm" },
+};
+
+export const FIT_EXTRA_CM: Record<FitStyle, number> = {
+  slim: -5,
+  regular: 0,
+  relaxed: 15,
+};
 
 export const MODEL_LABELS: Record<GarmentModelType, { id: string; short: string; en: string }> = {
   kemeja_panjang: {
@@ -73,6 +86,7 @@ function classifyDelta(deltaCm: number): CuttingStatus {
 function computeRaw(input: CuttingCalculationInput) {
   let effectiveSize: GarmentSizeCode = input.size_code;
   let customExtraCm = 0;
+  const fitStyle: FitStyle = input.fit_style ?? "regular";
 
   if (input.size_mode === "custom" && input.custom_measurements) {
     const { chest_cm, length_cm, sleeve_cm } = input.custom_measurements;
@@ -88,13 +102,14 @@ function computeRaw(input: CuttingCalculationInput) {
   }
 
   const baseCm = BASE_REQUIREMENT_CM[input.model_type][effectiveSize];
+  const fitExtraCm = FIT_EXTRA_CM[fitStyle];
   const widthCorrectionCm = input.fabric_width_cm < 110 ? 15 : 0;
   const sanggitExtraCm = input.sanggit_enabled ? SANGGIT_EXTRA_CM[input.model_type] : 0;
   const comboSavingCm = input.combo_solid_enabled ? COMBO_SOLID_SAVING_CM[input.model_type] : 0;
 
   const requiredCm = Math.max(
     120,
-    baseCm + customExtraCm + widthCorrectionCm + sanggitExtraCm - comboSavingCm
+    baseCm + fitExtraCm + customExtraCm + widthCorrectionCm + sanggitExtraCm - comboSavingCm
   );
   const deltaCm = input.fabric_length_cm - requiredCm;
   const status = classifyDelta(deltaCm);
@@ -102,7 +117,9 @@ function computeRaw(input: CuttingCalculationInput) {
   return {
     status,
     effectiveSize,
+    fitStyle,
     baseCm,
+    fitExtraCm,
     customExtraCm,
     widthCorrectionCm,
     sanggitExtraCm,
@@ -187,7 +204,9 @@ export function calculateFabricCutting(
   return {
     status: res.status,
     effective_size: res.effectiveSize,
+    fit_style: res.fitStyle,
     base_cm: res.baseCm,
+    fit_extra_cm: res.fitExtraCm,
     custom_extra_cm: res.customExtraCm,
     width_correction_cm: res.widthCorrectionCm,
     sanggit_extra_cm: res.sanggitExtraCm,

@@ -21,10 +21,12 @@ import {
 } from "lucide-react";
 import { TopNav } from "@/components/TopNav";
 import { JellyButton, LiquidTabBar } from "@/components/ui/LiquidPrimitives";
-import { calculateFabricCutting, MODEL_LABELS } from "@/core/cutting-engine";
+import { SystemAlertCard } from "@/components/ui/SystemAlertCard";
+import { calculateFabricCutting, FIT_LABELS, MODEL_LABELS } from "@/core/cutting-engine";
 import { formatTailorWaMessage } from "@/core/wa-formatter";
 import type {
   FabricItem,
+  FitStyle,
   GarmentModelType,
   GarmentSizeCode,
   RekaConfig,
@@ -32,6 +34,7 @@ import type {
   WaLanguage,
 } from "@/core/types";
 import { SAMPLE_TAILORS } from "@/data/sample-partners";
+import { classifyClientError, type SystemErrorCode } from "@/lib/error-guide";
 import { JELLY_SPRING, jellyPillProps } from "@/lib/jelly";
 import { COMBO_SOLID_SWATCHES, GARMENT_MODELS } from "@/three/model-registry";
 import type { GarmentCanvasHandle } from "@/three/GarmentCanvas";
@@ -67,11 +70,15 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
     (searchParams.get("model") as GarmentModelType) ||
     fabric.recommended_models[0] ||
     "kemeja_panjang";
+  const rawFit = searchParams.get("fit");
+  const initialFit: FitStyle =
+    rawFit === "slim" || rawFit === "relaxed" || rawFit === "regular" ? rawFit : "regular";
 
   const [reka, setReka] = useState<RekaConfig>({
     model_type: GARMENT_MODELS.some((m) => m.type === initialModel)
       ? initialModel
       : "kemeja_panjang",
+    fit_style: initialFit,
     uv_offset_x: Number(searchParams.get("ox") ?? 0),
     uv_offset_y: Number(searchParams.get("oy") ?? 0),
     uv_scale: Number(searchParams.get("sc") ?? 1.15),
@@ -94,6 +101,8 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
   const [tgFeedback, setTgFeedback] = useState<{
     type: "sent" | "share" | "error";
     text: string;
+    errorCode?: SystemErrorCode;
+    shareUrl?: string;
   } | null>(null);
 
   // 100% DETERMINISTIC CALCULATION (0ms offline, 0% AI!)
@@ -101,6 +110,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
     () =>
       calculateFabricCutting({
         model_type: reka.model_type,
+        fit_style: reka.fit_style ?? "regular",
         fabric_length_cm: fabric.length_cm * orderSheets,
         fabric_width_cm: fabric.width_cm,
         size_mode: sizeMode,
@@ -114,6 +124,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
       }),
     [
       reka.model_type,
+      reka.fit_style,
       reka.sanggit_enabled,
       reka.combo_solid_enabled,
       fabric.length_cm,
@@ -247,7 +258,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
       const lines = [
         `Motif: ${fabric.motif_name}`,
         `Kain: ${fabric.length_cm * orderSheets} × ${fabric.width_cm} cm (${orderSheets} lbr)`,
-        `Model: ${MODEL_LABELS[reka.model_type].id}`,
+        `Model: ${MODEL_LABELS[reka.model_type].id} (${FIT_LABELS[reka.fit_style ?? "regular"].id})`,
         `Ukuran: ${sizeMode === "custom" ? `Kustom (${cutting.effective_size})` : sizeCode}`,
         `Pola Sanggit: ${reka.sanggit_enabled ? "YA (+ekstra simetri)" : "Tidak"}`,
         `Kombinasi Polos: ${reka.combo_solid_enabled ? `YA (${reka.combo_color_hex})` : "Full Batik"}`,
@@ -330,6 +341,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
           fabric_id: fabric.id,
           tailor_id: tailorId,
           model_type: reka.model_type,
+          fit_style: reka.fit_style ?? "regular",
           order_sheets: orderSheets,
           size_mode: sizeMode,
           size_code: sizeCode,
@@ -349,7 +361,11 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
       });
       const data = await resp.json();
       if (!data.ok) {
-        setTgFeedback({ type: "error", text: data.message_id || "Gagal mengirim ke Telegram." });
+        setTgFeedback({
+          type: "error",
+          errorCode: "TELEGRAM_UNAVAILABLE",
+          text: data.message_id || "Gagal mengirim Tech Pack ke Telegram.",
+        });
         return;
       }
       if (data.mode === "bot_sent") {
@@ -357,12 +373,18 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
       } else if (data.telegram_share_url) {
         setTgFeedback({
           type: "share",
-          text: "Membuka Telegram Share Link (pasang TELEGRAM_BOT_TOKEN & TELEGRAM_TAILOR_CHAT_ID di .env.local untuk kirim foto 3D otomatis ke grup penjahit).",
+          errorCode: "TELEGRAM_UNAVAILABLE",
+          shareUrl: data.telegram_share_url,
+          text: "Bot Telegram belum aktif penuh — pesanan siap dibuka langsung lewat Telegram Share Link atau WhatsApp.",
         });
         window.open(data.telegram_share_url, "_blank", "noopener,noreferrer");
       }
-    } catch {
-      setTgFeedback({ type: "error", text: "Koneksi gagal saat menghubungi layanan Telegram." });
+    } catch (err) {
+      setTgFeedback({
+        type: "error",
+        errorCode: classifyClientError(err),
+        text: "Koneksi gagal saat menghubungi layanan Telegram.",
+      });
     } finally {
       setTgSending(false);
     }
@@ -579,6 +601,31 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
                   )}
                 </div>
 
+                {/* Gaya Jatuh Potongan (Fit) — synced with 3D & cutting math */}
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="text-xs font-semibold tracking-wide text-[#5A4A3F]">
+                      Gaya Jatuh Potongan (Fit)
+                    </label>
+                    <span className="font-mono-num text-[11px] font-semibold text-[#1E3A5F]">
+                      {FIT_LABELS[reka.fit_style ?? "regular"].deltaLabel}
+                    </span>
+                  </div>
+                  <div className="mt-2">
+                    <LiquidTabBar
+                      layoutId="jahitFitBubble"
+                      fullWidth
+                      activeId={reka.fit_style ?? "regular"}
+                      onChange={(f) => setReka((p) => ({ ...p, fit_style: f as FitStyle }))}
+                      tabs={[
+                        { id: "slim", label: "Slim Fit (-5 cm)", mobileLabel: "Slim -5" },
+                        { id: "regular", label: "Regular", mobileLabel: "Regular" },
+                        { id: "relaxed", label: "Relaxed (+15 cm)", mobileLabel: "Relaxed +15" },
+                      ]}
+                    />
+                  </div>
+                </div>
+
                 {/* Toggles */}
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className="liquid-subcard flex cursor-pointer items-center justify-between px-3.5 py-3">
@@ -645,6 +692,19 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
                     <span className="rounded-full border border-white/80 bg-white/85 px-3 py-1">
                       Dasar {cutting.effective_size}: {cutting.base_cm} cm
                     </span>
+                    {cutting.fit_extra_cm !== 0 && (
+                      <span
+                        className={`rounded-full border border-white/80 bg-white/85 px-3 py-1 ${
+                          cutting.fit_extra_cm < 0 ? "text-[#1F7A4C]" : "text-[#9C5525]"
+                        }`}
+                      >
+                        Fit {FIT_LABELS[cutting.fit_style].id}:{" "}
+                        {cutting.fit_extra_cm > 0
+                          ? `+${cutting.fit_extra_cm}`
+                          : cutting.fit_extra_cm}{" "}
+                        cm
+                      </span>
+                    )}
                     {cutting.sanggit_extra_cm > 0 && (
                       <span className="rounded-full border border-white/80 bg-white/85 px-3 py-1">
                         Sanggit: +{cutting.sanggit_extra_cm} cm
@@ -803,19 +863,35 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
                   </JellyButton>
                 </div>
 
-                {tgFeedback && (
-                  <p
-                    className={`rounded-2xl px-4 py-2.5 text-xs font-medium ${
-                      tgFeedback.type === "sent"
-                        ? "jelly-badge-mint"
-                        : tgFeedback.type === "share"
-                          ? "jelly-badge-indigo"
-                          : "jelly-badge-danger"
-                    }`}
-                  >
-                    {tgFeedback.text}
-                  </p>
-                )}
+                {tgFeedback &&
+                  (tgFeedback.type === "sent" ? (
+                    <p className="jelly-badge-mint rounded-2xl px-4 py-2.5 text-xs font-medium">
+                      {tgFeedback.text}
+                    </p>
+                  ) : (
+                    <SystemAlertCard
+                      compact
+                      code={tgFeedback.errorCode || "TELEGRAM_UNAVAILABLE"}
+                      customExplanation={tgFeedback.text}
+                      actions={[
+                        ...(tgFeedback.shareUrl
+                          ? [
+                              {
+                                label: "Buka Telegram Share Link",
+                                variant: "primary" as const,
+                                onClick: () =>
+                                  window.open(tgFeedback.shareUrl, "_blank", "noopener,noreferrer"),
+                              },
+                            ]
+                          : []),
+                        {
+                          label: "Coba Kirim Ulang",
+                          onClick: handleSendTelegram,
+                          disabled: tgSending,
+                        },
+                      ]}
+                    />
+                  ))}
 
                 <JellyButton
                   variant="glass"

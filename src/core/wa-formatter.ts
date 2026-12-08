@@ -1,4 +1,4 @@
-import { MODEL_LABELS } from "./cutting-engine";
+import { FIT_LABELS, MODEL_LABELS } from "./cutting-engine";
 import type {
   CuttingCalculationResult,
   FabricItem,
@@ -27,6 +27,7 @@ export function formatTailorWaMessage(payload: WaOrderPayload): {
 } {
   const { order_code, fabric, tailor, reka, cutting, size_label, language } = payload;
   const modelName = MODEL_LABELS[reka.model_type].id;
+  const fitLabel = FIT_LABELS[reka.fit_style ?? "regular"].id;
   const offsetX = `${Math.round(reka.uv_offset_x * 100)}%`;
   const offsetY = `${Math.round(reka.uv_offset_y * 100)}%`;
   const scalePct = `${Math.round(reka.uv_scale * 100)}%`;
@@ -62,7 +63,7 @@ export function formatTailorWaMessage(payload: WaOrderPayload): {
       `- Kode Pesanan: ${order_code}`,
       `- Kain: ${fabric.motif_name} (${fabric.code})`,
       `- Ukuran Kain: ${fabric.length_cm} x ${fabric.width_cm} cm (Pewarna ${fabric.dye_type})`,
-      `- Model Baju: ${modelName}`,
+      `- Model Baju: ${modelName} (${fitLabel})`,
       `- Ukuran Badan: ${size_label}`,
       `- Pola Sanggit: ${sanggitJv}`,
       `- Kombinasi Polos: ${comboJv}`,
@@ -79,7 +80,7 @@ export function formatTailorWaMessage(payload: WaOrderPayload): {
       `- Kode Pesanan: ${order_code}`,
       `- Kain: ${fabric.motif_name} (${fabric.code})`,
       `- Ukuran Kain: ${fabric.length_cm} x ${fabric.width_cm} cm (Pewarna ${fabric.dye_type})`,
-      `- Model Baju: ${modelName}`,
+      `- Model Baju: ${modelName} (${fitLabel})`,
       `- Ukuran Badan: ${size_label}`,
       `- Pola Sanggit: ${sanggitTextId}`,
       `- Kombinasi Polos: ${comboTextId}`,

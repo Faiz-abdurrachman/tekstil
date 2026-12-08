@@ -32,8 +32,10 @@ import {
   LiquidModal,
   LiquidTabBar,
 } from "@/components/ui/LiquidPrimitives";
+import { SystemAlertCard } from "@/components/ui/SystemAlertCard";
 import { compositeGarmentOnBody } from "@/core/body-composite";
-import type { FabricItem, GarmentModelType, RekaConfig } from "@/core/types";
+import type { FabricItem, FitStyle, GarmentModelType, PoseAngle, RekaConfig } from "@/core/types";
+import { classifyClientError, type SystemErrorCode } from "@/lib/error-guide";
 import { compressImageFileToDataUrl } from "@/lib/image-resize";
 import { JELLY_SPRING, jellyPillProps } from "@/lib/jelly";
 import { COMBO_SOLID_SWATCHES, GARMENT_MODELS } from "@/three/model-registry";
@@ -83,9 +85,11 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
   const [activeTab, setActiveTab] = useState<"3d" | "tryon" | "cerita">("3d");
   const [lang, setLang] = useState<"id" | "en">("id");
   const [autoRotate, setAutoRotate] = useState(false);
+  const [viewAngle3D, setViewAngle3D] = useState<PoseAngle | null>("front");
 
   const [config, setConfig] = useState<RekaConfig>({
     model_type: fabric.recommended_models[0] ?? "kemeja_panjang",
+    fit_style: "regular",
     uv_offset_x: 0,
     uv_offset_y: 0,
     uv_scale: 1.15,
@@ -98,26 +102,34 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
   const [qrModalOpen, setQrModalOpen] = useState(false);
   const [qrImg, setQrImg] = useState<string>("");
 
-  // Expert Ephemeral Full-Body Try-On state
+  // Expert Ephemeral Full-Body Try-On state (Multi-Angle + Neural VTON)
   const [buyerPhoto, setBuyerPhoto] = useState<string>("");
-  const [fitStyle, setFitStyle] = useState<"regular" | "slim" | "relaxed">("regular");
+  const [poseAngle, setPoseAngle] = useState<PoseAngle>("front");
   const [last3DSnap, setLast3DSnap] = useState<string>("");
   const [tryOnLoading, setTryOnLoading] = useState(false);
   const [tryOnResult, setTryOnResult] = useState<{
     image?: string;
-    mode?: "neural_image" | "vision_pose_3d_fitting";
+    mode?: "neural_vton" | "neural_image" | "vision_pose_3d_fitting";
     stylingAdvice?: string;
     fitNote?: string;
     notice?: string;
     badge?: string;
     modelUsed?: string;
     latencyMs?: number;
+    warningCode?: SystemErrorCode;
+    warningDetail?: string;
+    errorCode?: SystemErrorCode;
     error?: string;
   } | null>(null);
+
+  const fitStyle: FitStyle = config.fit_style ?? "regular";
+  const setFitStyle = (next: FitStyle) =>
+    setConfig((prev) => ({ ...prev, fit_style: next }));
 
   const jahitHref = useMemo(() => {
     const params = new URLSearchParams({
       model: config.model_type,
+      fit: config.fit_style ?? "regular",
       ox: String(config.uv_offset_x),
       oy: String(config.uv_offset_y),
       sc: String(config.uv_scale),
@@ -134,6 +146,12 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
       if (snap) setLast3DSnap(snap);
     }
     setActiveTab(next);
+  };
+
+  const handleSet3DAngle = (angle: PoseAngle) => {
+    setAutoRotate(false);
+    setViewAngle3D(angle);
+    canvasRef.current?.setPresetAngle(angle);
   };
 
   const openQrModal = async () => {
@@ -158,21 +176,32 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
       setBuyerPhoto(compressed);
       setTryOnResult(null);
     } catch {
-      // ignore unreadable file
+      setTryOnResult({
+        errorCode: "INVALID_PAYLOAD",
+        error: "Berkas gambar tidak dapat dibaca. Pilih foto JPG/PNG/WebP standar.",
+      });
     }
   };
 
   const handleLoadDemoModel = async (samplePath: string, suggestedCut: GarmentModelType) => {
-    const res = await fetch(samplePath);
-    const blob = await res.blob();
-    const dataUrl = await new Promise<string>((resolve) => {
-      const r = new FileReader();
-      r.onload = () => resolve(String(r.result));
-      r.readAsDataURL(blob);
-    });
-    setBuyerPhoto(dataUrl);
-    setConfig((p) => ({ ...p, model_type: suggestedCut }));
-    setTryOnResult(null);
+    try {
+      const res = await fetch(samplePath);
+      const blob = await res.blob();
+      const dataUrl = await new Promise<string>((resolve) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result));
+        r.readAsDataURL(blob);
+      });
+      setBuyerPhoto(dataUrl);
+      setPoseAngle("front");
+      setConfig((p) => ({ ...p, model_type: suggestedCut }));
+      setTryOnResult(null);
+    } catch (err) {
+      setTryOnResult({
+        errorCode: classifyClientError(err),
+        error: "Gagal memuat foto sampel. Pastikan server lokal aktif.",
+      });
+    }
   };
 
   const handleClearBuyerPhoto = () => {
@@ -185,23 +214,26 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
     if (!tryOnResult?.image) return;
     const a = document.createElement("a");
     a.href = tryOnResult.image;
-    a.download = `REKA-KAIN-TryOn-${fabric.code}-${config.model_type}.png`;
+    a.download = `REKA-KAIN-TryOn-${fabric.code}-${config.model_type}-${fitStyle}-${poseAngle}.png`;
     a.click();
   };
 
-  const handleRunTryOn = async () => {
+  const handleRunTryOn = async (preferredEngine: "auto" | "leffa" | "idm_vton" = "auto") => {
     if (!buyerPhoto) return;
     setTryOnLoading(true);
     setTryOnResult(null);
     try {
-      // Wait two animation frames so any newly selected cut / Sanggit / Combo is rendered sharply
       await new Promise<void>((resolve) =>
         requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
       );
-      const snap =
+      const transparentSnap =
         tryOnCanvasRef.current?.captureCurrent() ||
         canvasRef.current?.captureCurrent() ||
         last3DSnap ||
+        undefined;
+      const studioSnap =
+        tryOnCanvasRef.current?.captureStudioJpeg() ||
+        canvasRef.current?.captureStudioJpeg() ||
         undefined;
 
       const resp = await fetch("/api/try-on", {
@@ -214,10 +246,13 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
             : undefined,
           model_type: config.model_type,
           fit_style: fitStyle,
+          pose_angle: poseAngle,
+          preferred_engine: preferredEngine,
           sanggit_enabled: config.sanggit_enabled,
           combo_solid_enabled: config.combo_solid_enabled,
           combo_color_hex: config.combo_color_hex,
-          garment_snapshot_base64: snap,
+          garment_snapshot_base64: transparentSnap,
+          garment_studio_base64: studioSnap,
           buyer_photo_base64: buyerPhoto,
         }),
       });
@@ -225,9 +260,9 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
 
       let finalImage: string | undefined = data.result_image_data_url;
 
-      // TIER 2: Live Gemini Vision Pose Landmarks + Transparent 3D Tailored Batik Fitting
       if (data.ok && data.mode === "vision_pose_3d_fitting" && data.landmarks) {
-        const freshSnap = tryOnCanvasRef.current?.captureCurrent() || snap || last3DSnap;
+        const freshSnap =
+          tryOnCanvasRef.current?.captureCurrent() || transparentSnap || last3DSnap;
         if (freshSnap) {
           finalImage = await compositeGarmentOnBody({
             buyerPhotoUrl: buyerPhoto,
@@ -248,16 +283,22 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
         badge: data.transparency_badge,
         modelUsed: data.model_used,
         latencyMs: data.latency_ms,
+        warningCode: data.warning_code,
+        warningDetail: data.warning_detail,
+        errorCode: data.ok
+          ? undefined
+          : data.error_code || classifyClientError(null, resp.status),
         error: data.ok
           ? finalImage
             ? undefined
-            : "Model 3D belum selesai dimuat. Tunggu 1 detik lalu klik coba lagi."
+            : "Model 3D belum selesai dimuat. Tunggu 1 detik lalu klik Coba Lagi."
           : data.error_message,
       });
-    } catch {
+    } catch (err) {
       setTryOnResult({
+        errorCode: classifyClientError(err),
         error:
-          "Gagal menghubungi layanan simulasi. Gunakan Pratinjau 3D 360° yang berjalan langsung di browser.",
+          "Gagal menghubungi server Try-On. Pastikan server berjalan dan koneksi internet aktif.",
       });
     } finally {
       setTryOnLoading(false);
@@ -386,9 +427,28 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                     </motion.button>
                   </div>
 
-                  {/* Bottom hint */}
-                  <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/25 bg-[#1E1510]/72 px-3.5 py-1 text-[11px] font-medium text-[#FAF7F2] backdrop-blur-md">
-                    Geser untuk putar 360° · Cubit untuk zoom motif
+                  {/* Bottom quick angle dock: Depan · Samping · Belakang */}
+                  <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/30 bg-[#1E1510]/76 p-1 text-[11px] font-semibold text-[#FAF7F2] shadow-md backdrop-blur-md">
+                    {(
+                      [
+                        { id: "front", label: "Depan" },
+                        { id: "side", label: "Samping" },
+                        { id: "back", label: "Belakang" },
+                      ] as const
+                    ).map((ang) => (
+                      <button
+                        key={ang.id}
+                        type="button"
+                        onClick={() => handleSet3DAngle(ang.id)}
+                        className={`rounded-full px-3 py-1 transition ${
+                          viewAngle3D === ang.id
+                            ? "bg-white text-[#1E1510] shadow-sm"
+                            : "text-[#FAF7F2]/90 hover:bg-white/15"
+                        }`}
+                      >
+                        {ang.label}
+                      </button>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -432,11 +492,40 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                   </div>
                 </div>
 
+                {/* Live Fit Selector affecting 3D mesh, Try-On, and Yardage Calculator */}
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-semibold tracking-wide text-[#5A4A3F]">
+                      2. Gaya Jatuh Potongan (Fit)
+                    </p>
+                    <span className="font-mono-num text-[11px] font-semibold text-[#1E3A5F]">
+                      {fitStyle === "slim"
+                        ? "Ramping (-5 cm kain)"
+                        : fitStyle === "relaxed"
+                          ? "Longgar (+15 cm kain)"
+                          : "Standar (0 cm)"}
+                    </span>
+                  </div>
+                  <div className="mt-2">
+                    <LiquidTabBar
+                      layoutId="reka3dFitBubble"
+                      fullWidth
+                      activeId={fitStyle}
+                      onChange={setFitStyle}
+                      tabs={[
+                        { id: "slim", label: "Slim Fit", mobileLabel: "Slim" },
+                        { id: "regular", label: "Regular" },
+                        { id: "relaxed", label: "Relaxed" },
+                      ]}
+                    />
+                  </div>
+                </div>
+
                 {/* Motif Position & Scale Sliders */}
                 <div className="liquid-subcard space-y-3 p-4">
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-semibold tracking-wide text-[#5A4A3F]">
-                      2. Atur Letak Motif Sebelum Dipotong
+                      3. Atur Letak Motif Sebelum Dipotong
                     </p>
                     <button
                       type="button"
@@ -518,7 +607,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                 {/* Sanggit & Solid Combo Toggles */}
                 <div className="space-y-3">
                   <p className="text-xs font-semibold tracking-wide text-[#5A4A3F]">
-                    3. Teknik Jahit & Kombinasi
+                    4. Teknik Jahit & Kombinasi
                   </p>
 
                   <label className="liquid-subcard flex cursor-pointer items-start justify-between gap-3 p-3.5">
@@ -679,7 +768,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <p className="flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#9C5525]">
                             <Sparkles className="h-3.5 w-3.5" />
-                            Catatan Penjahit AI (Gemini Vision)
+                            Catatan Penjahit AI
                           </p>
                           {tryOnResult.modelUsed && (
                             <span className="jelly-badge-indigo font-mono-num rounded-full px-2.5 py-0.5 text-[10px] font-semibold">
@@ -785,16 +874,54 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
               )}
 
               {tryOnResult?.error && (
-                <div className="jelly-badge-danger rounded-2xl p-3.5 text-xs">
-                  {tryOnResult.error}
-                </div>
+                <SystemAlertCard
+                  code={tryOnResult.errorCode || "UNKNOWN_ERROR"}
+                  customExplanation={tryOnResult.error}
+                  actions={[
+                    {
+                      label: "Coba Lagi",
+                      variant: "primary",
+                      onClick: () => handleRunTryOn("auto"),
+                      disabled: tryOnLoading || !buyerPhoto,
+                    },
+                    {
+                      label: "Coba Engine Cadangan (IDM-VTON)",
+                      onClick: () => handleRunTryOn("idm_vton"),
+                      disabled: tryOnLoading || !buyerPhoto,
+                    },
+                    {
+                      label: "Buka 3D 360° (0% AI)",
+                      onClick: () => switchTab("3d"),
+                    },
+                  ]}
+                />
+              )}
+
+              {tryOnResult?.image && tryOnResult.warningCode && (
+                <SystemAlertCard
+                  compact
+                  code={tryOnResult.warningCode}
+                  customTitle="Menampilkan Mode Cadangan Cepat (GPU Neural VTON Sedang Antre)"
+                  actions={[
+                    {
+                      label: "Coba Engine VTON Lain (IDM-VTON)",
+                      variant: "primary",
+                      onClick: () => handleRunTryOn("idm_vton"),
+                      disabled: tryOnLoading,
+                    },
+                    {
+                      label: "Buka 3D 360° (Akurat 100%)",
+                      onClick: () => switchTab("3d"),
+                    },
+                  ]}
+                />
               )}
             </div>
 
-            {/* RIGHT PANEL: CUT, FIT, FABRIC COMBO & TRY-ON EXECUTION */}
+            {/* RIGHT PANEL: CUT, FIT, MULTI-ANGLE, FABRIC COMBO & TRY-ON EXECUTION */}
             <div className="liquid-glass p-5 lg:col-span-6">
               <div className="relative z-10 space-y-5">
-                {/* Dual Reference Strip: Input 2 (Raw Authentic Batik Cloth) + Input 3 (Live Transparent 3D Garment) */}
+                {/* Dual Reference Strip: Input 2 (Raw Authentic Batik Cloth) + Input 3 (Live 3D Garment matching angle & fit!) */}
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="liquid-subcard flex items-center gap-3 p-2.5">
                     <img
@@ -826,21 +953,22 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                         config={config}
                         hideShadows
                         interactive={false}
+                        fixedPoseAngle={poseAngle}
                         className="rounded-2xl"
                       />
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-[10px] font-bold tracking-wide text-[#1E3A5F]">
-                        Input 3 · Pola 3D Live
+                        Input 3 · Pola 3D ({poseAngle === "front" ? "Depan" : poseAngle === "side" ? "Samping" : "Belakang"})
                       </p>
                       <p className="mt-0.5 truncate text-xs font-bold text-[#1E1510]">
                         {GARMENT_MODELS.find((m) => m.type === config.model_type)?.shortLabel}
                       </p>
                       <p className="mt-0.5 text-[11px] text-[#5A4A3F]">
-                        {config.sanggit_enabled ? "Sanggit Aktif" : "Non-Sanggit"}
+                        Fit: {fitStyle === "slim" ? "Slim (-5cm)" : fitStyle === "relaxed" ? "Relaxed (+15cm)" : "Regular"}
                       </p>
                       <p className="text-[11px] text-[#5A4A3F]">
-                        {config.combo_solid_enabled ? "Kombinasi Polos" : "Full Batik"}
+                        {config.combo_solid_enabled ? "Kombinasi Polos" : config.sanggit_enabled ? "Full Batik · Sanggit" : "Full Batik"}
                       </p>
                     </div>
                   </div>
@@ -900,11 +1028,20 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                   </div>
                 </div>
 
-                {/* Fit Selector with Sliding Bubble */}
+                {/* Fit Selector with Sliding Bubble (Synced to 3D Mesh + Neural VTON + Yardage Calculator!) */}
                 <div>
-                  <p className="text-xs font-semibold tracking-wide text-[#5A4A3F]">
-                    2. Gaya Jatuh Potongan (Fit)
-                  </p>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-semibold tracking-wide text-[#5A4A3F]">
+                      2. Gaya Jatuh Potongan (Fit)
+                    </p>
+                    <span className="font-mono-num text-[11px] font-semibold text-[#1E3A5F]">
+                      {fitStyle === "slim"
+                        ? "Pas Badan (-5 cm kain)"
+                        : fitStyle === "relaxed"
+                          ? "Longgar (+15 cm kain)"
+                          : "Standar Nyaman"}
+                    </span>
+                  </div>
                   <div className="mt-2">
                     <LiquidTabBar
                       layoutId="tryOnFitBubble"
@@ -912,9 +1049,34 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                       activeId={fitStyle}
                       onChange={setFitStyle}
                       tabs={[
+                        { id: "slim", label: "Slim Fit", mobileLabel: "Slim" },
                         { id: "regular", label: "Regular" },
-                        { id: "slim", label: "Slim Fit" },
                         { id: "relaxed", label: "Relaxed" },
+                      ]}
+                    />
+                  </div>
+                </div>
+
+                {/* Multi-Angle Selector: Front / Side / Back */}
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-semibold tracking-wide text-[#5A4A3F]">
+                      3. Sudut Foto Badan Anda
+                    </p>
+                    <span className="text-[11px] text-[#5A4A3F]">
+                      Pola 3D otomatis berputar sesuai sudut
+                    </span>
+                  </div>
+                  <div className="mt-2">
+                    <LiquidTabBar
+                      layoutId="tryOnAngleBubble"
+                      fullWidth
+                      activeId={poseAngle}
+                      onChange={setPoseAngle}
+                      tabs={[
+                        { id: "front", label: "Tampak Depan", mobileLabel: "Depan" },
+                        { id: "side", label: "Tampak Samping", mobileLabel: "Samping" },
+                        { id: "back", label: "Tampak Belakang", mobileLabel: "Belakang" },
                       ]}
                     />
                   </div>
@@ -988,7 +1150,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                 <JellyButton
                   variant="primary"
                   disabled={!buyerPhoto || tryOnLoading}
-                  onClick={handleRunTryOn}
+                  onClick={() => handleRunTryOn("auto")}
                   className="h-12 w-full text-sm"
                 >
                   {tryOnLoading ? (
@@ -997,9 +1159,11 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                     <Sparkles className="h-4 w-4" />
                   )}
                   <span>
-                    {tryOnResult?.image
-                      ? "Coba Ulang dengan Potongan / Opsi Baru"
-                      : "Pakaikan Batik ke Foto Badan Saya"}
+                    {tryOnLoading
+                      ? "Memasangkan Batik Fotorealistik (~20–30 dtk)..."
+                      : tryOnResult?.image
+                        ? "Coba Ulang dengan Potongan / Sudut Baru"
+                        : "Pakaikan Batik ke Foto Badan Saya"}
                   </span>
                 </JellyButton>
 

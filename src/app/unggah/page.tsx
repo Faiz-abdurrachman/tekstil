@@ -22,9 +22,11 @@ import {
 } from "lucide-react";
 import { TopNav } from "@/components/TopNav";
 import { JellyButton, LiquidTabBar } from "@/components/ui/LiquidPrimitives";
+import { SystemAlertCard } from "@/components/ui/SystemAlertCard";
 import { dewarpFabricImageInBrowser } from "@/core/perspective-dewarp";
 import type { DyeType, FabricAnalysisResponse, FabricItem } from "@/core/types";
 import { SAMPLE_ARTISAN_GROUPS } from "@/data/sample-partners";
+import { classifyClientError, type SystemErrorCode } from "@/lib/error-guide";
 import { compressImageFileToDataUrl } from "@/lib/image-resize";
 import { JELLY_SPRING, jellyPillProps } from "@/lib/jelly";
 
@@ -51,7 +53,10 @@ export default function UnggahPage() {
 
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
-  const [publishError, setPublishError] = useState<string | null>(null);
+  const [publishError, setPublishError] = useState<{
+    code: SystemErrorCode;
+    message: string;
+  } | null>(null);
   const [analysis, setAnalysis] = useState<FabricAnalysisResponse | null>(null);
 
   // Editable human-verified fields (Step 04 Thomas Tatag)
@@ -96,8 +101,7 @@ export default function UnggahPage() {
     setMotifHint(hint);
   };
 
-  const handleAnalyze = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const runAnalysis = async () => {
     if (!rawImageUrl) return;
     setIsAnalyzing(true);
     setPublishError(null);
@@ -137,18 +141,26 @@ export default function UnggahPage() {
       setVerifiedStoryId(data.curation.story_id);
       setVerifiedStoryEn(data.curation.story_en);
       setStep("review");
-    } catch {
+    } catch (err) {
+      const code = classifyClientError(err);
       setAnalysis({
         ok: false,
         prompt_version: "v2",
-        error_code: "INVALID_PAYLOAD",
-        message_id: "Koneksi gagal saat menganalisis foto. Silakan coba lagi.",
-        tips_id: ["Pastikan koneksi internet aktif lalu ulangi."],
+        error_code: code === "BACKEND_UNREACHABLE" ? "BACKEND_UNREACHABLE" : "AI_OVERLOADED",
+        message_id:
+          code === "BACKEND_UNREACHABLE"
+            ? "Browser tidak bisa terhubung ke server backend saat menganalisis foto."
+            : "Koneksi gagal saat menganalisis foto. Silakan klik Coba Lagi.",
       });
       setStep("rejected");
     } finally {
       setIsAnalyzing(false);
     }
+  };
+
+  const handleAnalyze = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await runAnalysis();
   };
 
   const handleApproveAndPublish = async () => {
@@ -179,7 +191,10 @@ export default function UnggahPage() {
       });
       const data = await resp.json();
       if (!data.ok || !data.fabric) {
-        setPublishError(data.message_id || "Gagal menerbitkan kain. Periksa kembali isian.");
+        setPublishError({
+          code: resp.status === 400 ? "INVALID_PAYLOAD" : "PUBLISH_FAILED",
+          message: data.message_id || "Gagal menerbitkan kain. Periksa kembali isian.",
+        });
         return;
       }
 
@@ -195,8 +210,11 @@ export default function UnggahPage() {
       setShareUrl(liveShareUrl);
       setQrDataUrl(qr);
       setStep("published");
-    } catch {
-      setPublishError("Koneksi gagal saat menerbitkan kain. Silakan klik ulang.");
+    } catch (err) {
+      setPublishError({
+        code: classifyClientError(err),
+        message: "Koneksi ke server backend terputus saat menerbitkan kain.",
+      });
     } finally {
       setIsPublishing(false);
     }
@@ -459,45 +477,39 @@ export default function UnggahPage() {
           </form>
         )}
 
-        {/* STATE 1B: POLITE QUALITY REJECTION */}
+        {/* STATE 1B: ACTIONABLE QUALITY REJECTION / API DIAGNOSTIC */}
         {step === "rejected" && analysis && (
-          <div className="liquid-glass p-6">
-            <div className="relative z-10 space-y-5">
-              <div className="flex items-start gap-3">
-                <div className="jelly-badge-danger flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl">
-                  <AlertTriangle className="h-6 w-6" />
-                </div>
-                <div>
-                  <p className="text-xs font-bold tracking-wide text-[#B42318]">
-                    Validasi Foto AI ({analysis.error_code ?? "PERLU ULANG"})
-                  </p>
-                  <h2 className="font-editorial mt-0.5 text-xl font-semibold text-[#1E1510]">
-                    {analysis.message_id}
-                  </h2>
-                </div>
-              </div>
-
-              {analysis.tips_id && analysis.tips_id.length > 0 && (
-                <ul className="liquid-subcard space-y-2 p-4 text-sm text-[#5A4A3F]">
-                  {analysis.tips_id.map((tip) => (
-                    <li key={tip} className="flex items-start gap-2">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#1F7A4C]" />
-                      <span>{tip}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              <JellyButton
-                variant="primary"
-                onClick={() => setStep("input")}
-                className="h-12 w-full text-sm"
-              >
-                <Upload className="h-4 w-4" />
-                <span>Unggah / Foto Ulang Sekarang</span>
-              </JellyButton>
-            </div>
-          </div>
+          <SystemAlertCard
+            code={
+              analysis.error_code === "AI_RATE_LIMITED"
+                ? "AI_QUOTA_EXCEEDED"
+                : analysis.error_code || "INVALID_PAYLOAD"
+            }
+            customExplanation={analysis.message_id}
+            customTips={analysis.tips_id}
+            actions={[
+              {
+                label: "Unggah / Foto Ulang Sekarang",
+                variant: "primary",
+                onClick: () => setStep("input"),
+              },
+              {
+                label: "Coba Analisis Ulang",
+                onClick: () => {
+                  setStep("input");
+                  setTimeout(() => runAnalysis(), 50);
+                },
+                disabled: !rawImageUrl || isAnalyzing,
+              },
+              {
+                label: "Pakai Sampel Sogan (Uji Cepat)",
+                onClick: async () => {
+                  await handleUseDemoSample("/samples/wahyu-tumurun-sogan.jpg", "");
+                  setStep("input");
+                },
+              },
+            ]}
+          />
         )}
 
         {/* STATE 1C: MANDATORY HUMAN-IN-THE-LOOP REVIEW (Step 04 Thomas Tatag) */}
@@ -615,9 +627,19 @@ export default function UnggahPage() {
               </div>
 
               {publishError && (
-                <div className="rounded-2xl border border-[#B42318]/30 bg-[#FEF3F2]/90 px-4 py-3 text-xs font-medium text-[#7A271A]">
-                  {publishError}
-                </div>
+                <SystemAlertCard
+                  compact
+                  code={publishError.code}
+                  customExplanation={publishError.message}
+                  actions={[
+                    {
+                      label: "Coba Terbitkan Ulang",
+                      variant: "primary",
+                      onClick: handleApproveAndPublish,
+                      disabled: isPublishing,
+                    },
+                  ]}
+                />
               )}
 
               <div className="flex flex-col gap-3 sm:flex-row">

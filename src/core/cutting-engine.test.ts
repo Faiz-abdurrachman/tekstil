@@ -96,4 +96,31 @@ describe("Deterministic Cutting & Sanggit Engine (0% AI)", () => {
     expect(res.required_cm).toBe(271);
     expect(res.status).toBe("kurang");
   });
+
+  it("FitStyle deterministically adjusts required yardage (slim -5cm, regular 0cm, relaxed +15cm)", () => {
+    const base = {
+      model_type: "kemeja_panjang" as const,
+      fabric_length_cm: 225,
+      fabric_width_cm: 115,
+      size_mode: "standard" as const,
+      size_code: "L" as const,
+      sanggit_enabled: false,
+      combo_solid_enabled: false,
+    };
+    const slim = calculateFabricCutting({ ...base, fit_style: "slim" });
+    const reg = calculateFabricCutting({ ...base, fit_style: "regular" });
+    const relaxed = calculateFabricCutting({ ...base, fit_style: "relaxed" });
+
+    expect(slim.fit_extra_cm).toBe(-5);
+    expect(slim.required_cm).toBe(210);
+    expect(slim.status).toBe("cukup");
+
+    expect(reg.fit_extra_cm).toBe(0);
+    expect(reg.required_cm).toBe(215);
+    expect(reg.status).toBe("pas");
+
+    expect(relaxed.fit_extra_cm).toBe(15);
+    expect(relaxed.required_cm).toBe(230);
+    expect(relaxed.status).toBe("kurang");
+  });
 });

@@ -10,15 +10,23 @@ import React, {
 } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { ContactShadows, OrbitControls } from "@react-three/drei";
-import type { RekaConfig } from "@/core/types";
+import type { PoseAngle, RekaConfig } from "@/core/types";
 import { GarmentMesh } from "./GarmentMesh";
 import { getGarmentMeta } from "./model-registry";
 
 type OrbitControlsImpl = React.ComponentRef<typeof OrbitControls>;
 
+const POSE_ANGLE_RAD: Record<PoseAngle, number> = {
+  front: 0,
+  side: 1.18,
+  back: Math.PI,
+};
+
 export interface GarmentCanvasHandle {
   captureFrontBack: () => Promise<{ front: string; back: string }>;
   captureCurrent: () => string | null;
+  captureStudioJpeg: () => string | null;
+  setPresetAngle: (angle: PoseAngle | null) => void;
   resetView: () => void;
 }
 
@@ -28,6 +36,7 @@ interface GarmentCanvasProps {
   autoRotate?: boolean;
   hideShadows?: boolean;
   interactive?: boolean;
+  fixedPoseAngle?: PoseAngle;
   className?: string;
 }
 
@@ -77,6 +86,7 @@ export const GarmentCanvas = forwardRef<GarmentCanvasHandle, GarmentCanvasProps>
       autoRotate = false,
       hideShadows = false,
       interactive = true,
+      fixedPoseAngle,
       className = "",
     },
     ref
@@ -90,6 +100,30 @@ export const GarmentCanvas = forwardRef<GarmentCanvasHandle, GarmentCanvasProps>
       captureCurrent: () => {
         if (!canvasDomRef.current) return null;
         return canvasDomRef.current.toDataURL("image/png");
+      },
+      captureStudioJpeg: () => {
+        const src = canvasDomRef.current;
+        if (!src || src.width === 0 || src.height === 0) return null;
+        const out = document.createElement("canvas");
+        out.width = 768;
+        out.height = 1024;
+        const ctx = out.getContext("2d");
+        if (!ctx) return src.toDataURL("image/png");
+        // Neutral light studio backdrop ideal for Leffa / IDM-VTON garment conditioning
+        ctx.fillStyle = "#EAE6E0";
+        ctx.fillRect(0, 0, out.width, out.height);
+        const pad = 44;
+        const maxW = out.width - pad * 2;
+        const maxH = out.height - pad * 2;
+        const scale = Math.min(maxW / src.width, maxH / src.height);
+        const drawW = src.width * scale;
+        const drawH = src.height * scale;
+        ctx.drawImage(src, (out.width - drawW) / 2, (out.height - drawH) / 2, drawW, drawH);
+        return out.toDataURL("image/jpeg", 0.92);
+      },
+      setPresetAngle: (angle: PoseAngle | null) => {
+        controlsRef.current?.reset();
+        setForcedAngleY(angle ? POSE_ANGLE_RAD[angle] : null);
       },
       captureFrontBack: async () => {
         const waitFrames = () =>
@@ -114,17 +148,29 @@ export const GarmentCanvas = forwardRef<GarmentCanvasHandle, GarmentCanvasProps>
       },
     }));
 
+    const resolvedAngleY =
+      forcedAngleY !== null
+        ? forcedAngleY
+        : fixedPoseAngle
+          ? POSE_ANGLE_RAD[fixedPoseAngle]
+          : interactive
+            ? null
+            : 0;
+
     const fallback2D = (
       <div className="flex h-full w-full flex-col items-center justify-center gap-3 rounded-2xl bg-[#F1EAE0] p-6 text-center">
         <img
           src={textureUrl}
           alt="Pratinjau 2D kain batik"
-          className="h-48 w-48 rounded-xl border border-[#E3D8CA] object-cover shadow-sm"
+          className="h-44 w-44 rounded-xl border border-[#E3D8CA] object-cover shadow-sm"
         />
-        <p className="max-w-xs text-sm text-[#635449]">
-          Perangkat tidak mendukung WebGL 3D. Menampilkan pratinjau motif 2D agar Anda tetap dapat
-          memeriksa warna dan menghitung kecukupan kain.
-        </p>
+        <div className="max-w-xs space-y-1">
+          <p className="text-xs font-bold text-[#1E3A5F]">Mode Hemat Perangkat (WebGL 3D Nonaktif)</p>
+          <p className="text-xs leading-relaxed text-[#5A4A3F]">
+            Browser tidak mengaktifkan akselerasi 3D. Anda tetap bisa memeriksa motif 2D tajam dan
+            menghitung kecukupan kain (0% WebGL) di halaman penjahit.
+          </p>
+        </div>
       </div>
     );
 
@@ -137,7 +183,7 @@ export const GarmentCanvas = forwardRef<GarmentCanvasHandle, GarmentCanvasProps>
             camera={{ position: [0, 0.08, meta.cameraZ], fov: 36 }}
             gl={{ preserveDrawingBuffer: true, antialias: true, alpha: true }}
           >
-            {/* Transparent WebGL clear color so captureCurrent() exports crisp alpha PNG for Full-Body Try-On! */}
+            {/* Transparent WebGL clear color so captureCurrent() exports crisp alpha PNG & captureStudioJpeg() exports studio card for Neural VTON */}
             <ambientLight intensity={0.88} color="#FFF9F2" />
             <directionalLight
               position={[2.2, 3.0, 2.8]}
@@ -153,7 +199,7 @@ export const GarmentCanvas = forwardRef<GarmentCanvasHandle, GarmentCanvasProps>
                 textureUrl={textureUrl}
                 config={config}
                 autoRotate={autoRotate}
-                forcedAngleY={interactive ? forcedAngleY : 0}
+                forcedAngleY={resolvedAngleY}
               />
               {!hideShadows && (
                 <ContactShadows
@@ -173,9 +219,11 @@ export const GarmentCanvas = forwardRef<GarmentCanvasHandle, GarmentCanvasProps>
                 enablePan={false}
                 minDistance={0.85}
                 maxDistance={2.8}
-                minPolarAngle={Math.PI * 0.22}
-                maxPolarAngle={Math.PI * 0.78}
+                minPolarAngle={Math.PI * 0.25}
+                maxPolarAngle={Math.PI * 0.72}
+                enableDamping
                 dampingFactor={0.08}
+                onStart={() => setForcedAngleY(null)}
               />
             )}
 

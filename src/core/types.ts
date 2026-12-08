@@ -6,6 +6,10 @@ export type GarmentModelType =
 
 export type GarmentSizeCode = "S" | "M" | "L" | "XL" | "XXL";
 
+export type FitStyle = "slim" | "regular" | "relaxed";
+
+export type PoseAngle = "front" | "side" | "back";
+
 export type SizeMode = "standard" | "custom";
 
 export type DyeType = "alam" | "sintetis";
@@ -26,6 +30,7 @@ export interface CustomMeasurementsCm {
 
 export interface RekaConfig {
   model_type: GarmentModelType;
+  fit_style?: FitStyle;
   uv_offset_x: number;
   uv_offset_y: number;
   uv_scale: number;
@@ -85,6 +90,7 @@ export interface CuttingSuggestion {
 
 export interface CuttingCalculationInput {
   model_type: GarmentModelType;
+  fit_style?: FitStyle;
   fabric_length_cm: number;
   fabric_width_cm: number;
   size_mode: SizeMode;
@@ -97,7 +103,9 @@ export interface CuttingCalculationInput {
 export interface CuttingCalculationResult {
   status: CuttingStatus;
   effective_size: GarmentSizeCode;
+  fit_style: FitStyle;
   base_cm: number;
+  fit_extra_cm: number;
   custom_extra_cm: number;
   width_correction_cm: number;
   sanggit_extra_cm: number;
@@ -119,7 +127,11 @@ export interface FabricAnalysisResponse {
     | "TOO_DARK"
     | "NOT_A_FABRIC"
     | "INVALID_PAYLOAD"
-    | "AI_RATE_LIMITED";
+    | "AI_RATE_LIMITED"
+    | "AI_QUOTA_EXCEEDED"
+    | "AI_OVERLOADED"
+    | "API_KEY_MISSING"
+    | "BACKEND_UNREACHABLE";
   message_id?: string;
   tips_id?: string[];
   quality?: {
