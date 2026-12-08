@@ -1,7 +1,12 @@
 import { Client } from "@gradio/client";
 import type { FitStyle, GarmentModelType, PoseAngle } from "@/core/types";
 
-export type NeuralVtonEnginePreference = "auto" | "leffa" | "idm_vton" | "ootd";
+export type NeuralVtonEnginePreference =
+  | "auto"
+  | "fal_fashn"
+  | "leffa"
+  | "idm_vton"
+  | "ootd";
 
 export interface NeuralVtonRequest {
   buyerBase64: string;
@@ -25,9 +30,15 @@ export interface NeuralVtonResponse {
   errorDetail?: string;
 }
 
-type EngineId = "idm_vton" | "leffa" | "ootd";
+type EngineId = "fal_fashn" | "fal_kolors" | "idm_vton" | "leffa" | "ootd";
 
 const spaceCooldown: Record<string, number> = {};
+
+function getFalKey(): string | undefined {
+  const raw = process.env.FAL_KEY?.trim();
+  if (raw && raw.length > 12) return raw;
+  return undefined;
+}
 
 function getHfToken(): `hf_${string}` | undefined {
   const raw = process.env.HF_TOKEN?.trim();
@@ -256,17 +267,100 @@ async function callOotDiffusion(
   };
 }
 
+async function callFalFashnV16(
+  req: NeuralVtonRequest,
+  falKey: string
+): Promise<{ imageDataUrl: string; engineUsed: string }> {
+  const isDress = req.modelType === "tunik_dress";
+  const seed = req.fitStyle === "slim" ? 41 : req.fitStyle === "relaxed" ? 43 : 42;
+
+  const res = await fetch("https://fal.run/fal-ai/fashn/tryon/v1.6", {
+    method: "POST",
+    headers: {
+      Authorization: `Key ${falKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model_image: `data:${req.buyerMimeType};base64,${req.buyerBase64}`,
+      garment_image: `data:${req.garmentMimeType};base64,${req.garmentBase64}`,
+      category: isDress ? "one-pieces" : "tops",
+      mode: "quality",
+      garment_photo_type: "flat-lay",
+      segmentation_free: true,
+      output_format: "png",
+      seed,
+    }),
+    signal: AbortSignal.timeout(65_000),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    throw new Error(`FAL_FASHN_HTTP_${res.status}: ${errText.slice(0, 140)}`);
+  }
+
+  const data = (await res.json()) as {
+    images?: Array<{ url?: string }>;
+    image?: { url?: string };
+  };
+  const imgUrl = data.images?.[0]?.url || data.image?.url;
+  if (!imgUrl) throw new Error("FAL_FASHN_EMPTY_OUTPUT");
+  const imageDataUrl = await fetchImageUrlAsDataUrl(imgUrl);
+  return {
+    imageDataUrl,
+    engineUsed: "FASHN Try-On v1.6 (fal.ai)",
+  };
+}
+
+async function callFalKolors(
+  req: NeuralVtonRequest,
+  falKey: string
+): Promise<{ imageDataUrl: string; engineUsed: string }> {
+  const res = await fetch("https://fal.run/fal-ai/kling/v1-5/kolors-virtual-try-on", {
+    method: "POST",
+    headers: {
+      Authorization: `Key ${falKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      human_image_url: `data:${req.buyerMimeType};base64,${req.buyerBase64}`,
+      garment_image_url: `data:${req.garmentMimeType};base64,${req.garmentBase64}`,
+    }),
+    signal: AbortSignal.timeout(65_000),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    throw new Error(`FAL_KOLORS_HTTP_${res.status}: ${errText.slice(0, 140)}`);
+  }
+
+  const data = (await res.json()) as {
+    image?: { url?: string };
+    images?: Array<{ url?: string }>;
+  };
+  const imgUrl = data.image?.url || data.images?.[0]?.url;
+  if (!imgUrl) throw new Error("FAL_KOLORS_EMPTY_OUTPUT");
+  const imageDataUrl = await fetchImageUrlAsDataUrl(imgUrl);
+  return {
+    imageDataUrl,
+    engineUsed: "Kling Kolors VTON (fal.ai)",
+  };
+}
+
 /**
- * Photorealistic Neural Virtual Try-On orchestrator (IDM-VTON -> Leffa -> OOTDiffusion failover).
- * Prioritizes yisol/IDM-VTON first because it remains reliably available even without HF_TOKEN
- * and supports detailed Indonesian batik garment descriptions (cut, sleeve length, fit, collar).
+ * Photorealistic Neural Virtual Try-On orchestrator:
+ * - Tier 1 (Commercial, 5-12s, zero queue, auto-activates when FAL_KEY is set):
+ *   FASHN Try-On v1.6 -> Kling Kolors VTON via fal.ai
+ * - Tier 2 (Public Free Fallback):
+ *   yisol/IDM-VTON -> franciszzj/Leffa -> levihsu/OOTDiffusion
  */
 export async function runNeuralVton(req: NeuralVtonRequest): Promise<NeuralVtonResponse> {
   const started = Date.now();
+  const falKey = getFalKey();
   const hfToken = getHfToken();
   const pref = req.preferredEngine ?? "auto";
 
-  const order: EngineId[] =
+  const falEngines: EngineId[] = falKey ? ["fal_fashn", "fal_kolors"] : [];
+  const freeEngines: EngineId[] =
     pref === "leffa"
       ? ["leffa", "idm_vton", "ootd"]
       : pref === "ootd"
@@ -277,6 +371,11 @@ export async function runNeuralVton(req: NeuralVtonRequest): Promise<NeuralVtonR
             ? ["leffa", "ootd", "idm_vton"]
             : ["idm_vton", "leffa", "ootd"];
 
+  const order: EngineId[] =
+    pref === "auto" || pref === "fal_fashn"
+      ? [...falEngines, ...freeEngines]
+      : [...freeEngines, ...falEngines];
+
   const now = Date.now();
   const candidates = order.filter((e) => pref !== "auto" || (spaceCooldown[e] ?? 0) <= now);
   const enginesToTry = candidates.length > 0 ? candidates : order;
@@ -284,12 +383,13 @@ export async function runNeuralVton(req: NeuralVtonRequest): Promise<NeuralVtonR
   let lastMsg = "";
   let sawQuota = false;
 
-  const invokeEngine = (engine: EngineId) =>
-    engine === "idm_vton"
-      ? callIdmVton(req, hfToken)
-      : engine === "leffa"
-        ? callLeffa(req, hfToken)
-        : callOotDiffusion(req, hfToken);
+  const invokeEngine = (engine: EngineId) => {
+    if (engine === "fal_fashn" && falKey) return callFalFashnV16(req, falKey);
+    if (engine === "fal_kolors" && falKey) return callFalKolors(req, falKey);
+    if (engine === "leffa") return callLeffa(req, hfToken);
+    if (engine === "ootd") return callOotDiffusion(req, hfToken);
+    return callIdmVton(req, hfToken);
+  };
 
   for (const engine of enginesToTry) {
     try {
@@ -304,8 +404,11 @@ export async function runNeuralVton(req: NeuralVtonRequest): Promise<NeuralVtonR
       const msg = extractErrorText(err);
       lastMsg = `${engine}: ${msg}`;
 
-      // One fast retry for IDM-VTON on transient network/socket drop (not quota)
-      if (engine === "idm_vton" && !/ZeroGPU|quota|exceeded|limit|429/i.test(msg)) {
+      // One fast retry for primary engines on transient network/socket drop (not quota/auth)
+      if (
+        (engine === "fal_fashn" || engine === "idm_vton") &&
+        !/ZeroGPU|quota|exceeded|limit|429|401|402|403|exhausted/i.test(msg)
+      ) {
         try {
           const retryOut = await invokeEngine(engine);
           return {
@@ -319,7 +422,7 @@ export async function runNeuralVton(req: NeuralVtonRequest): Promise<NeuralVtonR
         }
       }
 
-      if (/ZeroGPU|quota|exceeded|limit|queue|429/i.test(lastMsg)) {
+      if (/ZeroGPU|quota|exceeded|limit|queue|429|402|exhausted/i.test(lastMsg)) {
         sawQuota = true;
         spaceCooldown[engine] = Date.now() + 5 * 60_000;
       } else if (/503|502|TIMEOUT|ECONN|fetch/i.test(lastMsg)) {

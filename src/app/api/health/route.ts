@@ -23,6 +23,7 @@ export async function GET() {
   }
 
   const geminiConfigured = hasGeminiApiKey();
+  const falKeySet = Boolean(process.env.FAL_KEY && process.env.FAL_KEY.trim().length > 12);
   const hfTokenSet = Boolean(process.env.HF_TOKEN && process.env.HF_TOKEN.trim().length > 8);
   const telegramConfigured = isTelegramConfigured();
   const telegramTailorChat = Boolean(getTelegramTailorChatId());
@@ -38,12 +39,14 @@ export async function GET() {
       fix_hint: 'Ambil key gratis di aistudio.google.com/apikey lalu isi GEMINI_API_KEY="AIzaSy..." dan restart pnpm dev.',
     });
   }
-  if (!hfTokenSet) {
+  if (!falKeySet && !hfTokenSet) {
     issues.push({
       code: "VTON_TOKEN_OPTIONAL",
-      component: "Neural Try-On (ZeroGPU)",
-      message_id: "HF_TOKEN belum diisi — Try-On fotorealistik tetap jalan memakai kuota anonim ZeroGPU (batas harian lebih ketat).",
-      fix_hint: 'Opsional (disarankan untuk demo): isi HF_TOKEN="hf_..." gratis dari huggingface.co/settings/tokens di .env.local.',
+      component: "Neural Try-On",
+      message_id:
+        "FAL_KEY belum diisi — Try-On berjalan memakai server publik gratis (bisa kena antrean jika dipakai berulang).",
+      fix_hint:
+        'Disarankan untuk demo juri: isi FAL_KEY="..." dari fal.ai/dashboard/keys (FASHN v1.6, 5–12 dtk, 0 antrean) atau HF_TOKEN gratis di .env.local.',
     });
   }
   if (!telegramConfigured || !telegramTailorChat) {
@@ -67,8 +70,10 @@ export async function GET() {
       },
       neural_vton: {
         ready: true,
+        fal_key_set: falKeySet,
         hf_token_set: hfTokenSet,
         engines: [
+          ...(falKeySet ? ["FASHN Try-On v1.6 (fal.ai)", "Kling Kolors VTON (fal.ai)"] : []),
           "yisol/IDM-VTON",
           "franciszzj/Leffa",
           "levihsu/OOTDiffusion",

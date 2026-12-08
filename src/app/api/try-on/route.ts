@@ -13,7 +13,10 @@ const TryOnSchema = z.object({
   model_type: z.enum(["kemeja_panjang", "kemeja_pendek", "outer_modern", "tunik_dress"]),
   fit_style: z.enum(["regular", "slim", "relaxed"]).optional().default("regular"),
   pose_angle: z.enum(["front", "side", "back"]).optional().default("front"),
-  preferred_engine: z.enum(["auto", "leffa", "idm_vton", "ootd"]).optional().default("auto"),
+  preferred_engine: z
+    .enum(["auto", "fal_fashn", "leffa", "idm_vton", "ootd"])
+    .optional()
+    .default("auto"),
   sanggit_enabled: z.boolean().optional().default(true),
   combo_solid_enabled: z.boolean().optional().default(false),
   combo_color_hex: z.string().regex(HEX_COLOR_REGEX).optional().default("#1C1917"),

@@ -24,7 +24,7 @@ interface HealthPayload {
   storage_writable?: boolean;
   services?: {
     gemini_vision: { ready: boolean; primary_model: string };
-    neural_vton: { ready: boolean; hf_token_set: boolean; engines: string[] };
+    neural_vton: { ready: boolean; fal_key_set?: boolean; hf_token_set: boolean; engines: string[] };
     telegram_bot: { ready: boolean; bot_token_set: boolean; tailor_chat_set: boolean };
     cutting_engine_3d: { ready: boolean; offline_capable: boolean };
   };
@@ -209,10 +209,14 @@ export function TopNav() {
                 )}
               </div>
               <div className="liquid-subcard flex items-center justify-between p-3">
-                <span className="font-semibold text-[#1E1510]">Neural Try-On (Leffa + IDM-VTON)</span>
+                <span className="font-semibold text-[#1E1510]">Neural Try-On Fotorealistik</span>
                 <span className="inline-flex items-center gap-1 font-semibold text-[#1F7A4C]">
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  {health.services.neural_vton.hf_token_set ? "HF Token Aktif" : "Mode Gratis ZeroGPU"}
+                  {health.services.neural_vton.fal_key_set
+                    ? "FASHN v1.6 (fal.ai)"
+                    : health.services.neural_vton.hf_token_set
+                      ? "HF Token Aktif"
+                      : "Mode Gratis Publik"}
                 </span>
               </div>
               <div className="liquid-subcard flex items-center justify-between p-3">

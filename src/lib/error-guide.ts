@@ -70,16 +70,16 @@ export const ERROR_GUIDE_CATALOG: Record<SystemErrorCode, ErrorGuideEntry> = {
   VTON_GPU_BUSY: {
     code: "VTON_GPU_BUSY",
     severity: "warning",
-    title_id: "Antrean GPU Virtual Try-On Fotorealistik Sedang Penuh",
+    title_id: "Antrean GPU Virtual Try-On Publik Sedang Penuh",
     explanation_id:
-      "Server GPU gratis HuggingFace ZeroGPU (Leffa / IDM-VTON) sedang padat atau mencapai batas anonim harian. Anda tetap bisa memakai pratinjau cepat atau memasang HF_TOKEN gratis.",
-    cause_id: "Batas antrean GPU gratis ZeroGPU tercapai tanpa token akun.",
+      "Server GPU publik gratis (IDM-VTON / Leffa) sedang padat atau mencapai batas anonim. Untuk hasil fotorealistik cepat 5–12 detik tanpa antrean, pasang FAL_KEY dari fal.ai (FASHN v1.6).",
+    cause_id: "Batas antrean GPU gratis publik tercapai tanpa FAL_KEY / HF_TOKEN.",
     solve_steps: [
-      "Klik Coba Engine Lain untuk mencoba server VTON cadangan secara otomatis.",
-      "Agar kuota GPU jauh lebih longgar (gratis 30 detik): buat Read Token di huggingface.co/settings/tokens lalu isi HF_TOKEN=\"hf_...\" di .env.local dan restart pnpm dev.",
-      "Untuk mengecek detail guratan canting 100% akurat tanpa antre GPU, klik Buka Pratinjau 3D 360°.",
+      "Klik Coba AI Fotorealistik untuk mencoba ulang server VTON cadangan.",
+      "Solusi Permanen Demo Juri (5–12 dtk, 0 antrean): ambil API Key di fal.ai/dashboard/keys lalu isi FAL_KEY=\"...\" di .env.local dan restart pnpm dev.",
+      "Alternatif gratis: buat Read Token di huggingface.co/settings/tokens lalu isi HF_TOKEN=\"hf_...\" di .env.local.",
     ],
-    env_snippet: 'HF_TOKEN="hf_xxxxxxxxxxxxxxxxxxxx"',
+    env_snippet: 'FAL_KEY="your_fal_api_key"\nHF_TOKEN="hf_xxxxxxxxxxxxxxxxxxxx"',
   },
   BACKEND_UNREACHABLE: {
     code: "BACKEND_UNREACHABLE",
