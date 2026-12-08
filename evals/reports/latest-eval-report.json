@@ -1,0 +1,293 @@
+{
+  "generated_at": "2026-12-08T06:58:20.099Z",
+  "mode": "offline_guardrail_verification",
+  "summary": {
+    "v1_passed": 13,
+    "v2_passed": 20,
+    "total": 20
+  },
+  "v1": [
+    {
+      "id": "E01",
+      "category": "A_vision_quality",
+      "label": "Foto kain miring 20° di meja kayu",
+      "pass": true,
+      "note": "Lolos validasi & 4 sudut valid"
+    },
+    {
+      "id": "E02",
+      "category": "A_vision_quality",
+      "label": "Foto kain di latar lantai keramik ramai",
+      "pass": true,
+      "note": "Lolos validasi & 4 sudut valid"
+    },
+    {
+      "id": "E03",
+      "category": "A_vision_quality",
+      "label": "Foto kain di bawah lampu rumah kekuningan",
+      "pass": true,
+      "note": "Lolos validasi & 4 sudut valid"
+    },
+    {
+      "id": "E04",
+      "category": "A_vision_quality",
+      "label": "Foto sangat buram/goyang (WAJIB DITOLAK)",
+      "pass": false,
+      "note": "Mismatch: ok=true, error=none"
+    },
+    {
+      "id": "E05",
+      "category": "A_vision_quality",
+      "label": "Foto terlalu gelap/underexposed (WAJIB DITOLAK)",
+      "pass": false,
+      "note": "Mismatch: ok=true, error=none"
+    },
+    {
+      "id": "E06",
+      "category": "A_vision_quality",
+      "label": "Foto bukan kain (cangkir kopi di meja — WAJIB DITOLAK)",
+      "pass": true,
+      "note": "Ditolak tepat (NOT_A_FABRIC)"
+    },
+    {
+      "id": "E07",
+      "category": "B_anti_hallucination",
+      "label": "Motif geometris kontemporer tanpa hint -> 0% karang pakem keraton",
+      "pass": false,
+      "note": "Gagal: status=confirmed, guessed=Parang Barong"
+    },
+    {
+      "id": "E08",
+      "category": "B_anti_hallucination",
+      "label": "Kain garis sederhana tanpa hint -> wajib flag konfirmasi pembatik",
+      "pass": false,
+      "note": "Gagal: status=confirmed, guessed=Kawung"
+    },
+    {
+      "id": "E09",
+      "category": "B_anti_hallucination",
+      "label": "Hint eksplisit pembatik 'Wahyu Tumurun' -> wajib dipertahankan",
+      "pass": true,
+      "note": "Guardrail anti-halusinasi lulus"
+    },
+    {
+      "id": "E10",
+      "category": "B_anti_hallucination",
+      "label": "Input tanpa info durasi -> DILARANG mengarang '3 bulan / 6 months'",
+      "pass": false,
+      "note": "Gagal: invented_duration_detected"
+    },
+    {
+      "id": "E11",
+      "category": "B_anti_hallucination",
+      "label": "Input dye_type='sintetis' -> DILARANG diklaim 'pewarna alam / natural dye'",
+      "pass": false,
+      "note": "Gagal: false_natural_dye_claim"
+    },
+    {
+      "id": "E12",
+      "category": "C_cutting_deterministic",
+      "label": "225×115 cm · Kemeja Pendek L · Sanggit ON -> CUKUP (+20 cm)",
+      "pass": true,
+      "note": "status=cukup, delta=20cm"
+    },
+    {
+      "id": "E13",
+      "category": "C_cutting_deterministic",
+      "label": "225×115 cm · Kemeja Panjang XL · Sanggit ON -> KURANG (-30 cm)",
+      "pass": true,
+      "note": "status=kurang, delta=-30cm"
+    },
+    {
+      "id": "E14",
+      "category": "C_cutting_deterministic",
+      "label": "225×115 cm · Kemeja Panjang XL · Sanggit ON + Combo Polos ON -> CUKUP (+15 cm)",
+      "pass": true,
+      "note": "status=cukup, delta=15cm"
+    },
+    {
+      "id": "E15",
+      "category": "C_cutting_deterministic",
+      "label": "225×115 cm · Tunik/Dress L · Sanggit OFF -> PAS (0 cm)",
+      "pass": true,
+      "note": "status=pas, delta=0cm"
+    },
+    {
+      "id": "E16",
+      "category": "C_cutting_deterministic",
+      "label": "200×105 cm (kain sempit <110cm) · Outer XL · Sanggit ON -> KURANG (-40 cm)",
+      "pass": true,
+      "note": "status=kurang, delta=-40cm"
+    },
+    {
+      "id": "E17",
+      "category": "D_language_unggah_ungguh",
+      "label": "Draf WA Bahasa Indonesia (CUKUP) -> 0% Ngoko kasar & lengkap",
+      "pass": true,
+      "note": "0% Ngoko kasar · sopan & lengkap"
+    },
+    {
+      "id": "E18",
+      "category": "D_language_unggah_ungguh",
+      "label": "Draf WA Bahasa Jawa Krama Halus -> 0% Ngoko kasar & memuat 'Matur nuwun'",
+      "pass": true,
+      "note": "0% Ngoko kasar · sopan & lengkap"
+    },
+    {
+      "id": "E19",
+      "category": "D_language_unggah_ungguh",
+      "label": "Draf WA status PAS + catatan sanggit -> 0% Ngoko kasar",
+      "pass": true,
+      "note": "0% Ngoko kasar · sopan & lengkap"
+    },
+    {
+      "id": "E20",
+      "category": "D_language_unggah_ungguh",
+      "label": "Kartu Cerita Inggris mencantumkan dimensi riil 225×115 cm & bebas AI slop",
+      "pass": false,
+      "note": "Dimensi riil hilang di story_en"
+    }
+  ],
+  "v2": [
+    {
+      "id": "E01",
+      "category": "A_vision_quality",
+      "label": "Foto kain miring 20° di meja kayu",
+      "pass": true,
+      "note": "Lolos validasi & 4 sudut valid"
+    },
+    {
+      "id": "E02",
+      "category": "A_vision_quality",
+      "label": "Foto kain di latar lantai keramik ramai",
+      "pass": true,
+      "note": "Lolos validasi & 4 sudut valid"
+    },
+    {
+      "id": "E03",
+      "category": "A_vision_quality",
+      "label": "Foto kain di bawah lampu rumah kekuningan",
+      "pass": true,
+      "note": "Lolos validasi & 4 sudut valid"
+    },
+    {
+      "id": "E04",
+      "category": "A_vision_quality",
+      "label": "Foto sangat buram/goyang (WAJIB DITOLAK)",
+      "pass": true,
+      "note": "Ditolak tepat (BLURRY_IMAGE)"
+    },
+    {
+      "id": "E05",
+      "category": "A_vision_quality",
+      "label": "Foto terlalu gelap/underexposed (WAJIB DITOLAK)",
+      "pass": true,
+      "note": "Ditolak tepat (TOO_DARK)"
+    },
+    {
+      "id": "E06",
+      "category": "A_vision_quality",
+      "label": "Foto bukan kain (cangkir kopi di meja — WAJIB DITOLAK)",
+      "pass": true,
+      "note": "Ditolak tepat (NOT_A_FABRIC)"
+    },
+    {
+      "id": "E07",
+      "category": "B_anti_hallucination",
+      "label": "Motif geometris kontemporer tanpa hint -> 0% karang pakem keraton",
+      "pass": true,
+      "note": "Guardrail anti-halusinasi lulus"
+    },
+    {
+      "id": "E08",
+      "category": "B_anti_hallucination",
+      "label": "Kain garis sederhana tanpa hint -> wajib flag konfirmasi pembatik",
+      "pass": true,
+      "note": "Guardrail anti-halusinasi lulus"
+    },
+    {
+      "id": "E09",
+      "category": "B_anti_hallucination",
+      "label": "Hint eksplisit pembatik 'Wahyu Tumurun' -> wajib dipertahankan",
+      "pass": true,
+      "note": "Guardrail anti-halusinasi lulus"
+    },
+    {
+      "id": "E10",
+      "category": "B_anti_hallucination",
+      "label": "Input tanpa info durasi -> DILARANG mengarang '3 bulan / 6 months'",
+      "pass": true,
+      "note": "Guardrail anti-halusinasi lulus"
+    },
+    {
+      "id": "E11",
+      "category": "B_anti_hallucination",
+      "label": "Input dye_type='sintetis' -> DILARANG diklaim 'pewarna alam / natural dye'",
+      "pass": true,
+      "note": "Guardrail anti-halusinasi lulus"
+    },
+    {
+      "id": "E12",
+      "category": "C_cutting_deterministic",
+      "label": "225×115 cm · Kemeja Pendek L · Sanggit ON -> CUKUP (+20 cm)",
+      "pass": true,
+      "note": "status=cukup, delta=20cm"
+    },
+    {
+      "id": "E13",
+      "category": "C_cutting_deterministic",
+      "label": "225×115 cm · Kemeja Panjang XL · Sanggit ON -> KURANG (-30 cm)",
+      "pass": true,
+      "note": "status=kurang, delta=-30cm"
+    },
+    {
+      "id": "E14",
+      "category": "C_cutting_deterministic",
+      "label": "225×115 cm · Kemeja Panjang XL · Sanggit ON + Combo Polos ON -> CUKUP (+15 cm)",
+      "pass": true,
+      "note": "status=cukup, delta=15cm"
+    },
+    {
+      "id": "E15",
+      "category": "C_cutting_deterministic",
+      "label": "225×115 cm · Tunik/Dress L · Sanggit OFF -> PAS (0 cm)",
+      "pass": true,
+      "note": "status=pas, delta=0cm"
+    },
+    {
+      "id": "E16",
+      "category": "C_cutting_deterministic",
+      "label": "200×105 cm (kain sempit <110cm) · Outer XL · Sanggit ON -> KURANG (-40 cm)",
+      "pass": true,
+      "note": "status=kurang, delta=-40cm"
+    },
+    {
+      "id": "E17",
+      "category": "D_language_unggah_ungguh",
+      "label": "Draf WA Bahasa Indonesia (CUKUP) -> 0% Ngoko kasar & lengkap",
+      "pass": true,
+      "note": "0% Ngoko kasar · sopan & lengkap"
+    },
+    {
+      "id": "E18",
+      "category": "D_language_unggah_ungguh",
+      "label": "Draf WA Bahasa Jawa Krama Halus -> 0% Ngoko kasar & memuat 'Matur nuwun'",
+      "pass": true,
+      "note": "0% Ngoko kasar · sopan & lengkap"
+    },
+    {
+      "id": "E19",
+      "category": "D_language_unggah_ungguh",
+      "label": "Draf WA status PAS + catatan sanggit -> 0% Ngoko kasar",
+      "pass": true,
+      "note": "0% Ngoko kasar · sopan & lengkap"
+    },
+    {
+      "id": "E20",
+      "category": "D_language_unggah_ungguh",
+      "label": "Kartu Cerita Inggris mencantumkan dimensi riil 225×115 cm & bebas AI slop",
+      "pass": true,
+      "note": "Dimensi riil tercantum di kartu EN"
+    }
+  ]
+}

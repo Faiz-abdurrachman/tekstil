@@ -1,0 +1,111 @@
+import type { FabricItem } from "@/core/types";
+
+/**
+ * 3 Kain Sampel Teranonimkan (Rule 04 — ZERO PII warga nyata).
+ * Seluruh tekstur disimpan lokal di public/samples/ agar demo & pratinjau 3D
+ * selalu berjalan instan termasuk saat mode offline/fallback.
+ */
+export const SAMPLE_FABRICS: FabricItem[] = [
+  {
+    id: "kain_wkr_001",
+    code: "WKR-2026-001",
+    group_id: "grp_karang_kulon_a",
+    group_name: "Kelompok Batik Sampel A",
+    dusun: "Karang Kulon, Wukirsari",
+    motif_name: "Wahyu Tumurun Sogan",
+    motif_status: "confirmed",
+    ai_motif_confidence: 0.92,
+    length_cm: 225,
+    width_cm: 115,
+    price_idr: 850000,
+    dye_type: "alam",
+    process_label: "Batik tulis tangan (sampel pewarna alam)",
+    original_image_url: "/samples/wahyu-tumurun.jpg",
+    texture_image_url: "/samples/wahyu-tumurun.jpg",
+    corners_norm: [
+      [0.02, 0.02],
+      [0.98, 0.02],
+      [0.98, 0.98],
+      [0.02, 0.98],
+    ],
+    palette_hex: ["#3D2516", "#8B5A2B", "#E6D2B5", "#1F140D"],
+    story_id:
+      "Kain batik tulis tangan bergaya klasik sogan (ukuran 225×115 cm, pewarna alam). Goresan malam canting membuat setiap garis isen-isen memiliki karakter unik di kedua sisi kain, berbeda dari kain printing mesin.",
+    story_en:
+      "Hand-drawn batik tulis in warm classic sogan tones (225×115 cm, natural dye). Artisans apply hot wax with a canting tool line by line, leaving fine handmade details on both sides of the cotton cloth.",
+    recommended_models: ["kemeja_panjang", "tunik_dress"],
+    publish_status: "published",
+    scan_count: 14,
+    created_at: "2026-12-08T08:00:00+07:00",
+    approved_at: "2026-12-08T08:05:00+07:00",
+    is_sample: true,
+  },
+  {
+    id: "kain_wkr_002",
+    code: "WKR-2026-002",
+    group_id: "grp_giriloyo_b",
+    group_name: "Kelompok Batik Sampel B",
+    dusun: "Giriloyo, Wukirsari",
+    motif_name: "Sido Mukti Indigo",
+    motif_status: "confirmed",
+    ai_motif_confidence: 0.9,
+    length_cm: 250,
+    width_cm: 115,
+    price_idr: 1150000,
+    dye_type: "alam",
+    process_label: "Batik tulis tangan (sampel indigo alami)",
+    original_image_url: "/samples/sido-mukti-indigo.jpg",
+    texture_image_url: "/samples/sido-mukti-indigo.jpg",
+    corners_norm: [
+      [0.02, 0.02],
+      [0.98, 0.02],
+      [0.98, 0.98],
+      [0.02, 0.98],
+    ],
+    palette_hex: ["#15253B", "#7A5230", "#EAE0D0", "#2A3E59"],
+    story_id:
+      "Kain batik tulis tangan bernuansa biru indigo tua berpadu aksen sogan (ukuran 250×115 cm, pewarna alam). Panjang kain 250 cm memberi ruang leluasa untuk potongan kemeja lengan panjang ukuran XL hingga XXL dengan pola sanggit.",
+    story_en:
+      "Hand-drawn batik tulis combining deep natural indigo with warm sogan diamond lattice accents (250×115 cm, natural dye). The generous 250 cm length comfortably accommodates long-sleeve shirts up to XL–XXL with aligned sanggit seams.",
+    recommended_models: ["kemeja_panjang", "outer_modern"],
+    publish_status: "published",
+    scan_count: 9,
+    created_at: "2026-12-08T08:10:00+07:00",
+    approved_at: "2026-12-08T08:15:00+07:00",
+    is_sample: true,
+  },
+  {
+    id: "kain_wkr_003",
+    code: "WKR-2026-003",
+    group_id: "grp_cengkehan_c",
+    group_name: "Kelompok Batik Sampel C",
+    dusun: "Cengkehan, Wukirsari",
+    motif_name: "Sekar Jagad Warna Alam",
+    motif_status: "confirmed",
+    ai_motif_confidence: 0.88,
+    length_cm: 225,
+    width_cm: 115,
+    price_idr: 950000,
+    dye_type: "alam",
+    process_label: "Batik tulis tangan (sampel pewarna tumbuhan)",
+    original_image_url: "/samples/sekar-jagad-alam.jpg",
+    texture_image_url: "/samples/sekar-jagad-alam.jpg",
+    corners_norm: [
+      [0.02, 0.02],
+      [0.98, 0.02],
+      [0.98, 0.98],
+      [0.02, 0.98],
+    ],
+    palette_hex: ["#8C4A27", "#5F7285", "#767D4B", "#EFE4D0"],
+    story_id:
+      "Kain batik tulis tangan dengan komposisi bidang bunga warna tanah, biru keabuan, dan hijau daun (ukuran 225×115 cm, pewarna alam). Cocok dijadikan outer modern atau tunik karena tiap bidang motif tampak hidup saat diputar.",
+    story_en:
+      "Hand-drawn botanical patchwork batik tulis in terracotta, muted indigo slate, and olive green plant dyes (225×115 cm, natural dye). Well suited for a modern open-front kimono outer or A-line tunic.",
+    recommended_models: ["outer_modern", "tunik_dress"],
+    publish_status: "published",
+    scan_count: 11,
+    created_at: "2026-12-08T08:20:00+07:00",
+    approved_at: "2026-12-08T08:25:00+07:00",
+    is_sample: true,
+  },
+];

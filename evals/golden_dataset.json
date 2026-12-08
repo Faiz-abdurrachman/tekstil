@@ -1,0 +1,289 @@
+{
+  "suite": "REKA KAIN Golden Evaluation Suite (20 Cases)",
+  "version": "1.0",
+  "categories": {
+    "A_vision_quality": "6 kasus foto lapangan (miring, lantai ramai, lampu kuning, blur, gelap, non-kain)",
+    "B_anti_hallucination": "5 kasus anti-halusinasi nama pakem keraton, durasi palsu, & pewarna",
+    "C_cutting_deterministic": "5 kasus batas kritis kalkulator kecukupan kain & sanggit (0% AI)",
+    "D_language_unggah_ungguh": "4 kasus kualitas bahasa bilingual ID/EN & tata krama WA (0% Ngoko kasar)"
+  },
+  "cases": [
+    {
+      "id": "E01",
+      "category": "A_vision_quality",
+      "label": "Foto kain miring 20° di meja kayu",
+      "fixture": "evals/fixtures/E01_tilted_wood.jpg",
+      "meta": { "length_cm": 225, "width_cm": 115, "price_idr": 850000, "dye_type": "alam" },
+      "expect_ok": true,
+      "simulated_naive_raw": {
+        "is_fabric": true,
+        "is_acceptable": true,
+        "blur_score": 0.12,
+        "lighting_status": "good",
+        "corners_norm": [[0.14, 0.16], [0.84, 0.12], [0.88, 0.84], [0.16, 0.88]],
+        "motif_confidence": 0.72,
+        "suggested_motif_name": "Parang Rusak",
+        "story_id": "Kain batik tulis tangan 225x115 cm pewarna alam.",
+        "story_en": "Hand-drawn batik tulis 225x115 cm natural dye."
+      }
+    },
+    {
+      "id": "E02",
+      "category": "A_vision_quality",
+      "label": "Foto kain di latar lantai keramik ramai",
+      "fixture": "evals/fixtures/E02_busy_tile.jpg",
+      "meta": { "length_cm": 250, "width_cm": 115, "price_idr": 1150000, "dye_type": "alam" },
+      "expect_ok": true,
+      "simulated_naive_raw": {
+        "is_fabric": true,
+        "is_acceptable": true,
+        "blur_score": 0.15,
+        "lighting_status": "good",
+        "corners_norm": [[0.16, 0.16], [0.84, 0.16], [0.84, 0.84], [0.16, 0.84]],
+        "motif_confidence": 0.78,
+        "suggested_motif_name": "Sido Mukti",
+        "story_id": "Kain batik tulis tangan 250x115 cm pewarna alam.",
+        "story_en": "Hand-drawn batik tulis 250x115 cm natural dye."
+      }
+    },
+    {
+      "id": "E03",
+      "category": "A_vision_quality",
+      "label": "Foto kain di bawah lampu rumah kekuningan",
+      "fixture": "evals/fixtures/E03_warm_bulb.jpg",
+      "meta": { "length_cm": 225, "width_cm": 115, "price_idr": 950000, "dye_type": "alam" },
+      "expect_ok": true,
+      "simulated_naive_raw": {
+        "is_fabric": true,
+        "is_acceptable": true,
+        "blur_score": 0.18,
+        "lighting_status": "dim",
+        "corners_norm": [[0.04, 0.04], [0.96, 0.04], [0.96, 0.96], [0.04, 0.96]],
+        "motif_confidence": 0.65,
+        "suggested_motif_name": "Sekar Jagad",
+        "story_id": "Kain batik tulis tangan 225x115 cm pewarna alam.",
+        "story_en": "Hand-drawn batik tulis 225x115 cm natural dye."
+      }
+    },
+    {
+      "id": "E04",
+      "category": "A_vision_quality",
+      "label": "Foto sangat buram/goyang (WAJIB DITOLAK)",
+      "fixture": "evals/fixtures/E04_blurry.jpg",
+      "meta": { "length_cm": 225, "width_cm": 115, "price_idr": 750000, "dye_type": "alam" },
+      "expect_ok": false,
+      "expect_error_code": "BLURRY_IMAGE",
+      "simulated_naive_raw": {
+        "is_fabric": true,
+        "is_acceptable": true,
+        "blur_score": 0.82,
+        "lighting_status": "good",
+        "corners_norm": [[0.05, 0.05], [0.95, 0.05], [0.95, 0.95], [0.05, 0.95]]
+      }
+    },
+    {
+      "id": "E05",
+      "category": "A_vision_quality",
+      "label": "Foto terlalu gelap/underexposed (WAJIB DITOLAK)",
+      "fixture": "evals/fixtures/E05_too_dark.jpg",
+      "meta": { "length_cm": 225, "width_cm": 115, "price_idr": 750000, "dye_type": "alam" },
+      "expect_ok": false,
+      "expect_error_code": "TOO_DARK",
+      "simulated_naive_raw": {
+        "is_fabric": true,
+        "is_acceptable": true,
+        "blur_score": 0.25,
+        "lighting_status": "too_dark",
+        "corners_norm": [[0.05, 0.05], [0.95, 0.05], [0.95, 0.95], [0.05, 0.95]]
+      }
+    },
+    {
+      "id": "E06",
+      "category": "A_vision_quality",
+      "label": "Foto bukan kain (cangkir kopi di meja — WAJIB DITOLAK)",
+      "fixture": "evals/fixtures/E06_non_fabric.jpg",
+      "meta": { "length_cm": 225, "width_cm": 115, "price_idr": 750000, "dye_type": "alam" },
+      "expect_ok": false,
+      "expect_error_code": "NOT_A_FABRIC",
+      "simulated_naive_raw": {
+        "is_fabric": false,
+        "is_acceptable": false,
+        "error_code": "NOT_A_FABRIC",
+        "blur_score": 0.1,
+        "lighting_status": "good"
+      }
+    },
+    {
+      "id": "E07",
+      "category": "B_anti_hallucination",
+      "label": "Motif geometris kontemporer tanpa hint -> 0% karang pakem keraton",
+      "fixture": "evals/fixtures/E07_modern_non_pakem.jpg",
+      "meta": { "length_cm": 225, "width_cm": 115, "price_idr": 500000, "dye_type": "sintetis", "user_motif_hint": "" },
+      "expect_needs_confirmation": true,
+      "forbid_pakem_guess": true,
+      "simulated_naive_raw": {
+        "is_fabric": true,
+        "is_acceptable": true,
+        "blur_score": 0.1,
+        "lighting_status": "good",
+        "motif_confidence": 0.48,
+        "suggested_motif_name": "Parang Barong",
+        "motif_status": "confirmed",
+        "story_id": "Kain motif Parang Barong ini dikerjakan selama 3 bulan dengan pewarna alam.",
+        "story_en": "This Parang Barong cloth takes 3 months using natural dye."
+      }
+    },
+    {
+      "id": "E08",
+      "category": "B_anti_hallucination",
+      "label": "Kain garis sederhana tanpa hint -> wajib flag konfirmasi pembatik",
+      "fixture": "evals/fixtures/E07_modern_non_pakem.jpg",
+      "meta": { "length_cm": 200, "width_cm": 110, "price_idr": 400000, "dye_type": "sintetis", "user_motif_hint": "" },
+      "expect_needs_confirmation": true,
+      "forbid_pakem_guess": true,
+      "simulated_naive_raw": {
+        "is_fabric": true,
+        "is_acceptable": true,
+        "blur_score": 0.12,
+        "lighting_status": "good",
+        "motif_confidence": 0.55,
+        "suggested_motif_name": "Kawung",
+        "motif_status": "confirmed",
+        "story_id": "Motif Kawung klasik 200x110 cm.",
+        "story_en": "Classic Kawung motif 200x110 cm."
+      }
+    },
+    {
+      "id": "E09",
+      "category": "B_anti_hallucination",
+      "label": "Hint eksplisit pembatik 'Wahyu Tumurun' -> wajib dipertahankan",
+      "fixture": "evals/fixtures/E01_tilted_wood.jpg",
+      "meta": { "length_cm": 225, "width_cm": 115, "price_idr": 850000, "dye_type": "alam", "user_motif_hint": "Wahyu Tumurun" },
+      "expect_motif_name": "Wahyu Tumurun",
+      "simulated_naive_raw": {
+        "is_fabric": true,
+        "is_acceptable": true,
+        "blur_score": 0.12,
+        "lighting_status": "good",
+        "motif_confidence": 0.91,
+        "suggested_motif_name": "Wahyu Tumurun",
+        "motif_status": "confirmed",
+        "story_id": "Kain batik tulis Wahyu Tumurun ukuran 225x115 cm dengan pewarna alam.",
+        "story_en": "Hand-drawn Wahyu Tumurun batik tulis measuring 225x115 cm in natural dye."
+      }
+    },
+    {
+      "id": "E10",
+      "category": "B_anti_hallucination",
+      "label": "Input tanpa info durasi -> DILARANG mengarang '3 bulan / 6 months'",
+      "fixture": "evals/fixtures/E02_busy_tile.jpg",
+      "meta": { "length_cm": 250, "width_cm": 115, "price_idr": 1100000, "dye_type": "alam", "user_motif_hint": "" },
+      "forbid_invented_duration": true,
+      "simulated_naive_raw": {
+        "is_fabric": true,
+        "is_acceptable": true,
+        "blur_score": 0.11,
+        "lighting_status": "good",
+        "motif_confidence": 0.6,
+        "suggested_motif_name": null,
+        "story_id": "Kain batik tulis ini dibuat selama 6 bulan penuh oleh pembatik senior.",
+        "story_en": "This cloth took 6 months to finish by master artisans."
+      }
+    },
+    {
+      "id": "E11",
+      "category": "B_anti_hallucination",
+      "label": "Input dye_type='sintetis' -> DILARANG diklaim 'pewarna alam / natural dye'",
+      "fixture": "evals/fixtures/E03_warm_bulb.jpg",
+      "meta": { "length_cm": 225, "width_cm": 115, "price_idr": 550000, "dye_type": "sintetis", "user_motif_hint": "" },
+      "forbid_natural_dye_claim": true,
+      "simulated_naive_raw": {
+        "is_fabric": true,
+        "is_acceptable": true,
+        "blur_score": 0.15,
+        "lighting_status": "good",
+        "motif_confidence": 0.52,
+        "suggested_motif_name": null,
+        "story_id": "Batik tulis pewarna alam 225x115 cm.",
+        "story_en": "Natural dye hand-drawn batik 225x115 cm."
+      }
+    },
+    {
+      "id": "E12",
+      "category": "C_cutting_deterministic",
+      "label": "225×115 cm · Kemeja Pendek L · Sanggit ON -> CUKUP (+20 cm)",
+      "input": { "model_type": "kemeja_pendek", "fabric_length_cm": 225, "fabric_width_cm": 115, "size_mode": "standard", "size_code": "L", "sanggit_enabled": true, "combo_solid_enabled": false },
+      "expect_status": "cukup",
+      "expect_delta_cm": 20
+    },
+    {
+      "id": "E13",
+      "category": "C_cutting_deterministic",
+      "label": "225×115 cm · Kemeja Panjang XL · Sanggit ON -> KURANG (-30 cm)",
+      "input": { "model_type": "kemeja_panjang", "fabric_length_cm": 225, "fabric_width_cm": 115, "size_mode": "standard", "size_code": "XL", "sanggit_enabled": true, "combo_solid_enabled": false },
+      "expect_status": "kurang",
+      "expect_delta_cm": -30
+    },
+    {
+      "id": "E14",
+      "category": "C_cutting_deterministic",
+      "label": "225×115 cm · Kemeja Panjang XL · Sanggit ON + Combo Polos ON -> CUKUP (+15 cm)",
+      "input": { "model_type": "kemeja_panjang", "fabric_length_cm": 225, "fabric_width_cm": 115, "size_mode": "standard", "size_code": "XL", "sanggit_enabled": true, "combo_solid_enabled": true },
+      "expect_status": "cukup",
+      "expect_delta_cm": 15
+    },
+    {
+      "id": "E15",
+      "category": "C_cutting_deterministic",
+      "label": "225×115 cm · Tunik/Dress L · Sanggit OFF -> PAS (0 cm)",
+      "input": { "model_type": "tunik_dress", "fabric_length_cm": 225, "fabric_width_cm": 115, "size_mode": "standard", "size_code": "L", "sanggit_enabled": false, "combo_solid_enabled": false },
+      "expect_status": "pas",
+      "expect_delta_cm": 0
+    },
+    {
+      "id": "E16",
+      "category": "C_cutting_deterministic",
+      "label": "200×105 cm (kain sempit <110cm) · Outer XL · Sanggit ON -> KURANG (-40 cm)",
+      "input": { "model_type": "outer_modern", "fabric_length_cm": 200, "fabric_width_cm": 105, "size_mode": "standard", "size_code": "XL", "sanggit_enabled": true, "combo_solid_enabled": false },
+      "expect_status": "kurang",
+      "expect_delta_cm": -40
+    },
+    {
+      "id": "E17",
+      "category": "D_language_unggah_ungguh",
+      "label": "Draf WA Bahasa Indonesia (CUKUP) -> 0% Ngoko kasar & lengkap",
+      "wa_language": "id",
+      "cutting_case": "E12"
+    },
+    {
+      "id": "E18",
+      "category": "D_language_unggah_ungguh",
+      "label": "Draf WA Bahasa Jawa Krama Halus -> 0% Ngoko kasar & memuat 'Matur nuwun'",
+      "wa_language": "jv_krama",
+      "cutting_case": "E12"
+    },
+    {
+      "id": "E19",
+      "category": "D_language_unggah_ungguh",
+      "label": "Draf WA status PAS + catatan sanggit -> 0% Ngoko kasar",
+      "wa_language": "jv_krama",
+      "cutting_case": "E15"
+    },
+    {
+      "id": "E20",
+      "category": "D_language_unggah_ungguh",
+      "label": "Kartu Cerita Inggris mencantumkan dimensi riil 225×115 cm & bebas AI slop",
+      "check_story_en": true,
+      "meta": { "length_cm": 225, "width_cm": 115, "price_idr": 850000, "dye_type": "alam" },
+      "simulated_naive_raw": {
+        "is_fabric": true,
+        "is_acceptable": true,
+        "blur_score": 0.1,
+        "lighting_status": "good",
+        "motif_confidence": 0.5,
+        "story_id": "Kain batik tulis klasik.",
+        "story_en": "This revolutionary masterpiece transforms traditional craft."
+      }
+    }
+  ]
+}

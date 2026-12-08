@@ -1,0 +1,9 @@
+Analyze this batik fabric photo for a village craft gallery app.
+Metadata:
+- Dimensions: {{length_cm}} x {{width_cm}} cm
+- Price: Rp {{price_idr}}
+- Dye type: {{dye_type}}
+- Optional hint: {{user_motif_hint}}
+
+Identify the traditional batik motif name, detect the 4 corners of the fabric (normalized 0..1), extract dominant colors, suggest garment models, and write Indonesian and English product descriptions explaining the batik craft.
+Return valid JSON strictly matching the response schema.

@@ -1,0 +1,747 @@
+"use client";
+
+import React, { useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import {
+  AlertCircle,
+  AlertTriangle,
+  ArrowLeft,
+  CheckCircle2,
+  Download,
+  Loader2,
+  MessageCircle,
+  Ruler,
+  Scissors,
+  Sparkles,
+  UserCheck,
+} from "lucide-react";
+import { TopNav } from "@/components/TopNav";
+import {
+  calculateFabricCutting,
+  MODEL_LABELS,
+} from "@/core/cutting-engine";
+import { formatTailorWaMessage } from "@/core/wa-formatter";
+import type {
+  FabricItem,
+  GarmentModelType,
+  GarmentSizeCode,
+  RekaConfig,
+  SizeMode,
+  WaLanguage,
+} from "@/core/types";
+import { SAMPLE_TAILORS } from "@/data/sample-partners";
+import { COMBO_SOLID_SWATCHES, GARMENT_MODELS } from "@/three/model-registry";
+import type { GarmentCanvasHandle } from "@/three/GarmentCanvas";
+
+const GarmentCanvas = dynamic(
+  () => import("@/three/GarmentCanvas").then((m) => m.GarmentCanvas),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-full w-full items-center justify-center rounded-2xl bg-[#F1EAE0] text-xs text-[#635449]">
+        <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#1E3A5F]" />
+        Memuat pratinjau 3D...
+      </div>
+    ),
+  }
+);
+
+const SIZES: GarmentSizeCode[] = ["S", "M", "L", "XL", "XXL"];
+
+function formatRupiah(n: number): string {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
+  }).format(n);
+}
+
+export function JahitClient({ fabric }: { fabric: FabricItem }) {
+  const searchParams = useSearchParams();
+  const canvasRef = useRef<GarmentCanvasHandle | null>(null);
+
+  const initialModel = (searchParams.get("model") as GarmentModelType) ||
+    fabric.recommended_models[0] ||
+    "kemeja_panjang";
+
+  const [reka, setReka] = useState<RekaConfig>({
+    model_type: GARMENT_MODELS.some((m) => m.type === initialModel)
+      ? initialModel
+      : "kemeja_panjang",
+    uv_offset_x: Number(searchParams.get("ox") ?? 0),
+    uv_offset_y: Number(searchParams.get("oy") ?? 0),
+    uv_scale: Number(searchParams.get("sc") ?? 1.15),
+    sanggit_enabled: searchParams.get("sg") !== "0",
+    combo_solid_enabled: searchParams.get("cb") === "1",
+    combo_color_hex: searchParams.get("cc") || COMBO_SOLID_SWATCHES[0].hex,
+  });
+
+  const [sizeMode, setSizeMode] = useState<SizeMode>("standard");
+  const [sizeCode, setSizeCode] = useState<GarmentSizeCode>("XL");
+  const [chestCm, setChestCm] = useState<number>(112);
+  const [lengthCm, setLengthCm] = useState<number>(74);
+  const [sleeveCm, setSleeveCm] = useState<number>(62);
+
+  const [tailorId, setTailorId] = useState<string>(SAMPLE_TAILORS[0].id);
+  const [waLang, setWaLang] = useState<WaLanguage>("id");
+  const [orderSheets, setOrderSheets] = useState<1 | 2>(1);
+  const [exportingPng, setExportingPng] = useState(false);
+
+  // 100% DETERMINISTIC CALCULATION (0ms offline, 0% AI!)
+  const cutting = useMemo(
+    () =>
+      calculateFabricCutting({
+        model_type: reka.model_type,
+        fabric_length_cm: fabric.length_cm * orderSheets,
+        fabric_width_cm: fabric.width_cm,
+        size_mode: sizeMode,
+        size_code: sizeCode,
+        custom_measurements:
+          sizeMode === "custom"
+            ? { chest_cm: chestCm, length_cm: lengthCm, sleeve_cm: sleeveCm }
+            : null,
+        sanggit_enabled: reka.sanggit_enabled,
+        combo_solid_enabled: reka.combo_solid_enabled,
+      }),
+    [
+      reka.model_type,
+      reka.sanggit_enabled,
+      reka.combo_solid_enabled,
+      fabric.length_cm,
+      fabric.width_cm,
+      orderSheets,
+      sizeMode,
+      sizeCode,
+      chestCm,
+      lengthCm,
+      sleeveCm,
+    ]
+  );
+
+  const selectedTailor =
+    SAMPLE_TAILORS.find((t) => t.id === tailorId) ?? SAMPLE_TAILORS[0];
+
+  const sizeLabel =
+    sizeMode === "custom"
+      ? `Meteran Kustom (LD ${chestCm}cm, PB ${lengthCm}cm, PL ${sleeveCm}cm → ${cutting.effective_size})`
+      : `Standar ${sizeCode}`;
+
+  const waPreview = useMemo(
+    () =>
+      formatTailorWaMessage({
+        order_code: `ORD-${fabric.code.replace("WKR-", "")}`,
+        fabric: {
+          ...fabric,
+          length_cm: fabric.length_cm * orderSheets,
+        },
+        tailor: selectedTailor,
+        reka,
+        cutting,
+        size_label: `${sizeLabel}${orderSheets === 2 ? " (2 Lembar Kain)" : ""}`,
+        language: waLang,
+      }),
+    [fabric, orderSheets, selectedTailor, reka, cutting, sizeLabel, waLang]
+  );
+
+  const applySuggestion = (
+    id: "enable_combo" | "switch_short_sleeve" | "order_two_sheets" | "disable_sanggit"
+  ) => {
+    if (id === "enable_combo") {
+      setReka((p) => ({ ...p, combo_solid_enabled: true }));
+    } else if (id === "switch_short_sleeve") {
+      setReka((p) => ({ ...p, model_type: "kemeja_pendek" }));
+    } else if (id === "disable_sanggit") {
+      setReka((p) => ({ ...p, sanggit_enabled: false }));
+    } else if (id === "order_two_sheets") {
+      setOrderSheets(2);
+    }
+  };
+
+  /**
+   * Generates a crisp downloadable Tech Pack Mini PNG combining Front + Back 3D snapshots
+   * + deterministic yardage measurements + Sanggit tailor notes.
+   */
+  const handleDownloadTechPack = async () => {
+    setExportingPng(true);
+    try {
+      const snaps = canvasRef.current
+        ? await canvasRef.current.captureFrontBack()
+        : { front: "", back: "" };
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 1200;
+      canvas.height = 820;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      // Background
+      ctx.fillStyle = "#FAF7F2";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Header bar
+      ctx.fillStyle = "#1E3A5F";
+      ctx.fillRect(0, 0, canvas.width, 96);
+      ctx.fillStyle = "#FAF7F2";
+      ctx.font = "bold 30px sans-serif";
+      ctx.fillText("REKA KAIN — LEMBAR KERJA PENJAHIT (TECH PACK MINI)", 40, 50);
+      ctx.font = "16px sans-serif";
+      ctx.fillStyle = "#D6E2F0";
+      ctx.fillText(
+        `Kalurahan Wukirsari · ${fabric.group_name} (${fabric.code}) · Mitra: ${selectedTailor.display_name}`,
+        40,
+        78
+      );
+
+      // Draw Front & Back 3D Snapshots
+      const loadImg = (src: string) =>
+        new Promise<HTMLImageElement | null>((resolve) => {
+          if (!src) return resolve(null);
+          const im = new Image();
+          im.onload = () => resolve(im);
+          im.onerror = () => resolve(null);
+          im.src = src;
+        });
+
+      const [frontImg, backImg] = await Promise.all([
+        loadImg(snaps.front),
+        loadImg(snaps.back),
+      ]);
+
+      // Cards for front/back
+      const drawSnapBox = (x: number, title: string, img: HTMLImageElement | null) => {
+        ctx.fillStyle = "#FFFFFF";
+        ctx.strokeStyle = "#E3D8CA";
+        ctx.lineWidth = 2;
+        ctx.fillRect(x, 126, 340, 410);
+        ctx.strokeRect(x, 126, 340, 410);
+        if (img) {
+          ctx.drawImage(img, x + 10, 140, 320, 345);
+        }
+        ctx.fillStyle = "#241912";
+        ctx.font = "bold 16px sans-serif";
+        ctx.fillText(title, x + 20, 518);
+      };
+
+      drawSnapBox(40, "Tampak Depan (3D Motif Asli)", frontImg);
+      drawSnapBox(405, "Tampak Belakang (3D)", backImg);
+
+      // Spec Panel Right
+      ctx.fillStyle = "#FFFFFF";
+      ctx.strokeStyle = "#E3D8CA";
+      ctx.fillRect(775, 126, 385, 410);
+      ctx.strokeRect(775, 126, 385, 410);
+
+      ctx.fillStyle = "#9C5525";
+      ctx.font = "bold 16px sans-serif";
+      ctx.fillText("SPESIFIKASI POTONG DETERMINISTIK", 798, 162);
+
+      const lines = [
+        `Motif: ${fabric.motif_name}`,
+        `Kain: ${fabric.length_cm * orderSheets} × ${fabric.width_cm} cm (${orderSheets} lbr)`,
+        `Model: ${MODEL_LABELS[reka.model_type].id}`,
+        `Ukuran: ${sizeMode === "custom" ? `Kustom (${cutting.effective_size})` : sizeCode}`,
+        `Pola Sanggit: ${reka.sanggit_enabled ? "YA (+ekstra simetri)" : "Tidak"}`,
+        `Kombinasi Polos: ${reka.combo_solid_enabled ? `YA (${reka.combo_color_hex})` : "Full Batik"}`,
+        `Geser Motif: X ${Math.round(reka.uv_offset_x * 100)}%, Y ${Math.round(reka.uv_offset_y * 100)}%`,
+        `Skala Motif: ${Math.round(reka.uv_scale * 100)}%`,
+        `Kebutuhan Kain: ${cutting.required_cm} cm`,
+        `Kain Tersedia: ${cutting.available_cm} cm`,
+      ];
+
+      ctx.fillStyle = "#241912";
+      ctx.font = "16px sans-serif";
+      lines.forEach((line, idx) => {
+        ctx.fillText(line, 798, 202 + idx * 30);
+      });
+
+      // Bottom Status Banner
+      const bannerColor =
+        cutting.status === "cukup"
+          ? "#1F7A4C"
+          : cutting.status === "pas"
+          ? "#B4690E"
+          : "#B42318";
+      ctx.fillStyle = bannerColor;
+      ctx.fillRect(40, 566, 1120, 88);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 24px sans-serif";
+      ctx.fillText(`STATUS POTONG: ${cutting.headline_id}`, 68, 606);
+      ctx.font = "16px sans-serif";
+      ctx.fillText(cutting.summary_id.slice(0, 118), 68, 636);
+
+      // Footer note
+      ctx.fillStyle = "#635449";
+      ctx.font = "14px sans-serif";
+      ctx.fillText(
+        "Catatan: Periksa ulang kondisi kain fisik bersama penjahit sebelum menggunting. Dihasilkan oleh REKA KAIN (0% LLM Math).",
+        40,
+        706
+      );
+
+      const link = document.createElement("a");
+      link.download = `TechPack-${fabric.code}-${reka.model_type}-${cutting.effective_size}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    } finally {
+      setExportingPng(false);
+    }
+  };
+
+  const statusStyles =
+    cutting.status === "cukup"
+      ? {
+          wrap: "border-[#1F7A4C]/35 bg-[#ECFDF3]",
+          badge: "bg-[#1F7A4C] text-white",
+          title: "text-[#14532D]",
+          Icon: CheckCircle2,
+        }
+      : cutting.status === "pas"
+      ? {
+          wrap: "border-[#B4690E]/40 bg-[#FEF9EC]",
+          badge: "bg-[#B4690E] text-white",
+          title: "text-[#713F12]",
+          Icon: AlertTriangle,
+        }
+      : {
+          wrap: "border-[#B42318]/40 bg-[#FEF3F2]",
+          badge: "bg-[#B42318] text-white",
+          title: "text-[#7A271A]",
+          Icon: AlertCircle,
+        };
+
+  const StatusIcon = statusStyles.Icon;
+
+  return (
+    <div className="min-h-screen bg-[#FAF7F2] pb-16">
+      <TopNav />
+
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <Link
+              href={`/reka/${fabric.id}`}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E3D8CA] bg-white text-[#241912] hover:bg-[#F1EAE0]"
+              aria-label="Kembali ke pratinjau 3D"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Link>
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#9C5525]">
+                Kalkulator Deterministik (0% AI) · Penjahit Lokal Wukirsari
+              </p>
+              <h1 className="font-editorial text-xl font-semibold text-[#241912] sm:text-2xl">
+                Cek Kecukupan Kain & Pesan Jahit
+              </h1>
+            </div>
+          </div>
+          <span className="rounded-xl border border-[#E3D8CA] bg-white px-3 py-1.5 text-xs font-semibold tabular-nums text-[#241912]">
+            {fabric.motif_name} · {fabric.length_cm * orderSheets}×{fabric.width_cm} cm
+          </span>
+        </div>
+
+        <div className="grid gap-6 lg:grid-cols-12">
+          {/* LEFT: LIVE 3D MIRROR + TECH PACK EXPORT */}
+          <div className="space-y-4 lg:col-span-5">
+            <div className="h-[340px] w-full overflow-hidden rounded-2xl border border-[#E3D8CA] bg-[#F1EAE0] sm:h-[400px]">
+              <GarmentCanvas
+                ref={canvasRef}
+                textureUrl={fabric.texture_image_url}
+                config={reka}
+              />
+            </div>
+
+            <div className="rounded-2xl border border-[#E3D8CA] bg-white p-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-[#635449]">
+                Ringkasan Visual untuk Penjahit
+              </p>
+              <dl className="mt-2.5 grid grid-cols-2 gap-2 text-xs">
+                <div className="rounded-lg bg-[#FAF7F2] p-2.5">
+                  <dt className="text-[#635449]">Model</dt>
+                  <dd className="font-semibold text-[#241912]">
+                    {MODEL_LABELS[reka.model_type].short}
+                  </dd>
+                </div>
+                <div className="rounded-lg bg-[#FAF7F2] p-2.5">
+                  <dt className="text-[#635449]">Pola Sanggit</dt>
+                  <dd className="font-semibold text-[#241912]">
+                    {reka.sanggit_enabled ? "Ya (Simetris)" : "Standar"}
+                  </dd>
+                </div>
+                <div className="rounded-lg bg-[#FAF7F2] p-2.5">
+                  <dt className="text-[#635449]">Kombinasi Polos</dt>
+                  <dd className="font-semibold text-[#241912]">
+                    {reka.combo_solid_enabled ? "Aktif" : "Full Batik"}
+                  </dd>
+                </div>
+                <div className="rounded-lg bg-[#FAF7F2] p-2.5">
+                  <dt className="text-[#635449]">Jumlah Kain</dt>
+                  <dd className="font-semibold tabular-nums text-[#241912]">
+                    {orderSheets} Lembar ({fabric.length_cm * orderSheets} cm)
+                  </dd>
+                </div>
+              </dl>
+
+              <button
+                type="button"
+                disabled={exportingPng}
+                onClick={handleDownloadTechPack}
+                className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#1E3A5F] bg-white text-xs font-semibold text-[#1E3A5F] transition-colors hover:bg-[#1E3A5F] hover:text-white disabled:opacity-50"
+              >
+                {exportingPng ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Download className="h-4 w-4" />
+                )}
+                Unduh Lembar Kerja Penjahit (Tech Pack PNG)
+              </button>
+            </div>
+          </div>
+
+          {/* RIGHT: DETERMINISTIC CALCULATOR + TAILOR HANDOFF */}
+          <div className="space-y-5 lg:col-span-7">
+            {/* Step 1: Model, Size & Cutting Options */}
+            <div className="space-y-4 rounded-2xl border border-[#E3D8CA] bg-white p-5">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wide text-[#635449]">
+                    Model Baju
+                  </label>
+                  <select
+                    value={reka.model_type}
+                    onChange={(e) =>
+                      setReka((p) => ({
+                        ...p,
+                        model_type: e.target.value as GarmentModelType,
+                      }))
+                    }
+                    className="mt-1.5 h-12 w-full rounded-xl border border-[#D4C5B2] bg-[#FAF7F2] px-3 text-sm font-semibold text-[#241912]"
+                  >
+                    {GARMENT_MODELS.map((m) => (
+                      <option key={m.type} value={m.type}>
+                        {m.labelId}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wide text-[#635449]">
+                    Jumlah Lembar Kain
+                  </label>
+                  <div className="mt-1.5 grid grid-cols-2 gap-2">
+                    {([1, 2] as const).map((cnt) => (
+                      <button
+                        key={cnt}
+                        type="button"
+                        onClick={() => setOrderSheets(cnt)}
+                        className={`h-12 rounded-xl border text-xs font-semibold tabular-nums ${
+                          orderSheets === cnt
+                            ? "border-[#1E3A5F] bg-[#1E3A5F] text-white"
+                            : "border-[#D4C5B2] bg-[#FAF7F2] text-[#241912]"
+                        }`}
+                      >
+                        {cnt} Lembar ({fabric.length_cm * cnt} cm)
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Standard vs Custom Measurement Toggle */}
+              <div>
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold uppercase tracking-wide text-[#635449]">
+                    Ukuran Badan Pembeli
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSizeMode((m) => (m === "standard" ? "custom" : "standard"))
+                    }
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#1E3A5F] hover:underline"
+                  >
+                    <Ruler className="h-3.5 w-3.5" />
+                    {sizeMode === "standard"
+                      ? "Pakai 3 Angka Meteran"
+                      : "Kembali ke Ukuran S–XXL"}
+                  </button>
+                </div>
+
+                {sizeMode === "standard" ? (
+                  <div className="mt-2 grid grid-cols-5 gap-2">
+                    {SIZES.map((sz) => (
+                      <button
+                        key={sz}
+                        type="button"
+                        onClick={() => setSizeCode(sz)}
+                        className={`h-12 rounded-xl border text-sm font-bold transition-colors ${
+                          sizeCode === sz
+                            ? "border-[#9C5525] bg-[#9C5525] text-white"
+                            : "border-[#D4C5B2] bg-[#FAF7F2] text-[#241912] hover:bg-[#F1EAE0]"
+                        }`}
+                      >
+                        {sz}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="mt-2 grid grid-cols-3 gap-3">
+                    <div>
+                      <span className="text-[11px] text-[#635449]">Lingkar Dada (cm)</span>
+                      <input
+                        type="number"
+                        value={chestCm}
+                        onChange={(e) => setChestCm(Number(e.target.value) || 100)}
+                        className="mt-1 h-11 w-full rounded-xl border border-[#D4C5B2] bg-[#FAF7F2] px-3 text-sm font-semibold tabular-nums"
+                      />
+                    </div>
+                    <div>
+                      <span className="text-[11px] text-[#635449]">Panjang Baju (cm)</span>
+                      <input
+                        type="number"
+                        value={lengthCm}
+                        onChange={(e) => setLengthCm(Number(e.target.value) || 72)}
+                        className="mt-1 h-11 w-full rounded-xl border border-[#D4C5B2] bg-[#FAF7F2] px-3 text-sm font-semibold tabular-nums"
+                      />
+                    </div>
+                    <div>
+                      <span className="text-[11px] text-[#635449]">Panjang Lengan (cm)</span>
+                      <input
+                        type="number"
+                        value={sleeveCm}
+                        onChange={(e) => setSleeveCm(Number(e.target.value) || 60)}
+                        className="mt-1 h-11 w-full rounded-xl border border-[#D4C5B2] bg-[#FAF7F2] px-3 text-sm font-semibold tabular-nums"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Toggles */}
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#E3D8CA] bg-[#FAF7F2] px-3.5 py-3">
+                  <div>
+                    <span className="block text-xs font-bold text-[#241912]">
+                      Pola Sanggit (+{cutting.sanggit_extra_cm || 25} cm)
+                    </span>
+                    <span className="text-[11px] text-[#635449]">
+                      Motif kiri-kanan kancing nyambung
+                    </span>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={reka.sanggit_enabled}
+                    onChange={(e) =>
+                      setReka((p) => ({ ...p, sanggit_enabled: e.target.checked }))
+                    }
+                    className="h-5 w-5 accent-[#1E3A5F]"
+                  />
+                </label>
+
+                <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#E3D8CA] bg-[#FAF7F2] px-3.5 py-3">
+                  <div>
+                    <span className="block text-xs font-bold text-[#241912]">
+                      Kombinasi Polos (Hemat Kain)
+                    </span>
+                    <span className="text-[11px] text-[#635449]">
+                      Lengan/kerah kain polos serasi
+                    </span>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={reka.combo_solid_enabled}
+                    onChange={(e) =>
+                      setReka((p) => ({ ...p, combo_solid_enabled: e.target.checked }))
+                    }
+                    className="h-5 w-5 accent-[#1E3A5F]"
+                  />
+                </label>
+              </div>
+            </div>
+
+            {/* TRAFFIC LIGHT DETERMINISTIC CUTTING VERDICT */}
+            <div className={`rounded-2xl border-2 p-5 transition-colors ${statusStyles.wrap}`}>
+              <div className="flex items-start gap-3">
+                <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${statusStyles.badge}`}>
+                  <StatusIcon className="h-5 w-5" />
+                </div>
+                <div className="flex-1">
+                  <p className={`text-base font-bold tabular-nums ${statusStyles.title}`}>
+                    {cutting.headline_id}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-[#241912]/85">
+                    {cutting.summary_id}
+                  </p>
+
+                  {/* Transparent Deterministic Breakdown */}
+                  <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-semibold tabular-nums text-[#241912]">
+                    <span className="rounded-lg bg-white/80 px-2.5 py-1">
+                      Dasar {cutting.effective_size}: {cutting.base_cm} cm
+                    </span>
+                    {cutting.sanggit_extra_cm > 0 && (
+                      <span className="rounded-lg bg-white/80 px-2.5 py-1">
+                        Sanggit: +{cutting.sanggit_extra_cm} cm
+                      </span>
+                    )}
+                    {cutting.width_correction_cm > 0 && (
+                      <span className="rounded-lg bg-white/80 px-2.5 py-1">
+                        Kain Sempit (&lt;110cm): +{cutting.width_correction_cm} cm
+                      </span>
+                    )}
+                    {cutting.combo_saving_cm > 0 && (
+                      <span className="rounded-lg bg-white/80 px-2.5 py-1 text-[#1F7A4C]">
+                        Kombinasi Polos: -{cutting.combo_saving_cm} cm
+                      </span>
+                    )}
+                    <span className="rounded-lg bg-[#241912] px-2.5 py-1 text-white">
+                      Total Butuh: {cutting.required_cm} cm / Kain {cutting.available_cm} cm
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Instant 1-Click Safe Solutions if PAS or KURANG */}
+              {cutting.suggestions.length > 0 && (
+                <div className="mt-4 space-y-2 border-t border-black/10 pt-3.5">
+                  <p className="text-xs font-bold text-[#241912]">
+                    Solusi Instan (1 Klik — Langsung Perbarui Baju 3D):
+                  </p>
+                  <div className="grid gap-2">
+                    {cutting.suggestions.map((sug) => (
+                      <button
+                        key={sug.id}
+                        type="button"
+                        onClick={() => applySuggestion(sug.id)}
+                        className="flex items-center justify-between gap-3 rounded-xl border border-black/10 bg-white px-3.5 py-2.5 text-left transition-colors hover:bg-[#FAF7F2]"
+                      >
+                        <div>
+                          <span className="flex items-center gap-1.5 text-xs font-bold text-[#1E3A5F]">
+                            <Sparkles className="h-3.5 w-3.5 text-[#9C5525]" />
+                            {sug.label_id}
+                          </span>
+                          <span className="mt-0.5 block text-[11px] text-[#635449]">
+                            {sug.detail_id}
+                          </span>
+                        </div>
+                        <span
+                          className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                            sug.resulting_status === "cukup"
+                              ? "bg-[#ECFDF3] text-[#1F7A4C]"
+                              : sug.resulting_status === "pas"
+                              ? "bg-[#FEF9EC] text-[#B4690E]"
+                              : "bg-[#FEF3F2] text-[#B42318]"
+                          }`}
+                        >
+                          {sug.resulting_status === "cukup"
+                            ? "Jadi Cukup"
+                            : sug.resulting_status === "pas"
+                            ? "Jadi Pas"
+                            : "Masih Kurang"}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Step 3: Local Tailor Partner Selection & WhatsApp Handoff */}
+            <div className="space-y-4 rounded-2xl border border-[#E3D8CA] bg-white p-5">
+              <div className="flex items-center gap-2">
+                <UserCheck className="h-4 w-4 text-[#1E3A5F]" />
+                <h2 className="text-sm font-bold text-[#241912]">
+                  Sambungkan ke Penjahit Lokal Wukirsari (25 Usaha Pakaian Jadi)
+                </h2>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wide text-[#635449]">
+                    Pilih Penjahit Mitra (Sampel Anonim)
+                  </label>
+                  <select
+                    value={tailorId}
+                    onChange={(e) => setTailorId(e.target.value)}
+                    className="mt-1.5 h-12 w-full rounded-xl border border-[#D4C5B2] bg-[#FAF7F2] px-3 text-xs font-semibold text-[#241912]"
+                  >
+                    {SAMPLE_TAILORS.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.display_name} — {t.specialty}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="mt-1.5 text-[11px] text-[#635449] tabular-nums">
+                    Estimasi jasa jahit: {formatRupiah(selectedTailor.est_fee_min_idr)} –{" "}
+                    {formatRupiah(selectedTailor.est_fee_max_idr)} ({selectedTailor.est_days})
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wide text-[#635449]">
+                    Bahasa Pesan WhatsApp (Sopan)
+                  </label>
+                  <div className="mt-1.5 grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setWaLang("id")}
+                      className={`h-12 rounded-xl border text-xs font-semibold ${
+                        waLang === "id"
+                          ? "border-[#1E3A5F] bg-[#1E3A5F] text-white"
+                          : "border-[#D4C5B2] bg-[#FAF7F2] text-[#241912]"
+                      }`}
+                    >
+                      Bahasa Indonesia
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setWaLang("jv_krama")}
+                      className={`h-12 rounded-xl border text-xs font-semibold ${
+                        waLang === "jv_krama"
+                          ? "border-[#1E3A5F] bg-[#1E3A5F] text-white"
+                          : "border-[#D4C5B2] bg-[#FAF7F2] text-[#241912]"
+                      }`}
+                    >
+                      Jawa Krama Halus
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Preview WA Message */}
+              <div className="rounded-xl border border-[#E3D8CA] bg-[#FAF7F2] p-3.5">
+                <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#635449]">
+                  Pratinjau Pesan WhatsApp Terstruktur
+                </p>
+                <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-[#241912]">
+                  {waPreview.message}
+                </pre>
+              </div>
+
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <a
+                  href={waPreview.deepLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#1F7A4C] px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#17603B]"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  Kirim Pesan & Konsultasi Jahit via WhatsApp
+                </a>
+                <button
+                  type="button"
+                  onClick={handleDownloadTechPack}
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-[#D4C5B2] bg-white px-4 text-xs font-semibold text-[#241912] hover:bg-[#F1EAE0]"
+                >
+                  <Scissors className="h-4 w-4 text-[#9C5525]" />
+                  Unduh Tech Pack
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}

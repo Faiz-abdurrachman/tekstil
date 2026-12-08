@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #faf7f2;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1eae0;
+  --ink-primary: #241912;
+  --ink-muted: #635449;
+  --brand-indigo: #1e3a5f;
+  --brand-sogan: #9c5525;
+  --status-ok: #1f7a4c;
+  --status-warn: #b4690e;
+  --status-danger: #b42318;
+  --border-hair: #e3d8ca;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  a {
+    cursor: pointer;
+  }
+}
+
+.font-editorial {
+  font-family: "Newsreader", Georgia, "Times New Roman", serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom range slider for tactile Warm Craft controls */
+input[type="range"] {
+  accent-color: #1e3a5f;
+}

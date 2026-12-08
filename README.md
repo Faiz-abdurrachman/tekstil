@@ -1,8 +1,31 @@
 # `REKA KAIN` — Gotong Royong Desa Berdaya 2026
 
-> **Status**: **CHECKPOINT #0 — IDE TERKUNCI (8 Desember 2026)**
+> **Status**: **MVP v1 BERJALAN END-TO-END (8 Desember 2026)**
 > **Konsep Terpilih**: **`REKA KAIN`** — *Pratinjau Baju 3D 360° Akurat Motif, Kartu Cerita Bilingual, & Kalkulator Kecukupan Kain/Sanggit untuk Pembatik & Penjahit Desa*
 > **Desa Studi Kasus Resmi**: **Kalurahan Wukirsari (Kampung Batik Tulis Giriloyo), Kapanewon Imogiri, Kabupaten Bantul, DIY** (`https://solidaritasdigital.id/#desa=3402090008` — Desa Dampingan Resmi GSDI, kunjungan terakhir 6 November 2026)
+
+---
+
+## Cara Menjalankan (Quick Start)
+
+```bash
+# 1. Instal dependensi
+pnpm install --ignore-workspace
+
+# 2. (Opsional untuk Live Gemini Vision & Try-On) Salin template env
+cp .env.example .env.local
+# Lalu isi GEMINI_API_KEY di .env.local (ter-gitignore, aman!)
+
+# 3. Jalankan aplikasi (http://localhost:3000)
+pnpm dev
+
+# 4. Jalankan unit test deterministik & 20-kasus eval AI (v1 vs v2)
+pnpm test
+pnpm eval
+
+# 5. (Opsional) Bangun ulang 4 model baju 3D .glb di Blender 5.2+
+pnpm build:models
+```
 
 ---
 

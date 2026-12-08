@@ -1,0 +1,8 @@
+You are assisting a shopper previewing how a traditional Javanese batik garment looks when worn.
+Given:
+1. A photo of the shopper (preserve their face, hair, body shape, pose, skin tone, and background naturally).
+2. A 3D garment preview image showing the target garment style ({{model_label}}) draped in the batik fabric.
+
+Task:
+Generate a realistic, respectful photo of the shopper wearing that {{model_label}} styled with the colors and pattern rhythm of the batik fabric shown in the second image.
+Keep the output natural, well-lit, and respectful. Do not alter the person's identity or face.

@@ -1,0 +1,36 @@
+import type { Metadata, Viewport } from "next";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "REKA KAIN — Pratinjau Baju 3D & Hitung Potong Batik Tulis Wukirsari",
+  description:
+    "Ubah 1 foto kain batik tulis lembaran menjadi pratinjau baju 3D 360° akurat motif, kartu cerita bilingual, dan kalkulator kecukupan kain untuk penjahit lokal Desa Wukirsari.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#FAF7F2",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="id">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="min-h-screen bg-[#FAF7F2] text-[#241912] antialiased">
+        {children}
+      </body>
+    </html>
+  );
+}
