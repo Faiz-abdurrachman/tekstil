@@ -52,6 +52,7 @@ Di **Kalurahan Wukirsari** (*UN Tourism Best Tourism Village 2024*, 40.512+ wisa
 2. **[`docs/API-AND-AI-SPEC.md`](./docs/API-AND-AI-SPEC.md)** — Kontrak REST API (`/api/fabrics/analyze`, `/api/fabrics`, `/api/try-on`, `/api/orders/tech-pack`), `.env.example`, desain prompt Gemini terversi `v1 → v2` + guardrails, & spesifikasi **20 kasus uji otomatis (`evals/golden_dataset.json`)**.
 3. **[`docs/WIREFRAMES-AND-UX.md`](./docs/WIREFRAMES-AND-UX.md)** — Sistem desain *Warm Craft Editorial* (anti-AI-slop), wireframe mobile-first untuk 4 halaman (`/`, `/unggah`, `/reka/[id]`, `/jahit/[id]`), alur pemeriksaan warga, & penanganan error/offline.
 4. **[`docs/TELEGRAM-INTEGRATION-SPEC.md`](./docs/TELEGRAM-INTEGRATION-SPEC.md)** — Rancangan detail integrasi Bot Telegram (3 alur percakapan & *state machine*, unggah foto → konfirmasi inline button → QR + 3D, kirim *Tech Pack* 3D ke penjahit, perintah `/cek`, & keamanan Rule 04).
+5. **[`docs/SETUP-AND-DEPLOY-GUIDE.md`](./docs/SETUP-AND-DEPLOY-GUIDE.md)** — Tutorial langkah demi langkah ambil `GEMINI_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_TAILOR_CHAT_ID`, isi `.env.local`, uji 6 skenario live, deploy Vercel + Webhook, & *next steps* menuju Demo Day.
 
 ### Arsip Riset Pendukung & Cadangan
 - **[`01-recon-rules.md`](./hackathon-research/gotong-royong-desa-berdaya-2026/01-recon-rules.md)** — Aturan resmi slide-by-slide, bobot 2 kategori penjurian, & larangan DQ.
