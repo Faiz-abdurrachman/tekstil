@@ -1,7 +1,7 @@
 import type { Transition } from "framer-motion";
 
 /**
- * "Agar-Agar" Jelly Physics Module for REKA KAIN (Framer Motion).
+ * "Agar-Agar" Jelly Physics Module for SANGGIT (Framer Motion).
  * Uses volume-preserving squash-and-stretch (scaleX > 1, scaleY < 1 on press)
  * calibrated by physical element weight so small controls feel playfully tactile
  * while reading & craft cards remain calm and dignified.

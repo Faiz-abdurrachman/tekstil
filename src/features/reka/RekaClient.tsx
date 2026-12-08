@@ -214,7 +214,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
     if (!tryOnResult?.image) return;
     const a = document.createElement("a");
     a.href = tryOnResult.image;
-    a.download = `REKA-KAIN-TryOn-${fabric.code}-${config.model_type}-${fitStyle}-${poseAngle}.png`;
+    a.download = `SANGGIT-TryOn-${fabric.code}-${config.model_type}-${fitStyle}-${poseAngle}.png`;
     a.click();
   };
 

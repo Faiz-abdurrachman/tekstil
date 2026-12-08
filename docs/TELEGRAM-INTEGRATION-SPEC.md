@@ -1,4 +1,4 @@
-# Technical Design Specification: Integrasi Telegram Bot — `REKA KAIN`
+# Technical Design Specification: Integrasi Telegram Bot — `SANGGIT`
 
 > **Versi**: `v1.0` (Design Review — 8 Desember 2026)
 > **Status**: **MENUNGGU PERSETUJUAN SEBELUM CODING (*Rembug Dulu*)**

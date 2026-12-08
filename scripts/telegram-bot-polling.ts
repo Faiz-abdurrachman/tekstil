@@ -32,7 +32,7 @@ async function main() {
   }
 
   console.log("===============================================================");
-  console.log(`  REKA KAIN Telegram Bot AKTIF (@${me.username})`);
+  console.log(`  SANGGIT Telegram Bot AKTIF (@${me.username})`);
   console.log("  Mode: Local Long-Polling (tanpa ngrok)");
   console.log(`  Web App URL: ${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}`);
   console.log("  Kirim foto kain atau /start ke bot di HP Anda sekarang!");

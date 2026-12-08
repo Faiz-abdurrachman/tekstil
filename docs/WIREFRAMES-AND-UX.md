@@ -1,4 +1,4 @@
-# Design System, Wireframes & UX State Specification — `REKA KAIN`
+# Design System, Wireframes & UX State Specification — `SANGGIT`
 
 > **Versi**: `v1.0` (Pre-Build Technical Freeze — 8 Desember 2026)
 > **Prinsip Estetika (Anti-AI-Slop!)**: **Warm Craft Editorial ("Kain Sogan & Kertas Kapas")** — TERANG, hangat, berkelas, mudah dibaca di bawah cahaya terang galeri desa & layar proyektor panggung. **DILARANG keras memakai tema dark-mode neon ungu ala AI generik!**
@@ -37,7 +37,7 @@
 
 ```text
 +--------------------------------------------------+
-| [REKA KAIN]  Wukirsari · Giriloyo   [+ Unggah]   |
+| [SANGGIT]  Wukirsari · Giriloyo   [+ Unggah]   |
 +--------------------------------------------------+
 | Coba Kain Batik Tulis Jadi Baju 3D               |
 | Sebelum Dipotong & Dibeli.                       |

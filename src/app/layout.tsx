@@ -3,9 +3,9 @@ import { LiquidBackdrop } from "@/components/ui/LiquidPrimitives";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "REKA KAIN — Pratinjau Baju 3D & Hitung Potong Batik Tulis Wukirsari",
+  title: "SANGGIT — Reka Baju 3D & Ukur Potong Batik Tulis Wukirsari",
   description:
-    "Ubah 1 foto kain batik tulis lembaran menjadi pratinjau baju 3D 360° akurat motif, kartu cerita bilingual, dan kalkulator kecukupan kain untuk penjahit lokal Desa Wukirsari.",
+    "SANGGIT mengubah 1 foto kain batik tulis lembaran menjadi pratinjau baju 3D 360° akurat motif, Try-On badan fotorealistik, kartu cerita bilingual, dan kalkulator kecukupan kain untuk penjahit lokal Desa Wukirsari.",
 };
 
 export const viewport: Viewport = {

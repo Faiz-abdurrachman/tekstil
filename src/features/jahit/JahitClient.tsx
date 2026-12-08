@@ -203,7 +203,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
       ctx.fillRect(0, 0, canvas.width, 96);
       ctx.fillStyle = "#FAF7F2";
       ctx.font = "bold 30px sans-serif";
-      ctx.fillText("REKA KAIN — LEMBAR KERJA PENJAHIT (TECH PACK MINI)", 40, 50);
+      ctx.fillText("SANGGIT — LEMBAR KERJA PENJAHIT (TECH PACK MINI)", 40, 50);
       ctx.font = "16px sans-serif";
       ctx.fillStyle = "#D6E2F0";
       ctx.fillText(
@@ -293,7 +293,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
       ctx.fillStyle = "#635449";
       ctx.font = "14px sans-serif";
       ctx.fillText(
-        "Catatan: Periksa ulang kondisi kain fisik bersama penjahit sebelum menggunting. Dihasilkan oleh REKA KAIN (0% LLM Math).",
+        "Catatan: Periksa ulang kondisi kain fisik bersama penjahit sebelum menggunting. Dihasilkan oleh SANGGIT (0% LLM Math).",
         40,
         706
       );

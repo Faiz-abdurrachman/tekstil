@@ -1,5 +1,5 @@
 """
-REKA KAIN — Parametric Tailored 3D Garment Generator v5 (Blender 5.2+ LTS)
+SANGGIT — Parametric Tailored 3D Garment Generator v6 (Blender 5.2+ LTS)
 Anatomic Horizontal-Slope Tailored Shoulder Yoke + Tangent Set-In Sleeve Cap Edition.
 
 Generates 4 tailored, UV-clean GLB garment models with uniform vertical grainline UV
@@ -772,4 +772,4 @@ if __name__ == "__main__":
     generate_kemeja_pendek()
     generate_outer_modern()
     generate_tunik_dress()
-    print("=== ALL 4 REKA KAIN 3D GARMENTS (v6 FLUSH TANGENT SHOULDERS) GENERATED ===")
+    print("=== ALL 4 SANGGIT 3D GARMENTS (v6 FLUSH TANGENT SHOULDERS) GENERATED ===")

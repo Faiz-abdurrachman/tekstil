@@ -1,4 +1,4 @@
-# System Architecture, ERD, 3D Asset Contract & Cutting Engine Spec — `REKA KAIN`
+# System Architecture, ERD, 3D Asset Contract & Cutting Engine Spec — `SANGGIT`
 
 > **Versi**: `v1.0` (Pre-Build Technical Freeze — 8 Desember 2026)
 > **Stack Terkunci**: **Next.js (App Router + TypeScript + Tailwind CSS)** + **React Three Fiber (`Three.js`)** + **Google Gemini API (`@google/genai`)**

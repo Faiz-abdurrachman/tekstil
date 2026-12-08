@@ -13,7 +13,6 @@ import {
   Grid,
   Loader2,
   RefreshCw,
-  Scissors,
   X,
 } from "lucide-react";
 import { LiquidModal } from "@/components/ui/LiquidPrimitives";
@@ -75,21 +74,25 @@ export function TopNav() {
   return (
     <>
       <header className="liquid-nav sticky top-0 z-30">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2.5 px-4 sm:px-6">
-          <Link href="/" className="group flex min-w-0 items-center gap-2.5">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-2.5 sm:px-6">
+          <Link href="/" className="group flex min-w-0 items-center gap-2 sm:gap-2.5">
             <motion.div
               whileHover={jellyPillProps.whileHover}
               whileTap={jellyPillProps.whileTap}
               transition={JELLY_SPRING}
-              className="jelly-btn-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-[#C8894B]/40 bg-gradient-to-br from-[#FFFDF9] to-[#F3E9DC] p-1 shadow-[0_6px_16px_-6px_rgba(30,21,16,0.22),inset_0_1px_1px_rgba(255,255,255,0.9)] sm:h-10 sm:w-10"
             >
-              <Scissors className="relative z-10 h-4 w-4" />
+              <img
+                src="/brand/sanggit-mark.png"
+                alt="Logo SANGGIT"
+                className="h-7 w-7 object-contain sm:h-8 sm:w-8"
+              />
             </motion.div>
             <div className="min-w-0 leading-tight">
-              <span className="font-editorial block truncate text-lg font-semibold tracking-tight text-[#1E1510]">
-                REKA KAIN
+              <span className="font-editorial block whitespace-nowrap text-base font-semibold tracking-[0.04em] text-[#1E1510] sm:text-lg sm:tracking-[0.06em]">
+                SANGGIT
               </span>
-              <span className="block truncate text-[11px] font-medium tracking-wide text-[#5A4A3F]">
+              <span className="block truncate text-[10px] font-medium tracking-wide text-[#5A4A3F] sm:text-[11px]">
                 Wukirsari · Giriloyo
               </span>
             </div>
@@ -103,7 +106,7 @@ export function TopNav() {
                 fetchHealth();
               }}
               title="Cek status koneksi Backend, AI & Bot"
-              className={`jelly-btn-glass jelly-interactive inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold ${
+              className={`jelly-btn-glass jelly-interactive inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full text-xs font-semibold sm:h-10 sm:w-auto sm:px-3 ${
                 isBackendDown
                   ? "text-[#B42318]"
                   : isGeminiMissing
@@ -119,7 +122,7 @@ export function TopNav() {
 
             <Link
               href="/"
-              className={`jelly-interactive inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition-colors ${
+              className={`jelly-interactive inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full text-sm font-medium transition-colors sm:h-10 sm:w-auto sm:px-3.5 ${
                 pathname === "/"
                   ? "jelly-btn-glass text-[#1E1510]"
                   : "text-[#5A4A3F] hover:bg-white/60 hover:text-[#1E1510]"
@@ -131,12 +134,12 @@ export function TopNav() {
 
             <Link
               href="/unggah"
-              className={`jelly-interactive inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold ${
+              className={`jelly-interactive inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold sm:h-10 sm:px-4 sm:text-sm ${
                 pathname === "/unggah" ? "jelly-btn-sogan" : "jelly-btn-primary"
               }`}
             >
               <span className="relative z-10 inline-flex items-center gap-1.5">
-                <Camera className="h-4 w-4 shrink-0" />
+                <Camera className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
                 <span className="sm:hidden">Unggah</span>
                 <span className="hidden sm:inline">Unggah Kain</span>
               </span>
@@ -148,7 +151,7 @@ export function TopNav() {
       <LiquidModal
         open={statusModalOpen}
         onClose={() => setStatusModalOpen(false)}
-        ariaLabel="Diagnostik Status Sistem REKA KAIN"
+        ariaLabel="Diagnostik Status Sistem SANGGIT"
         maxWidthClass="max-w-md"
       >
         <div className="space-y-4 p-5 sm:p-6">
@@ -156,7 +159,7 @@ export function TopNav() {
             <div className="flex items-center gap-2">
               <Activity className="h-4.5 w-4.5 text-[#1E3A5F]" />
               <h2 className="font-editorial text-lg font-semibold text-[#1E1510]">
-                Diagnostik Sistem REKA KAIN
+                Diagnostik Sistem SANGGIT
               </h2>
             </div>
             <button

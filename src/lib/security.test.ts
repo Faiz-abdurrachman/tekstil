@@ -9,7 +9,7 @@ import {
   timingSafeSecretMatch,
 } from "./security";
 
-describe("REKA KAIN Security Boundary Controls", () => {
+describe("SANGGIT Security Boundary Controls", () => {
   it("allows valid raster JPEG/PNG/WebP data URLs and blocks SVG XSS / javascript schemes", () => {
     expect(isSafeImageDataUrl("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD")).toBe(true);
     expect(isSafeImageDataUrl("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB")).toBe(true);

@@ -59,7 +59,7 @@ export function formatTailorWaMessage(payload: WaOrderPayload): {
     message = [
       `Sugeng rawuh Bapak/Ibu ${tailor.display_name} lan Pengurus Galeri ${fabric.group_name} (${fabric.dusun}).`,
       ``,
-      `Kula badhe konsultasi pesen kain saha jahit lumantar REKA KAIN:`,
+      `Kula badhe konsultasi pesen kain saha jahit lumantar SANGGIT:`,
       `- Kode Pesanan: ${order_code}`,
       `- Kain: ${fabric.motif_name} (${fabric.code})`,
       `- Ukuran Kain: ${fabric.length_cm} x ${fabric.width_cm} cm (Pewarna ${fabric.dye_type})`,
@@ -76,7 +76,7 @@ export function formatTailorWaMessage(payload: WaOrderPayload): {
     message = [
       `Halo Bapak/Ibu ${tailor.display_name} & Pengurus Galeri ${fabric.group_name} (${fabric.dusun}).`,
       ``,
-      `Saya tertarik memesan kain batik tulis sekaligus konsultasi jahit melalui REKA KAIN:`,
+      `Saya tertarik memesan kain batik tulis sekaligus konsultasi jahit melalui SANGGIT:`,
       `- Kode Pesanan: ${order_code}`,
       `- Kain: ${fabric.motif_name} (${fabric.code})`,
       `- Ukuran Kain: ${fabric.length_cm} x ${fabric.width_cm} cm (Pewarna ${fabric.dye_type})`,

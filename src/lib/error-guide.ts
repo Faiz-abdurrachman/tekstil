@@ -86,7 +86,7 @@ export const ERROR_GUIDE_CATALOG: Record<SystemErrorCode, ErrorGuideEntry> = {
     severity: "error",
     title_id: "Koneksi ke Server Backend Terputus",
     explanation_id:
-      "Browser tidak menerima balasan dari server REKA KAIN. Biasanya terjadi karena server lokal belum menyala atau sinyal internet HP terputus sesaat.",
+      "Browser tidak menerima balasan dari server SANGGIT. Biasanya terjadi karena server lokal belum menyala atau sinyal internet HP terputus sesaat.",
     cause_id: "Permintaan HTTP ke /api/* gagal terhubung (Network Error / Server Down).",
     solve_steps: [
       "Pastikan koneksi internet/Wi-Fi di perangkat Anda aktif.",

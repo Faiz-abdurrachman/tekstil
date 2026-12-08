@@ -1,4 +1,4 @@
-# API Specification, Gemini AI Prompt Contracts & 20-Case Eval Suite — `REKA KAIN`
+# API Specification, Gemini AI Prompt Contracts & 20-Case Eval Suite — `SANGGIT`
 
 > **Versi**: `v1.0` (Pre-Build Technical Freeze — 8 Desember 2026)
 > **AI Provider**: **Google Gemini API (`@google/genai`)** — server-side ONLY (`GEMINI_API_KEY` di `.env`)
@@ -118,8 +118,8 @@ Dipanggil HANYA saat admin klik **`[✅ Setujui & Terbitkan QR + Link WA]`** (St
   "fabric": {
     "id": "kain_wkr_a8f2",
     "code": "WKR-2026-004",
-    "share_url": "https://rekakain.vercel.app/reka/kain_wkr_a8f2",
-    "qr_payload": "https://rekakain.vercel.app/reka/kain_wkr_a8f2?src=qr_gallery",
+    "share_url": "https://sanggit.vercel.app/reka/kain_wkr_a8f2",
+    "qr_payload": "https://sanggit.vercel.app/reka/kain_wkr_a8f2?src=qr_gallery",
     "published_at": "2026-12-09T09:15:00+07:00"
   }
 }
@@ -228,7 +228,7 @@ Skrip `evals/run-eval.ts` menjalankan seluruh 20 kasus terhadap **`v1`** dan **`
 
 ### Contoh Target Output `npm run eval` (Untuk Ditampilkan Jujur di Slide 4!)
 ```text
-=== REKA KAIN EVAL REPORT (20 Golden Cases) ===
+=== SANGGIT EVAL REPORT (20 Golden Cases) ===
 Kategori                        | v1 (Baseline) | v2 (Hardened)
 --------------------------------|---------------|--------------
 A. Vision Lapangan & Tolak Blur | 3/6  (50%)    | 6/6  (100%)

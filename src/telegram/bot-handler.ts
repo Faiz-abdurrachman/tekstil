@@ -93,7 +93,7 @@ function buildReviewSummary(d: TelegramFabricDraft): {
 
 async function handleHelpCommand(chatId: number): Promise<void> {
   const msg = [
-    `Sugeng rawuh di Bot REKA KAIN (Wukirsari · Giriloyo).`,
+    `Sugeng rawuh di Bot SANGGIT (Wukirsari · Giriloyo).`,
     ``,
     `Cara pakai untuk Admin Galeri & Penjahit Desa:`,
     `1) Unggah Kain Baru: Kirim langsung 1 foto kain batik di chat ini.`,
@@ -117,7 +117,7 @@ async function handleKatalogCommand(chatId: number): Promise<void> {
   const baseUrl = getAppBaseUrl();
   const list = listAllFabrics().slice(0, 5);
   const lines = [
-    `GALERI KAIN REKA KAIN (${list.length} terbaru):`,
+    `GALERI KAIN SANGGIT (${list.length} terbaru):`,
     ``,
     ...list.map(
       (f, idx) =>
@@ -380,7 +380,7 @@ async function handleCallback(update: TelegramUpdate): Promise<void> {
     });
 
     const caption = [
-      `KAIN TERBIT DI REKA KAIN!`,
+      `KAIN TERBIT DI SANGGIT!`,
       `${item.motif_name} (${item.code})`,
       `Ukuran: ${item.length_cm}x${item.width_cm} cm · ${formatRp(item.price_idr)}`,
       ``,

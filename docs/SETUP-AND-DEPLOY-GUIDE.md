@@ -1,4 +1,4 @@
-# Panduan Lengkap Setup API Key, Uji Coba Live, & Deploy — `REKA KAIN`
+# Panduan Lengkap Setup API Key, Uji Coba Live, & Deploy — `SANGGIT`
 
 > **Target**: Menuntun tim (2 orang) dari **nol API key** sampai **Web 3D + Gemini Vision Live + Bot Telegram HP + Eval Live `v1 → v2` + Deploy Vercel** secara aman sesuai **Rule 04 (Zero Secret Leak)**.
 
@@ -65,13 +65,13 @@ git status --short
    ```
 4. `@BotFather` akan menanyakan **Nama Tampilan Bot** (bebas pakai spasi), contoh:
    ```text
-   REKA KAIN Wukirsari
+   SANGGIT Wukirsari
    ```
 5. Selanjutnya `@BotFather` menanyakan **Username Bot** (wajib unik, tanpa spasi, dan **wajib berakhiran `bot`**), contoh:
    ```text
-   rekakain_wukirsari_bot
+   sanggit_wukirsari_bot
    ```
-   *(Kalau sudah dipakai orang lain, tambahkan angka misalnya `rekakain_wukirsari26_bot`.)*
+   *(Kalau sudah dipakai orang lain, tambahkan angka misalnya `sanggit_wukirsari26_bot`.)*
 6. `@BotFather` langsung membalas pesan **`Done! Congratulations on your new bot...`** beserta token yang formatnya seperti ini:
    ```text
    7912345678:AAHxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
@@ -101,7 +101,7 @@ TELEGRAM_WEBHOOK_SECRET="a8f3d91c7b204e6f1234567890abcdef"
 
 ## LANGKAH 5 — Cara Ambil `TELEGRAM_TAILOR_CHAT_ID` (Otomatis dari Bot Kita Sendiri!)
 
-Kamu **tidak perlu** pakai bot pihak ketiga (`userinfobot`, dll.) karena Bot **`REKA KAIN`** sudah kita program untuk otomatis mencetak ID Chat-mu!
+Kamu **tidak perlu** pakai bot pihak ketiga (`userinfobot`, dll.) karena Bot **`SANGGIT`** sudah kita program untuk otomatis mencetak ID Chat-mu!
 
 ### Opsi A — Kirim *Tech Pack* ke Chat Pribadi HP-mu (Paling Cepat untuk Demo!)
 1. Pastikan `TELEGRAM_BOT_TOKEN` sudah tersimpan di `.env.local` (Langkah 3).
@@ -110,8 +110,8 @@ Kamu **tidak perlu** pakai bot pihak ketiga (`userinfobot`, dll.) karena Bot **`
    pnpm bot:telegram
    ```
    Jika token benar, terminal akan menampilkan:
-   `REKA KAIN Telegram Bot AKTIF (@rekakain_wukirsari_bot)`
-3. Buka bot barumu di HP Telegram (klik link `t.me/rekakain_wukirsari_bot` dari pesan `@BotFather`), lalu klik **Start** (`/start`).
+   `SANGGIT Telegram Bot AKTIF (@sanggit_wukirsari_bot)`
+3. Buka bot barumu di HP Telegram (klik link `t.me/sanggit_wukirsari_bot` dari pesan `@BotFather`), lalu klik **Start** (`/start`).
 4. Lihat baris paling bawah balasan bot:
    ```text
    ID Chat ini: 512345678
@@ -124,8 +124,8 @@ Kamu **tidak perlu** pakai bot pihak ketiga (`userinfobot`, dll.) karena Bot **`
 
 ### Opsi B — Kirim *Tech Pack* ke **Grup Telegram Penjahit & Galeri**
 1. Buat grup Telegram baru (misal **"Grup Galeri & Penjahit Wukirsari"**).
-2. Tambahkan bot-mu (`@rekakain_wukirsari_bot`) ke dalam grup tersebut.
-3. Di dalam grup, ketik `/start@rekakain_wukirsari_bot`.
+2. Tambahkan bot-mu (`@sanggit_wukirsari_bot`) ke dalam grup tersebut.
+3. Di dalam grup, ketik `/start@sanggit_wukirsari_bot`.
 4. Bot akan membalas dengan ID grup (berawalan tanda minus, contoh **`-1002345678901`** atau **`-4512345678`**).
 5. Tempel angka beserta tanda minusnya ke `TELEGRAM_TAILOR_CHAT_ID="-4512345678"`.
 
@@ -201,7 +201,7 @@ Saat siap di-online-kan agar juri & turis bisa scan QR langsung dari HP mana saj
    - `TELEGRAM_BOT_TOKEN`
    - `TELEGRAM_WEBHOOK_SECRET`
    - `TELEGRAM_TAILOR_CHAT_ID`
-   - `NEXT_PUBLIC_APP_URL` = `https://reka-kain-kamu.vercel.app`
+   - `NEXT_PUBLIC_APP_URL` = `https://sanggit-wukirsari.vercel.app`
    - `NEXT_PUBLIC_DEMO_FALLBACK` = `true`
 4. Klik **Deploy** → tunggu ~1 menit sampai URL `https://...vercel.app` aktif.
 5. **Matikan `pnpm bot:telegram` lokal**, lalu daftarkan Webhook resmi Telegram **1 kali saja** lewat terminal (ganti `<TOKEN>`, `<DOMAIN>`, dan `<SECRET>`):
@@ -221,7 +221,7 @@ Saat siap di-online-kan agar juri & turis bisa scan QR langsung dari HP mana saj
    - Tanyakan ke **Mas Thomas Tatag (GSDI)** apakah ada kontak pengurus **BUMDes Wukir Raya** atau **Paguyuban Batik Tulis Giriloyo (Karang Kulon)** dari kunjungan GSDI 6 November kemarin.
    - Selesaikan **Langkah 1–6** di atas (isi API key + uji live 6 skenario + jalankan `pnpm eval` live ke Gemini!).
 2. **Besok Pagi (Rabu 9 Des — 30 Menit ke Dusun Karang Kulon, Wukirsari!)**:
-   - Bawa HP berisi `REKA KAIN` live → wawancarai singkat pengurus galeri PBTG & 1 penjahit lokal memakai **5 pertanyaan di `04b-wukirsari-batik-3d-deep-breakdown.md`**.
+   - Bawa HP berisi `SANGGIT` live → wawancarai singkat pengurus galeri PBTG & 1 penjahit lokal memakai **5 pertanyaan di `04b-wukirsari-batik-3d-deep-breakdown.md`**.
    - Minta izin foto **2–3 lembar kain batik tulis asli Giriloyo** (langsung coba unggah lewat Bot Telegram di tempat!). Catat temuan nyata (tanpa PII pribadi) untuk **Slide 1 (Bobot 35% Konfirmasi Masalah!)**.
 3. **Kamis, 10 Des (`09:00` Checkpoint #1)**:
    - Tunjukkan `SPEK.md`, `BRD.md`, foto validasi Wukirsari, demo live 4 model 3D + Bot Telegram + hasil `pnpm eval` live!

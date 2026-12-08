@@ -1,4 +1,4 @@
-# Business Requirements Document (BRD) — `REKA KAIN`
+# Business Requirements Document (BRD) — `SANGGIT`
 
 > **Versi Dokumen**: `v1.0` (Checkpoint #0 — Ide Terkunci)
 > **Tanggal**: 8 Desember 2026
@@ -10,11 +10,11 @@
 
 ## 1. Ringkasan Eksekutif (*Executive Summary*)
 
-**`REKA KAIN`** adalah aplikasi web ringan (*mobile-first*, tanpa instalasi APK, tanpa login bagi pembeli) yang dirancang untuk memecahkan kebuntuan komersial di sentra batik tulis tradisional **Kalurahan Wukirsari, Bantul** (*Kampung Batik Tulis Giriloyo*).
+**`SANGGIT`** adalah aplikasi web ringan (*mobile-first*, tanpa instalasi APK, tanpa login bagi pembeli) yang dirancang untuk memecahkan kebuntuan komersial di sentra batik tulis tradisional **Kalurahan Wukirsari, Bantul** (*Kampung Batik Tulis Giriloyo*).
 
 Berdasarkan data resmi **Survey GSDI 2026**, Wukirsari memiliki **`315 usaha tekstil` (kain batik tulis lembaran)** tetapi hanya **`25 usaha pakaian jadi` (penjahit lokal)** — ketimpangan **`12,6 : 1`**. Karena setiap lembar batik tulis dikerjakan manual selama 1–3 bulan dan bersifat unik (1 lembar = 1 motif), pembatik tidak mungkin menjahit seluruh kain terlebih dahulu menjadi stok baju jadi. Di sisi lain, calon pembeli (wisatawan maupun pembeli WhatsApp luar kota) sering ragu membayar Rp 350.000 – Rp 1.500.000+ untuk selembar kain datar karena tidak mampu membayangkan bentuk jadinya baju — sehingga berpaling ke **batik *printing* pabrik murah** atau membawa kain untuk dijahit di kota.
 
-**`REKA KAIN`** menjembatani rantai nilai tersebut melalui **3 layar inti** dengan arsitektur hibrida yang jujur secara teknis:
+**`SANGGIT`** menjembatani rantai nilai tersebut melalui **3 layar inti** dengan arsitektur hibrida yang jujur secara teknis:
 1. **Admin Galeri (`/unggah`)**: Cukup mengunggah **1 foto HP kain datar** → **AI Vision** meluruskan bidang kain (*dewarp*) & memvalidasi kualitas foto, sementara **AI Language** menyusun kartu cerita bilingual (ID/EN) anti-halusinasi → admin memverifikasi & menerbitkan **QR Tag Galeri + Link WA**.
 2. **Pembeli (`/reka/:id`)**: Scan QR atau buka link WA → memutar **Pratinjau Baju 3D 360° (`Three.js`)** dengan motif **100% akurat dari kain asli**, menggeser letak motif/*sanggit* & kombinasi polos, plus tab **AI Virtual Try-On opsional** (berlabel simulasi gaya).
 3. **Penjahit Lokal (`/jahit/:id`)**: **Kalkulator Kecukupan Kain & *Sanggit* 100% deterministik (0% AI)** mencegah salah potong kain mahal dan menghasilkan **Lembar Kerja Jahit (*Tech Pack Mini*)** siap kirim via WhatsApp ke **25 penjahit lokal Wukirsari**.

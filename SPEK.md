@@ -1,4 +1,4 @@
-# SPEK.md — `REKA KAIN` (Pratinjau Baju 3D & Hitung Potong Batik Tulis Desa Wukirsari)
+# SPEK.md — `SANGGIT` (Pratinjau Baju 3D & Hitung Potong Batik Tulis Desa Wukirsari)
 
 > **Status Dokumen**: **CHECKPOINT #0 — IDE TERKUNCI (8 Desember 2026)**
 > **Ajang**: Free Workshop & Mini Hackathon *Gotong Royong Desa Berdaya 2026* (DF Labs × GSDI × Garuda Spark Yogyakarta × BPD HIPMI DIY)

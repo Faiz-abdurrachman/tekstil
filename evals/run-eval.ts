@@ -210,7 +210,7 @@ async function main() {
   const liveMode = hasGeminiApiKey();
 
   console.log("===============================================================");
-  console.log("  REKA KAIN — 20-Case Automated Eval Suite (v1 vs v2)");
+  console.log("  SANGGIT — 20-Case Automated Eval Suite (v1 vs v2)");
   console.log(
     `  Mode: ${
       liveMode

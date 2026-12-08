@@ -1,7 +1,7 @@
-# `REKA KAIN` — Gotong Royong Desa Berdaya 2026
+# `SANGGIT` — Gotong Royong Desa Berdaya 2026
 
 > **Status**: **MVP v1 BERJALAN END-TO-END (8 Desember 2026)**
-> **Konsep Terpilih**: **`REKA KAIN`** — *Pratinjau Baju 3D 360° Akurat Motif, Kartu Cerita Bilingual, & Kalkulator Kecukupan Kain/Sanggit untuk Pembatik & Penjahit Desa*
+> **Konsep Terpilih**: **`SANGGIT`** — *Pratinjau Baju 3D 360° Akurat Motif, Kartu Cerita Bilingual, & Kalkulator Kecukupan Kain/Sanggit untuk Pembatik & Penjahit Desa*
 > **Desa Studi Kasus Resmi**: **Kalurahan Wukirsari (Kampung Batik Tulis Giriloyo), Kapanewon Imogiri, Kabupaten Bantul, DIY** (`https://solidaritasdigital.id/#desa=3402090008` — Desa Dampingan Resmi GSDI, kunjungan terakhir 6 November 2026)
 
 ---
@@ -35,7 +35,7 @@ pnpm build:models
 ## Ringkasan 10 Detik
 Di **Kalurahan Wukirsari** (*UN Tourism Best Tourism Village 2024*, 40.512+ wisatawan/tahun, Skor Digital GSDI `95/100`), terdapat **`315 usaha tekstil` (kain batik tulis lembaran)** berbanding hanya **`25 usaha pakaian jadi` (penjahit lokal)** — ketimpangan **`12,6 : 1`**. Pembeli sering ragu membeli kain tulis asli Rp 350rb–Rp 1,5jt+ karena gagal membayangkan hasil jadinya baju (dan kalah dari batik *printing* pabrik Rp 85rb), sementara pembeli yang jadi membeli sering menjahit ke luar desa karena takut salah potong kain mahal (*sanggit* / panjang kurang).
 
-**`REKA KAIN`** mengubah **1 foto HP kain datar** di galeri kelompok batik menjadi **Pratinjau Baju 3D 360° akurat motif asli (`Three.js`)**, **Kartu Cerita Bilingual ID/EN (AI dengan guardrail anti-halusinasi)**, **Simulasi Try-On opsional**, dan **Kalkulator Kecukupan Kain/*Sanggit* deterministik + *Tech Pack* WA** yang langsung terhubung ke 25 penjahit lokal Wukirsari.
+**`SANGGIT`** mengubah **1 foto HP kain datar** di galeri kelompok batik menjadi **Pratinjau Baju 3D 360° akurat motif asli (`Three.js`)**, **Kartu Cerita Bilingual ID/EN (AI dengan guardrail anti-halusinasi)**, **Simulasi Try-On opsional**, dan **Kalkulator Kecukupan Kain/*Sanggit* deterministik + *Tech Pack* WA** yang langsung terhubung ke 25 penjahit lokal Wukirsari.
 
 ---
 

@@ -1,8 +1,8 @@
 {
-  "name": "reka-kain",
+  "name": "sanggit",
   "version": "1.0.0",
   "private": true,
-  "description": "REKA KAIN — Pratinjau Baju 3D 360° & Kalkulator Potong Batik Tulis Desa Wukirsari",
+  "description": "SANGGIT — Reka Baju 3D 360°, Try-On Fotorealistik & Kalkulator Potong Batik Tulis Desa Wukirsari",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
