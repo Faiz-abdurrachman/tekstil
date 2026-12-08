@@ -17,6 +17,7 @@ dist/
 
 # Runtime & Temp data
 data/runtime-*.json
+public/uploads/tg_*
 evals/reports/*.local.json
 .playwright-mcp/
 *.log

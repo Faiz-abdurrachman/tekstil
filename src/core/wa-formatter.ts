@@ -56,7 +56,7 @@ export function formatTailorWaMessage(payload: WaOrderPayload): {
       : "Mboten, full kain batik";
 
     message = [
-      `Sugeng rawuh Bapak/Ibu ${tailor.display_name} lan Pengurus Galeri ${fabric.group_name} (${fabric.dusun}, Wukirsari).`,
+      `Sugeng rawuh Bapak/Ibu ${tailor.display_name} lan Pengurus Galeri ${fabric.group_name} (${fabric.dusun}).`,
       ``,
       `Kula badhe konsultasi pesen kain saha jahit lumantar REKA KAIN:`,
       `- Kode Pesanan: ${order_code}`,
@@ -73,7 +73,7 @@ export function formatTailorWaMessage(payload: WaOrderPayload): {
     ].join("\n");
   } else {
     message = [
-      `Halo Bapak/Ibu ${tailor.display_name} & Pengurus Galeri ${fabric.group_name} (${fabric.dusun}, Wukirsari).`,
+      `Halo Bapak/Ibu ${tailor.display_name} & Pengurus Galeri ${fabric.group_name} (${fabric.dusun}).`,
       ``,
       `Saya tertarik memesan kain batik tulis sekaligus konsultasi jahit melalui REKA KAIN:`,
       `- Kode Pesanan: ${order_code}`,

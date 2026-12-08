@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import {
@@ -14,6 +14,7 @@ import {
   Loader2,
   QrCode,
   RefreshCw,
+  Send,
   ShieldAlert,
   Sparkles,
   Upload,
@@ -58,6 +59,14 @@ export default function UnggahPage() {
   const [shareUrl, setShareUrl] = useState<string>("");
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
   const [copied, setCopied] = useState(false);
+  const [tgBotReady, setTgBotReady] = useState<boolean>(false);
+
+  useEffect(() => {
+    fetch("/api/telegram/status")
+      .then((r) => r.json())
+      .then((d) => setTgBotReady(Boolean(d.configured)))
+      .catch(() => setTgBotReady(false));
+  }, []);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -226,6 +235,34 @@ export default function UnggahPage() {
                 Unggah 1 foto kain batik dari HP. AI membantu memeriksa buram, meluruskan sudut
                 kain, dan menyusun kartu cerita bilingual.
               </p>
+            </div>
+
+            {/* Compact Telegram Bot Channel Strip */}
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#1E3A5F]/20 bg-[#F4F7FA] px-4 py-3 text-xs">
+              <div className="flex items-start gap-2.5">
+                <Send className="mt-0.5 h-4 w-4 shrink-0 text-[#1E3A5F]" />
+                <div>
+                  <p className="font-semibold text-[#241912]">
+                    Atau Unggah Langsung dari Chat Bot Telegram Galeri
+                  </p>
+                  <p className="mt-0.5 text-[#635449]">
+                    Kirim 1 foto kain (caption opsional:{" "}
+                    <code className="rounded bg-white px-1 py-0.5 text-[11px]">
+                      250x115 850rb alam Sido Mukti
+                    </code>
+                    ) → klik Setujui → terima QR & link 3D otomatis.
+                  </p>
+                </div>
+              </div>
+              <span
+                className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                  tgBotReady
+                    ? "bg-[#ECFDF3] text-[#1F7A4C]"
+                    : "bg-white text-[#635449] border border-[#E3D8CA]"
+                }`}
+              >
+                {tgBotReady ? "Bot Telegram Aktif" : "Siap via .env.local"}
+              </span>
             </div>
 
             {/* Photo Dropzone */}

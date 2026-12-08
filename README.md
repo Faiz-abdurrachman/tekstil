@@ -23,7 +23,10 @@ pnpm dev
 pnpm test
 pnpm eval
 
-# 5. (Opsional) Bangun ulang 4 model baju 3D .glb di Blender 5.2+
+# 5. (Opsional) Jalankan Bot Telegram lokal (isi TELEGRAM_BOT_TOKEN di .env.local dulu)
+pnpm bot:telegram
+
+# 6. (Opsional) Bangun ulang 4 model baju 3D .glb di Blender 5.2+
 pnpm build:models
 ```
 
@@ -48,6 +51,7 @@ Di **Kalurahan Wukirsari** (*UN Tourism Best Tourism Village 2024*, 40.512+ wisa
 1. **[`docs/ARCHITECTURE-AND-ERD.md`](./docs/ARCHITECTURE-AND-ERD.md)** — Arsitektur Next.js + R3F + Gemini API, struktur folder modular, ERD & kamus data, rumus deterministik kalkulator kain/*sanggit*, kontrak 4 model 3D `.glb` UV-clean, & pembagian tugas 2 developer.
 2. **[`docs/API-AND-AI-SPEC.md`](./docs/API-AND-AI-SPEC.md)** — Kontrak REST API (`/api/fabrics/analyze`, `/api/fabrics`, `/api/try-on`, `/api/orders/tech-pack`), `.env.example`, desain prompt Gemini terversi `v1 → v2` + guardrails, & spesifikasi **20 kasus uji otomatis (`evals/golden_dataset.json`)**.
 3. **[`docs/WIREFRAMES-AND-UX.md`](./docs/WIREFRAMES-AND-UX.md)** — Sistem desain *Warm Craft Editorial* (anti-AI-slop), wireframe mobile-first untuk 4 halaman (`/`, `/unggah`, `/reka/[id]`, `/jahit/[id]`), alur pemeriksaan warga, & penanganan error/offline.
+4. **[`docs/TELEGRAM-INTEGRATION-SPEC.md`](./docs/TELEGRAM-INTEGRATION-SPEC.md)** — Rancangan detail integrasi Bot Telegram (3 alur percakapan & *state machine*, unggah foto → konfirmasi inline button → QR + 3D, kirim *Tech Pack* 3D ke penjahit, perintah `/cek`, & keamanan Rule 04).
 
 ### Arsip Riset Pendukung & Cadangan
 - **[`01-recon-rules.md`](./hackathon-research/gotong-royong-desa-berdaya-2026/01-recon-rules.md)** — Aturan resmi slide-by-slide, bobot 2 kategori penjurian, & larangan DQ.

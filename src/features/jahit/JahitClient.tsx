@@ -14,6 +14,7 @@ import {
   MessageCircle,
   Ruler,
   Scissors,
+  Send,
   Sparkles,
   UserCheck,
 } from "lucide-react";
@@ -88,6 +89,11 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
   const [waLang, setWaLang] = useState<WaLanguage>("id");
   const [orderSheets, setOrderSheets] = useState<1 | 2>(1);
   const [exportingPng, setExportingPng] = useState(false);
+  const [tgSending, setTgSending] = useState(false);
+  const [tgFeedback, setTgFeedback] = useState<{
+    type: "sent" | "share" | "error";
+    text: string;
+  } | null>(null);
 
   // 100% DETERMINISTIC CALCULATION (0ms offline, 0% AI!)
   const cutting = useMemo(
@@ -310,6 +316,56 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
           title: "text-[#7A271A]",
           Icon: AlertCircle,
         };
+
+  const handleSendTelegram = async () => {
+    setTgSending(true);
+    setTgFeedback(null);
+    try {
+      const frontSnap = canvasRef.current?.captureCurrent() || undefined;
+      const resp = await fetch("/api/telegram/send-tech-pack", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fabric_id: fabric.id,
+          tailor_id: tailorId,
+          model_type: reka.model_type,
+          order_sheets: orderSheets,
+          size_mode: sizeMode,
+          size_code: sizeCode,
+          measurements_cm:
+            sizeMode === "custom"
+              ? { chest_cm: chestCm, length_cm: lengthCm, sleeve_cm: sleeveCm }
+              : null,
+          uv_offset_x: reka.uv_offset_x,
+          uv_offset_y: reka.uv_offset_y,
+          uv_scale: reka.uv_scale,
+          sanggit_enabled: reka.sanggit_enabled,
+          combo_solid_enabled: reka.combo_solid_enabled,
+          combo_color_hex: reka.combo_color_hex,
+          wa_language: waLang,
+          garment_front_snapshot_base64: frontSnap,
+        }),
+      });
+      const data = await resp.json();
+      if (!data.ok) {
+        setTgFeedback({ type: "error", text: data.message_id || "Gagal mengirim ke Telegram." });
+        return;
+      }
+      if (data.mode === "bot_sent") {
+        setTgFeedback({ type: "sent", text: data.message_id });
+      } else if (data.telegram_share_url) {
+        setTgFeedback({
+          type: "share",
+          text: "Membuka Telegram Share Link (pasang TELEGRAM_BOT_TOKEN & TELEGRAM_TAILOR_CHAT_ID di .env.local untuk kirim foto 3D otomatis ke grup penjahit).",
+        });
+        window.open(data.telegram_share_url, "_blank", "noopener,noreferrer");
+      }
+    } catch {
+      setTgFeedback({ type: "error", text: "Koneksi gagal saat menghubungi layanan Telegram." });
+    } finally {
+      setTgSending(false);
+    }
+  };
 
   const StatusIcon = statusStyles.Icon;
 
@@ -719,25 +775,53 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
                 </pre>
               </div>
 
-              <div className="flex flex-col gap-3 sm:flex-row">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <a
                   href={waPreview.deepLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#1F7A4C] px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#17603B]"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#1F7A4C] px-4 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#17603B] sm:text-sm"
                 >
-                  <MessageCircle className="h-4 w-4" />
-                  Kirim Pesan & Konsultasi Jahit via WhatsApp
+                  <MessageCircle className="h-4 w-4 shrink-0" />
+                  Kirim via WhatsApp
                 </a>
                 <button
                   type="button"
-                  onClick={handleDownloadTechPack}
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-[#D4C5B2] bg-white px-4 text-xs font-semibold text-[#241912] hover:bg-[#F1EAE0]"
+                  disabled={tgSending}
+                  onClick={handleSendTelegram}
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#1E3A5F] px-4 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#162C49] disabled:opacity-50 sm:text-sm"
                 >
-                  <Scissors className="h-4 w-4 text-[#9C5525]" />
-                  Unduh Tech Pack
+                  {tgSending ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Send className="h-4 w-4 shrink-0" />
+                  )}
+                  Kirim Tech Pack ke Telegram
                 </button>
               </div>
+
+              {tgFeedback && (
+                <p
+                  className={`rounded-xl px-3.5 py-2.5 text-xs font-medium ${
+                    tgFeedback.type === "sent"
+                      ? "bg-[#ECFDF3] text-[#14532D] border border-[#1F7A4C]/30"
+                      : tgFeedback.type === "share"
+                      ? "bg-[#F4F7FA] text-[#1E3A5F] border border-[#1E3A5F]/20"
+                      : "bg-[#FEF3F2] text-[#7A271A] border border-[#B42318]/30"
+                  }`}
+                >
+                  {tgFeedback.text}
+                </p>
+              )}
+
+              <button
+                type="button"
+                onClick={handleDownloadTechPack}
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#D4C5B2] bg-white px-4 text-xs font-semibold text-[#241912] hover:bg-[#F1EAE0]"
+              >
+                <Scissors className="h-4 w-4 text-[#9C5525]" />
+                Unduh Lembar Kerja Penjahit (PNG Depan + Belakang)
+              </button>
             </div>
           </div>
         </div>
