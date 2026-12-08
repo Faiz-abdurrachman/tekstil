@@ -109,17 +109,17 @@ export const GarmentCanvas = forwardRef<GarmentCanvasHandle, GarmentCanvasProps>
         out.height = 1024;
         const ctx = out.getContext("2d");
         if (!ctx) return src.toDataURL("image/png");
-        // Neutral light studio backdrop ideal for Leffa / IDM-VTON garment conditioning
-        ctx.fillStyle = "#EAE6E0";
+        // Pure white studio backdrop matching VITON-HD / IDM-VTON / Leffa garment segmentation training distribution
+        ctx.fillStyle = "#FFFFFF";
         ctx.fillRect(0, 0, out.width, out.height);
-        const pad = 44;
+        const pad = 24;
         const maxW = out.width - pad * 2;
         const maxH = out.height - pad * 2;
         const scale = Math.min(maxW / src.width, maxH / src.height);
         const drawW = src.width * scale;
         const drawH = src.height * scale;
         ctx.drawImage(src, (out.width - drawW) / 2, (out.height - drawH) / 2, drawW, drawH);
-        return out.toDataURL("image/jpeg", 0.92);
+        return out.toDataURL("image/jpeg", 0.94);
       },
       setPresetAngle: (angle: PoseAngle | null) => {
         controlsRef.current?.reset();
@@ -179,7 +179,7 @@ export const GarmentCanvas = forwardRef<GarmentCanvasHandle, GarmentCanvasProps>
         <WebGLErrorBoundary fallback={fallback2D}>
           <Canvas
             shadows={!hideShadows}
-            dpr={hideShadows ? 3 : [1, 2]}
+            dpr={hideShadows ? 6 : [1, 2]}
             camera={{ position: [0, 0.08, meta.cameraZ], fov: 36 }}
             gl={{ preserveDrawingBuffer: true, antialias: true, alpha: true }}
           >

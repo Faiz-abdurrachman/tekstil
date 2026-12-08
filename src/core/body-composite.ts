@@ -92,21 +92,21 @@ export async function compositeGarmentOnBody(params: {
   const shoulderWidth = Math.max(outW * 0.16, Math.hypot(srX - slX, srY - slY));
   const torsoHeight = Math.max(outH * 0.22, ((hlY + hrY) * 0.5) - ((slY + srY) * 0.5));
 
-  // Calibrated to v6 sculpted 3D garment geometry (exact sleeve-span / shoulder-width ratio)
+  // Calibrated to v6 sculpted 3D garment geometry (full shoulder + outer sleeve coverage)
   const widthFactorByModel: Record<GarmentModelType, number> = {
-    kemeja_panjang: 1.46,
-    kemeja_pendek: 1.42,
-    outer_modern: 1.56,
-    tunik_dress: 1.48,
+    kemeja_panjang: 1.74,
+    kemeja_pendek: 1.66,
+    outer_modern: 1.82,
+    tunik_dress: 1.74,
   };
   const heightFactorByModel: Record<GarmentModelType, number> = {
-    kemeja_panjang: 1.16,
-    kemeja_pendek: 1.10,
-    outer_modern: 1.24,
-    tunik_dress: 1.62,
+    kemeja_panjang: 1.24,
+    kemeja_pendek: 1.16,
+    outer_modern: 1.30,
+    tunik_dress: 1.68,
   };
   const fitMultiplier =
-    params.fitStyle === "slim" ? 0.94 : params.fitStyle === "relaxed" ? 1.06 : 1.0;
+    params.fitStyle === "slim" ? 0.94 : params.fitStyle === "relaxed" ? 1.07 : 1.0;
 
   const drawW = shoulderWidth * widthFactorByModel[params.modelType] * fitMultiplier;
   const aspectH = drawW * (cropH / cropW);
@@ -115,11 +115,11 @@ export async function compositeGarmentOnBody(params: {
   const drawH =
     params.modelType === "tunik_dress"
       ? Math.min(aspectH * 1.22, Math.max(aspectH * 0.96, targetH))
-      : Math.min(aspectH * 1.12, Math.max(aspectH * 0.94, targetH));
+      : Math.min(aspectH * 1.14, Math.max(aspectH * 0.96, targetH));
 
-  // Anchor front collar squarely at base of collarbone so shoulders sit naturally on the shopper
+  // Anchor front collar slightly higher around collarbone so shoulder seams cover existing shirt
   const centerX = neckX * 0.5 + ((slX + srX) * 0.5) * 0.5;
-  const topY = Math.max(0, neckY - drawH * 0.048);
+  const topY = Math.max(0, neckY - drawH * 0.072);
   const angleRad = ((lm.torso_tilt_deg || 0) * Math.PI) / 180;
 
   // 4. Composite with subtle natural contact shadow for realistic body depth

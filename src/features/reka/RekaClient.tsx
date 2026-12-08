@@ -754,23 +754,57 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                     </div>
                     <div>
                       <p className="text-sm font-semibold text-[#1E1510]">
-                        AI Sedang Memasangkan Batik ke Badan Anda...
+                        AI Sedang Memasangkan Batik Fotorealistik ke Badan Anda...
                       </p>
-                      <p className="mt-1 max-w-xs text-xs text-[#5A4A3F]">
-                        Mendeteksi pose tubuh & memasangkan tekstur batik tulis asli untuk{" "}
-                        {GARMENT_MODELS.find((m) => m.type === config.model_type)?.labelId} (±4–10
-                        detik).
+                      <p className="mt-1 max-w-xs text-xs leading-relaxed text-[#5A4A3F]">
+                        Menghapus baju lama &amp; menjahit ulang siluet{" "}
+                        {GARMENT_MODELS.find((m) => m.type === config.model_type)?.labelId} dengan
+                        lipatan kain &amp; pencahayaan alami (±15–35 detik).
                       </p>
                     </div>
                   </div>
                 </div>
               ) : tryOnResult?.image && buyerPhoto ? (
                 <div
-                  className="space-y-3.5"
+                  className="space-y-3"
                   onDragOver={handleBuyerDragOver}
                   onDragLeave={handleBuyerDragLeave}
                   onDrop={handleBuyerDrop}
                 >
+                  {/* Above-the-fold Engine Transparency Strip — NEVER hide fallback below the fold */}
+                  {tryOnResult.mode === "vision_pose_3d_fitting" ? (
+                    <div className="flex flex-col gap-2 rounded-2xl border border-[#B4690E]/35 bg-[#FEF9EC]/95 px-3.5 py-2.5 text-xs text-[#713F12] shadow-sm sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex items-start gap-2">
+                        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#B4690E]" />
+                        <p className="leading-snug">
+                          <strong>Mode Cadangan Tempel 2D</strong> (GPU Neural AI sempat antre) —
+                          baju lama belum terhapus penuh. Klik coba ulang untuk hasil menyatu alami.
+                        </p>
+                      </div>
+                      <JellyButton
+                        variant="primary"
+                        onClick={() => handleRunTryOn("idm_vton")}
+                        disabled={tryOnLoading}
+                        className="h-8 shrink-0 px-3 text-[11px]"
+                      >
+                        <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                        <span>Coba AI Fotorealistik</span>
+                      </JellyButton>
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#1F7A4C]/25 bg-[#ECFDF3]/92 px-3.5 py-2 text-xs text-[#14532D]">
+                      <span className="inline-flex items-center gap-1.5 font-semibold">
+                        <Check className="h-3.5 w-3.5 shrink-0 text-[#1F7A4C]" />
+                        AI Fotorealistik Aktif · Baju Lama Diganti Penuh
+                      </span>
+                      {tryOnResult.modelUsed && (
+                        <span className="font-mono-num rounded-full bg-white/85 px-2.5 py-0.5 text-[10px] font-semibold text-[#1E3A5F]">
+                          {tryOnResult.modelUsed}
+                        </span>
+                      )}
+                    </div>
+                  )}
+
                   <div
                     className={`liquid-glass p-2 transition-all ${
                       isDraggingBuyer ? "ring-4 ring-[#1E3A5F]/20" : ""
@@ -781,7 +815,11 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                         beforeSrc={buyerPhoto}
                         afterSrc={tryOnResult.image}
                         beforeLabel="Foto Badan Asli"
-                        afterLabel={`Pakai ${fabric.motif_name}`}
+                        afterLabel={
+                          tryOnResult.mode === "vision_pose_3d_fitting"
+                            ? `Cadangan 2D · ${fabric.motif_name}`
+                            : `AI Try-On · ${fabric.motif_name}`
+                        }
                       />
                       {isDraggingBuyer && (
                         <div className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-[#1E3A5F]/75 p-4 text-center text-white backdrop-blur-xs">

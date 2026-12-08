@@ -68,7 +68,12 @@ export async function GET() {
       neural_vton: {
         ready: true,
         hf_token_set: hfTokenSet,
-        engines: ["franciszzj/Leffa", "yisol/IDM-VTON", "Gemini Image (billed)"],
+        engines: [
+          "yisol/IDM-VTON",
+          "franciszzj/Leffa",
+          "levihsu/OOTDiffusion",
+          "Gemini Image (billed)",
+        ],
       },
       telegram_bot: {
         ready: telegramConfigured && telegramTailorChat,
