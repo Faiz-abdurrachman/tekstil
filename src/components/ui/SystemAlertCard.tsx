@@ -181,13 +181,13 @@ export function SystemAlertCard({
                   type="button"
                   disabled={act.disabled}
                   onClick={act.onClick}
-                  className={`inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition active:scale-[0.97] disabled:opacity-50 ${
+                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-4 py-1.5 text-left text-xs font-semibold leading-tight transition active:scale-[0.97] disabled:opacity-50 ${
                     act.variant === "primary"
                       ? "jelly-btn-primary text-white"
                       : "jelly-btn-glass text-[#1E1510]"
                   }`}
                 >
-                  <RefreshCw className="h-3.5 w-3.5" />
+                  <RefreshCw className="h-3.5 w-3.5 shrink-0" />
                   <span>{act.label}</span>
                 </button>
               ))}
@@ -197,7 +197,7 @@ export function SystemAlertCard({
                   type="button"
                   disabled={checkingHealth}
                   onClick={handleRunDiagnostics}
-                  className="jelly-btn-glass inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-[#1E1510] transition active:scale-[0.97]"
+                  className="jelly-btn-glass inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold leading-tight text-[#1E1510] transition active:scale-[0.97]"
                 >
                   {checkingHealth ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />

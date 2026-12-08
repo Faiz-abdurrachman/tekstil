@@ -18,6 +18,7 @@ import {
   Send,
   ShieldAlert,
   Sparkles,
+  Trash2,
   Upload,
 } from "lucide-react";
 import { TopNav } from "@/components/TopNav";
@@ -43,6 +44,9 @@ export default function UnggahPage() {
 
   const [step, setStep] = useState<Step>("input");
   const [rawImageUrl, setRawImageUrl] = useState<string>("");
+  const [rawFileName, setRawFileName] = useState<string>("");
+  const [isDragging, setIsDragging] = useState(false);
+  const [dropError, setDropError] = useState<string | null>(null);
   const [dewarpedUrl, setDewarpedUrl] = useState<string>("");
   const [groupId, setGroupId] = useState<string>(SAMPLE_ARTISAN_GROUPS[0].id);
   const [lengthCm, setLengthCm] = useState<number>(225);
@@ -78,18 +82,79 @@ export default function UnggahPage() {
       .catch(() => setTgBotReady(false));
   }, []);
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const processFabricFile = async (file: File) => {
+    setDropError(null);
+    if (!file.type.startsWith("image/")) {
+      setDropError("Berkas harus berupa gambar (JPG, PNG, atau WebP).");
+      return;
+    }
     try {
       const compressed = await compressImageFileToDataUrl(file, 1400, 0.86);
       setRawImageUrl(compressed);
+      setRawFileName(file.name || "Foto kain batik");
     } catch {
-      // ignore unreadable selection
+      setDropError("Gambar tidak dapat dibaca. Coba pilih atau seret foto lain.");
     }
   };
 
+  useEffect(() => {
+    if (step !== "input") return;
+    const onPaste = (e: ClipboardEvent) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of Array.from(items)) {
+        if (item.type.startsWith("image/")) {
+          const f = item.getAsFile();
+          if (f) {
+            e.preventDefault();
+            processFabricFile(f);
+            break;
+          }
+        }
+      }
+    };
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+  }, [step]);
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    await processFabricFile(file);
+  };
+
+  const handleClearPhoto = () => {
+    setRawImageUrl("");
+    setRawFileName("");
+    setDewarpedUrl("");
+    setDropError(null);
+    setAnalysis(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!isDragging) setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+    setIsDragging(false);
+  };
+
+  const handleDrop = async (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) await processFabricFile(file);
+  };
+
   const handleUseDemoSample = async (samplePath: string, hint: string) => {
+    setDropError(null);
     const res = await fetch(samplePath);
     const blob = await res.blob();
     const dataUrl = await new Promise<string>((resolve) => {
@@ -98,6 +163,7 @@ export default function UnggahPage() {
       r.readAsDataURL(blob);
     });
     setRawImageUrl(dataUrl);
+    setRawFileName(hint ? `Sampel ${hint}` : "Sampel Batik Sogan");
     setMotifHint(hint);
   };
 
@@ -289,73 +355,154 @@ export default function UnggahPage() {
                 </span>
               </div>
 
-              {/* Photo Dropzone */}
-              <div>
+              {/* Photo Dropzone (Drag & Drop + Paste Ctrl+V + Browse + Cancel) */}
+              <div
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+              >
                 <input
                   ref={fileInputRef}
                   type="file"
                   accept="image/*"
-                  capture="environment"
                   onChange={handleFileChange}
                   className="hidden"
                 />
                 {rawImageUrl ? (
-                  <div className="relative overflow-hidden rounded-[20px] border border-white/85 bg-[#EEE5D8]">
-                    <img
-                      src={rawImageUrl}
-                      alt="Preview kain batik"
-                      className="max-h-72 w-full object-contain"
-                    />
-                    <JellyButton
-                      variant="dark"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="absolute bottom-3 right-3 h-10 px-4 text-xs"
-                    >
-                      <RefreshCw className="h-3.5 w-3.5" />
-                      <span>Ganti Foto</span>
-                    </JellyButton>
+                  <div
+                    className={`overflow-hidden rounded-[22px] border-2 bg-[#EEE5D8] transition-all ${
+                      isDragging
+                        ? "border-dashed border-[#1E3A5F] ring-4 ring-[#1E3A5F]/15"
+                        : "border-white/85 shadow-sm"
+                    }`}
+                  >
+                    <div className="relative flex min-h-[210px] items-center justify-center bg-[#EEE5D8]">
+                      <img
+                        src={rawImageUrl}
+                        alt="Preview kain batik"
+                        className="max-h-72 w-full object-contain"
+                      />
+                      {isDragging && (
+                        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#1E3A5F]/75 p-4 text-center text-white backdrop-blur-xs">
+                          <Upload className="h-7 w-7" />
+                          <p className="text-sm font-semibold">
+                            Lepaskan foto untuk mengganti kain batik
+                          </p>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Non-overlapping frosted preview footer bar — safe on all screens */}
+                    <div className="flex flex-col gap-2.5 border-t border-white/85 bg-white/82 px-3.5 py-3 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#ECFDF3] text-[#1F7A4C]">
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-semibold text-[#1E1510]">
+                            {rawFileName || "Foto kain batik siap diproses"}
+                          </p>
+                          <p className="text-[11px] text-[#5A4A3F]">
+                            Seret foto baru ke sini atau tempel (Ctrl+V) untuk mengganti
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0 sm:items-center">
+                        <JellyButton
+                          variant="glass"
+                          onClick={() => fileInputRef.current?.click()}
+                          className="h-9 w-full whitespace-nowrap px-2.5 text-[11px] sm:w-auto sm:px-3.5 sm:text-xs"
+                        >
+                          <RefreshCw className="h-3.5 w-3.5 shrink-0" />
+                          <span>Ganti Foto</span>
+                        </JellyButton>
+                        <JellyButton
+                          variant="glass"
+                          onClick={handleClearPhoto}
+                          className="h-9 w-full whitespace-nowrap px-2.5 text-[11px] text-[#B42318] sm:w-auto sm:px-3.5 sm:text-xs"
+                        >
+                          <Trash2 className="h-3.5 w-3.5 shrink-0" />
+                          <span>Batalkan Foto</span>
+                        </JellyButton>
+                      </div>
+                    </div>
                   </div>
                 ) : (
                   <motion.button
                     type="button"
-                    whileHover={{ scale: 1.006, y: -1 }}
-                    whileTap={{ scaleX: 1.015, scaleY: 0.985 }}
+                    whileHover={{ scale: 1.005, y: -1 }}
+                    whileTap={{ scaleX: 1.012, scaleY: 0.988 }}
                     transition={JELLY_SPRING}
                     onClick={() => fileInputRef.current?.click()}
-                    className="liquid-subcard flex w-full flex-col items-center justify-center gap-3 border-2 border-dashed border-[#C7B6A2] px-6 py-10 text-center transition-colors hover:border-[#1E3A5F]"
+                    className={`liquid-subcard flex w-full cursor-pointer flex-col items-center justify-center gap-3 border-2 border-dashed px-5 py-9 text-center transition-all sm:px-6 sm:py-10 ${
+                      isDragging
+                        ? "border-[#1E3A5F] bg-[#EEF4FB]/90 ring-4 ring-[#1E3A5F]/15"
+                        : "border-[#C7B6A2] hover:border-[#1E3A5F]"
+                    }`}
                   >
                     <div className="jelly-btn-primary flex h-13 w-13 items-center justify-center rounded-full text-white">
-                      <Camera className="relative z-10 h-6 w-6" />
+                      {isDragging ? (
+                        <Upload className="relative z-10 h-6 w-6" />
+                      ) : (
+                        <Camera className="relative z-10 h-6 w-6" />
+                      )}
                     </div>
-                    <p className="text-sm font-semibold text-[#1E1510]">
-                      Ketuk untuk Ambil atau Pilih Foto Kain Batik
-                    </p>
-                    <p className="max-w-xs text-xs text-[#5A4A3F]">
-                      Foto boleh agak miring di meja atau lantai—sistem akan membantu meluruskan
-                      bidang kainnya.
-                    </p>
+                    <div className="space-y-1">
+                      <p className="text-sm font-semibold text-[#1E1510]">
+                        {isDragging
+                          ? "Lepaskan Foto Kain Batik di Sini"
+                          : "Seret & Lepas Foto Kain, atau Ketuk untuk Pilih"}
+                      </p>
+                      <p className="mx-auto max-w-sm text-xs leading-relaxed text-[#5A4A3F]">
+                        Mendukung JPG, PNG, WebP · Bisa juga tempel langsung (Ctrl+V). Foto agak
+                        miring di meja tidak masalah—AI membantu meluruskan bidang kainnya.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5 text-[11px] font-semibold text-[#1E3A5F]">
+                      <span className="rounded-full border border-white/90 bg-white/80 px-3 py-1">
+                        Tarik & Lepas (Drag & Drop)
+                      </span>
+                      <span className="rounded-full border border-white/90 bg-white/80 px-3 py-1">
+                        Pilih File / Kamera
+                      </span>
+                    </div>
                   </motion.button>
                 )}
 
+                {dropError && (
+                  <p
+                    role="alert"
+                    className="mt-2.5 flex items-center gap-2 rounded-2xl border border-[#B42318]/25 bg-[#FEF3F2]/90 px-3.5 py-2 text-xs font-medium text-[#7A271A]"
+                  >
+                    <AlertTriangle className="h-4 w-4 shrink-0 text-[#B42318]" />
+                    <span>{dropError}</span>
+                  </p>
+                )}
+
                 {/* Quick sample buttons for rapid live demo */}
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <span className="text-xs text-[#5A4A3F]">Atau uji cepat pakai sampel:</span>
-                  <JellyButton
-                    variant="glass"
-                    onClick={() => handleUseDemoSample("/samples/wahyu-tumurun.jpg", "")}
-                    className="h-8 px-3 text-xs"
-                  >
-                    Sampel Sogan
-                  </JellyButton>
-                  <JellyButton
-                    variant="glass"
-                    onClick={() =>
-                      handleUseDemoSample("/samples/sido-mukti-indigo.jpg", "Sido Mukti Indigo")
-                    }
-                    className="h-8 px-3 text-xs"
-                  >
-                    Sampel Indigo
-                  </JellyButton>
+                <div className="mt-3 flex flex-col gap-2 rounded-2xl border border-white/75 bg-white/50 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+                  <span className="text-xs font-medium text-[#5A4A3F]">
+                    Atau uji cepat pakai sampel lokal:
+                  </span>
+                  <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+                    <JellyButton
+                      variant="glass"
+                      onClick={() => handleUseDemoSample("/samples/wahyu-tumurun.jpg", "")}
+                      className="h-9 w-full px-3.5 text-xs sm:w-auto"
+                    >
+                      Sampel Sogan
+                    </JellyButton>
+                    <JellyButton
+                      variant="glass"
+                      onClick={() =>
+                        handleUseDemoSample("/samples/sido-mukti-indigo.jpg", "Sido Mukti Indigo")
+                      }
+                      className="h-9 w-full px-3.5 text-xs sm:w-auto"
+                    >
+                      Sampel Indigo
+                    </JellyButton>
+                  </div>
                 </div>
               </div>
 
@@ -459,17 +606,17 @@ export default function UnggahPage() {
                 type="submit"
                 variant="primary"
                 disabled={!rawImageUrl || isAnalyzing}
-                className="h-13 w-full text-sm"
+                className="min-h-[52px] w-full py-3 text-sm"
               >
                 {isAnalyzing ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    <span>AI Sedang Memeriksa & Meluruskan Kain...</span>
+                    <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
+                    <span>AI Sedang Memeriksa &amp; Meluruskan Kain...</span>
                   </>
                 ) : (
                   <>
-                    <Sparkles className="h-4 w-4" />
-                    <span>Proses Foto & Lanjut ke Layar Pemeriksaan</span>
+                    <Sparkles className="h-4 w-4 shrink-0" />
+                    <span>Proses Foto &amp; Lanjut ke Layar Pemeriksaan</span>
                   </>
                 )}
               </JellyButton>
@@ -642,11 +789,11 @@ export default function UnggahPage() {
                 />
               )}
 
-              <div className="flex flex-col gap-3 sm:flex-row">
+              <div className="grid gap-2.5 sm:flex sm:items-center sm:gap-3">
                 <JellyButton
                   variant="glass"
                   onClick={() => setStep("input")}
-                  className="h-12 px-5 text-sm"
+                  className="min-h-[48px] w-full px-5 py-2.5 text-sm sm:w-auto"
                 >
                   Kembali Ubah Foto
                 </JellyButton>
@@ -654,14 +801,14 @@ export default function UnggahPage() {
                   variant="primary"
                   disabled={isPublishing}
                   onClick={handleApproveAndPublish}
-                  className="h-12 flex-1 text-sm"
+                  className="min-h-[48px] w-full py-2.5 text-sm sm:flex-1"
                 >
                   {isPublishing ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
                   ) : (
-                    <CheckCircle2 className="h-4 w-4" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
                   )}
-                  <span>Benar, Setujui & Terbitkan QR + Link WA</span>
+                  <span>Benar, Setujui &amp; Terbitkan QR + Link WA</span>
                 </JellyButton>
               </div>
             </div>
@@ -704,26 +851,26 @@ export default function UnggahPage() {
                 </div>
               )}
 
-              <div className="flex flex-col gap-3 sm:flex-row">
+              <div className="grid gap-2.5 sm:grid-cols-2 sm:gap-3">
                 <JellyButton
                   variant="glass"
                   onClick={handleCopyLink}
-                  className="h-12 flex-1 text-sm"
+                  className="min-h-[48px] w-full py-2.5 text-sm"
                 >
                   {copied ? (
-                    <Check className="h-4 w-4 text-[#1F7A4C]" />
+                    <Check className="h-4 w-4 shrink-0 text-[#1F7A4C]" />
                   ) : (
-                    <Copy className="h-4 w-4" />
+                    <Copy className="h-4 w-4 shrink-0" />
                   )}
                   <span>{copied ? "Link Disalin!" : "Salin Link untuk WhatsApp"}</span>
                 </JellyButton>
                 <Link
                   href={`/reka/${publishedFabric.id}`}
-                  className="jelly-btn-primary jelly-interactive inline-flex h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-sm font-semibold"
+                  className="jelly-btn-primary jelly-interactive inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-center text-sm font-semibold"
                 >
-                  <span className="relative z-10 inline-flex items-center gap-2">
+                  <span className="relative z-10 inline-flex items-center justify-center gap-2">
                     Buka Pratinjau Baju 3D
-                    <ArrowRight className="h-4 w-4" />
+                    <ArrowRight className="h-4 w-4 shrink-0" />
                   </span>
                 </Link>
               </div>

@@ -121,7 +121,7 @@ export function JellyButton({
       whileHover={disabled ? undefined : jellyButtonProps.whileHover}
       whileTap={disabled ? undefined : jellyButtonProps.whileTap}
       transition={JELLY_SPRING}
-      className={`${variantCls} inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-[13px] font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      className={`${variantCls} inline-flex max-w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 py-2 text-center text-[13px] font-semibold leading-tight disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
       {...rest}
     >
       <span className="relative z-10 inline-flex items-center justify-center gap-1.5">

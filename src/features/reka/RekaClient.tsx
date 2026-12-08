@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -104,6 +104,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
 
   // Expert Ephemeral Full-Body Try-On state (Multi-Angle + Neural VTON)
   const [buyerPhoto, setBuyerPhoto] = useState<string>("");
+  const [isDraggingBuyer, setIsDraggingBuyer] = useState(false);
   const [poseAngle, setPoseAngle] = useState<PoseAngle>("front");
   const [last3DSnap, setLast3DSnap] = useState<string>("");
   const [tryOnLoading, setTryOnLoading] = useState(false);
@@ -168,9 +169,14 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
     setQrModalOpen(true);
   };
 
-  const handleBuyerPhotoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const processBuyerFile = async (file: File) => {
+    if (!file.type.startsWith("image/")) {
+      setTryOnResult({
+        errorCode: "INVALID_PAYLOAD",
+        error: "Berkas harus berupa foto gambar (JPG, PNG, atau WebP).",
+      });
+      return;
+    }
     try {
       const compressed = await compressImageFileToDataUrl(file, 1280, 0.86);
       setBuyerPhoto(compressed);
@@ -178,9 +184,56 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
     } catch {
       setTryOnResult({
         errorCode: "INVALID_PAYLOAD",
-        error: "Berkas gambar tidak dapat dibaca. Pilih foto JPG/PNG/WebP standar.",
+        error: "Berkas gambar tidak dapat dibaca. Pilih atau seret foto JPG/PNG/WebP standar.",
       });
     }
+  };
+
+  useEffect(() => {
+    if (activeTab !== "tryon") return;
+    const onPaste = (e: ClipboardEvent) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of Array.from(items)) {
+        if (item.type.startsWith("image/")) {
+          const f = item.getAsFile();
+          if (f) {
+            e.preventDefault();
+            processBuyerFile(f);
+            break;
+          }
+        }
+      }
+    };
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+  }, [activeTab]);
+
+  const handleBuyerPhotoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    await processBuyerFile(file);
+  };
+
+  const handleBuyerDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!isDraggingBuyer) setIsDraggingBuyer(true);
+  };
+
+  const handleBuyerDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+    setIsDraggingBuyer(false);
+  };
+
+  const handleBuyerDrop = async (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDraggingBuyer(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) await processBuyerFile(file);
   };
 
   const handleLoadDemoModel = async (samplePath: string, suggestedCut: GarmentModelType) => {
@@ -494,7 +547,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
 
                 {/* Live Fit Selector affecting 3D mesh, Try-On, and Yardage Calculator */}
                 <div>
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-xs font-semibold tracking-wide text-[#5A4A3F]">
                       2. Gaya Jatuh Potongan (Fit)
                     </p>
@@ -712,19 +765,36 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                   </div>
                 </div>
               ) : tryOnResult?.image && buyerPhoto ? (
-                <div className="space-y-3.5">
-                  <div className="liquid-glass p-2">
-                    <div className="relative z-10">
+                <div
+                  className="space-y-3.5"
+                  onDragOver={handleBuyerDragOver}
+                  onDragLeave={handleBuyerDragLeave}
+                  onDrop={handleBuyerDrop}
+                >
+                  <div
+                    className={`liquid-glass p-2 transition-all ${
+                      isDraggingBuyer ? "ring-4 ring-[#1E3A5F]/20" : ""
+                    }`}
+                  >
+                    <div className="relative z-10 overflow-hidden rounded-[20px]">
                       <BeforeAfterSlider
                         beforeSrc={buyerPhoto}
                         afterSrc={tryOnResult.image}
                         beforeLabel="Foto Badan Asli"
                         afterLabel={`Pakai ${fabric.motif_name}`}
                       />
+                      {isDraggingBuyer && (
+                        <div className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-[#1E3A5F]/75 p-4 text-center text-white backdrop-blur-xs">
+                          <Upload className="h-7 w-7" />
+                          <p className="text-sm font-semibold">
+                            Lepaskan foto untuk mengganti foto badan
+                          </p>
+                        </div>
+                      )}
                     </div>
                   </div>
 
-                  <div className="liquid-subcard flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs">
+                  <div className="liquid-subcard flex flex-col gap-2.5 px-3.5 py-3 text-xs sm:flex-row sm:items-center sm:justify-between">
                     <span className="text-[#5A4A3F]">
                       Geser garis putih kiri-kanan untuk membandingkan.
                       {tryOnResult.latencyMs && (
@@ -733,30 +803,31 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                         </span>
                       )}
                     </span>
-                    <div className="flex items-center gap-2">
+                    <div className="grid grid-cols-3 gap-2 sm:flex sm:shrink-0 sm:items-center">
                       <JellyButton
                         variant="glass"
                         onClick={() => tryOnInputRef.current?.click()}
-                        className="h-9 px-3 text-xs"
+                        className="h-9 w-full px-2.5 text-xs sm:w-auto sm:px-3"
                       >
-                        <Upload className="h-3.5 w-3.5" />
-                        <span>Ganti Foto</span>
+                        <Upload className="h-3.5 w-3.5 shrink-0" />
+                        <span>Ganti</span>
                       </JellyButton>
                       <JellyButton
                         variant="glass"
                         onClick={handleClearBuyerPhoto}
-                        className="h-9 px-2.5 text-xs text-[#B42318]"
-                        title="Hapus foto dari sesi"
+                        className="h-9 w-full px-2.5 text-xs text-[#B42318] sm:w-auto sm:px-3"
+                        title="Batalkan & hapus foto dari sesi"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-3.5 w-3.5 shrink-0" />
+                        <span>Batalkan</span>
                       </JellyButton>
                       <JellyButton
                         variant="primary"
                         onClick={handleDownloadTryOn}
-                        className="h-9 px-3.5 text-xs"
+                        className="h-9 w-full px-2.5 text-xs sm:w-auto sm:px-3.5"
                       >
-                        <Download className="h-3.5 w-3.5" />
-                        <span>Unduh PNG</span>
+                        <Download className="h-3.5 w-3.5 shrink-0" />
+                        <span>Unduh</span>
                       </JellyButton>
                     </div>
                   </div>
@@ -791,54 +862,103 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                   )}
                 </div>
               ) : buyerPhoto ? (
-                <div className="liquid-glass p-2">
-                  <div className="relative z-10 aspect-[3/4] w-full overflow-hidden rounded-[20px] border border-white/85 bg-[#EEE5D8]">
-                    <img
-                      src={buyerPhoto}
-                      alt="Foto full-body pembeli"
-                      className="h-full w-full object-cover"
-                    />
-                    <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2">
-                      <JellyButton
-                        variant="dark"
-                        onClick={() => tryOnInputRef.current?.click()}
-                        className="h-10 px-4 text-xs"
-                      >
-                        <Upload className="h-3.5 w-3.5" />
-                        <span>Ganti Foto</span>
-                      </JellyButton>
-                      <JellyButton
-                        variant="glass"
-                        onClick={handleClearBuyerPhoto}
-                        className="h-10 px-4 text-xs text-[#B42318]"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        <span>Hapus Foto</span>
-                      </JellyButton>
+                <div
+                  className={`liquid-glass p-2 transition-all ${
+                    isDraggingBuyer ? "ring-4 ring-[#1E3A5F]/20" : ""
+                  }`}
+                  onDragOver={handleBuyerDragOver}
+                  onDragLeave={handleBuyerDragLeave}
+                  onDrop={handleBuyerDrop}
+                >
+                  <div
+                    className={`relative z-10 overflow-hidden rounded-[20px] border-2 bg-[#EEE5D8] transition-colors ${
+                      isDraggingBuyer
+                        ? "border-dashed border-[#1E3A5F]"
+                        : "border-white/85"
+                    }`}
+                  >
+                    <div className="relative flex max-h-[460px] w-full items-center justify-center bg-[#EEE5D8] sm:max-h-[520px]">
+                      <img
+                        src={buyerPhoto}
+                        alt="Foto full-body pembeli"
+                        className="max-h-[460px] w-full object-contain sm:max-h-[520px]"
+                      />
+                      {isDraggingBuyer && (
+                        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#1E3A5F]/75 p-4 text-center text-white backdrop-blur-xs">
+                          <Upload className="h-7 w-7" />
+                          <p className="text-sm font-semibold">
+                            Lepaskan foto untuk mengganti foto badan
+                          </p>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Non-overlapping frosted preview footer bar */}
+                    <div className="flex flex-col gap-2.5 border-t border-white/85 bg-white/85 px-3.5 py-3 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
+                      <p className="text-[11px] font-medium text-[#5A4A3F]">
+                        Foto siap dicoba · Seret foto baru ke sini untuk mengganti
+                      </p>
+                      <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0 sm:items-center">
+                        <JellyButton
+                          variant="glass"
+                          onClick={() => tryOnInputRef.current?.click()}
+                          className="h-9 w-full whitespace-nowrap px-2.5 text-[11px] sm:w-auto sm:px-3.5 sm:text-xs"
+                        >
+                          <Upload className="h-3.5 w-3.5 shrink-0" />
+                          <span>Ganti Foto</span>
+                        </JellyButton>
+                        <JellyButton
+                          variant="glass"
+                          onClick={handleClearBuyerPhoto}
+                          className="h-9 w-full whitespace-nowrap px-2.5 text-[11px] text-[#B42318] sm:w-auto sm:px-3.5 sm:text-xs"
+                        >
+                          <Trash2 className="h-3.5 w-3.5 shrink-0" />
+                          <span>Batalkan Foto</span>
+                        </JellyButton>
+                      </div>
                     </div>
                   </div>
                 </div>
               ) : (
-                <div className="liquid-glass flex aspect-[3/4] w-full flex-col items-center justify-center p-6 text-center">
-                  <div className="relative z-10 flex w-full flex-col items-center gap-4">
+                <div
+                  onDragOver={handleBuyerDragOver}
+                  onDragLeave={handleBuyerDragLeave}
+                  onDrop={handleBuyerDrop}
+                  className={`liquid-glass flex min-h-[460px] w-full flex-col items-center justify-center p-5 text-center transition-all sm:aspect-[3/4] sm:p-6 ${
+                    isDraggingBuyer ? "ring-4 ring-[#1E3A5F]/20" : ""
+                  }`}
+                >
+                  <div
+                    className={`relative z-10 flex w-full flex-col items-center gap-4 rounded-[20px] border-2 border-dashed p-4 transition-colors sm:p-5 ${
+                      isDraggingBuyer
+                        ? "border-[#1E3A5F] bg-[#EEF4FB]/85"
+                        : "border-[#C7B6A2]/75 bg-white/35"
+                    }`}
+                  >
                     <div className="jelly-btn-primary flex h-14 w-14 items-center justify-center rounded-full text-white">
-                      <User className="relative z-10 h-7 w-7" />
+                      {isDraggingBuyer ? (
+                        <Upload className="relative z-10 h-6 w-6" />
+                      ) : (
+                        <User className="relative z-10 h-7 w-7" />
+                      )}
                     </div>
                     <div>
                       <h2 className="font-editorial text-xl font-semibold text-[#1E1510]">
-                        Unggah Foto Badan Full-Body Anda
+                        {isDraggingBuyer
+                          ? "Lepaskan Foto Badan di Sini"
+                          : "Unggah Foto Badan Full-Body Anda"}
                       </h2>
                       <p className="mt-1 max-w-xs text-xs leading-relaxed text-[#5A4A3F]">
-                        Berdiri menghadap kamera, 1 orang, pencahayaan terang. Wajah, postur,
-                        celana, dan latar ruangan Anda tetap dijaga asli.
+                        Seret &amp; lepas foto langsung ke sini, tempel (Ctrl+V), atau pilih file.
+                        Berdiri menghadap kamera, 1 orang, pencahayaan terang.
                       </p>
                     </div>
                     <JellyButton
                       variant="primary"
                       onClick={() => tryOnInputRef.current?.click()}
-                      className="h-12 px-6 text-sm"
+                      className="min-h-[46px] w-full max-w-[260px] px-5 py-2.5 text-sm"
                     >
-                      <Upload className="h-4 w-4" />
+                      <Upload className="h-4 w-4 shrink-0" />
                       <span>Pilih / Ambil Foto Badan</span>
                     </JellyButton>
 
@@ -855,14 +975,14 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                             whileTap={jellyPillProps.whileTap}
                             transition={JELLY_SPRING}
                             onClick={() => handleLoadDemoModel(dm.path, dm.defaultModel)}
-                            className="liquid-subcard flex items-center gap-2.5 p-2 text-left"
+                            className="liquid-subcard flex min-w-0 cursor-pointer items-center gap-2 p-2 text-left sm:gap-2.5"
                           >
                             <img
                               src={dm.path}
                               alt={dm.label}
                               className="h-12 w-10 shrink-0 rounded-xl object-cover"
                             />
-                            <span className="text-xs font-semibold text-[#1E1510]">
+                            <span className="min-w-0 text-xs font-semibold leading-tight text-[#1E1510]">
                               {dm.label}
                             </span>
                           </motion.button>
@@ -1030,7 +1150,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
 
                 {/* Fit Selector with Sliding Bubble (Synced to 3D Mesh + Neural VTON + Yardage Calculator!) */}
                 <div>
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-xs font-semibold tracking-wide text-[#5A4A3F]">
                       2. Gaya Jatuh Potongan (Fit)
                     </p>
@@ -1059,7 +1179,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
 
                 {/* Multi-Angle Selector: Front / Side / Back */}
                 <div>
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-xs font-semibold tracking-wide text-[#5A4A3F]">
                       3. Sudut Foto Badan Anda
                     </p>
@@ -1085,8 +1205,8 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                 {/* Sanggit & Solid Combo Options */}
                 <div className="space-y-2.5">
                   <div className="grid gap-2.5 sm:grid-cols-2">
-                    <label className="liquid-subcard flex cursor-pointer items-center justify-between px-3.5 py-2.5">
-                      <div>
+                    <label className="liquid-subcard flex cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5">
+                      <div className="min-w-0">
                         <span className="block text-xs font-bold text-[#1E1510]">
                           Pola Sanggit
                         </span>
@@ -1098,16 +1218,16 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                         onChange={(e) =>
                           setConfig((p) => ({ ...p, sanggit_enabled: e.target.checked }))
                         }
-                        className="h-4 w-4 accent-[#1E3A5F]"
+                        className="h-4 w-4 shrink-0 accent-[#1E3A5F]"
                       />
                     </label>
 
-                    <label className="liquid-subcard flex cursor-pointer items-center justify-between px-3.5 py-2.5">
-                      <div>
+                    <label className="liquid-subcard flex cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5">
+                      <div className="min-w-0">
                         <span className="block text-xs font-bold text-[#1E1510]">
                           Kombinasi Polos
                         </span>
-                        <span className="text-[11px] text-[#5A4A3F]">Lengan & kerah polos</span>
+                        <span className="text-[11px] text-[#5A4A3F]">Lengan &amp; kerah polos</span>
                       </div>
                       <input
                         type="checkbox"
@@ -1115,7 +1235,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                         onChange={(e) =>
                           setConfig((p) => ({ ...p, combo_solid_enabled: e.target.checked }))
                         }
-                        className="h-4 w-4 accent-[#1E3A5F]"
+                        className="h-4 w-4 shrink-0 accent-[#1E3A5F]"
                       />
                     </label>
                   </div>
@@ -1151,12 +1271,12 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                   variant="primary"
                   disabled={!buyerPhoto || tryOnLoading}
                   onClick={() => handleRunTryOn("auto")}
-                  className="h-12 w-full text-sm"
+                  className="min-h-[48px] w-full py-2.5 text-sm"
                 >
                   {tryOnLoading ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
                   ) : (
-                    <Sparkles className="h-4 w-4" />
+                    <Sparkles className="h-4 w-4 shrink-0" />
                   )}
                   <span>
                     {tryOnLoading
@@ -1170,12 +1290,12 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                 {/* Privacy & Honesty Notice (Rule 04) */}
                 <div className="liquid-subcard space-y-2 p-3.5 text-xs leading-relaxed">
                   <p className="flex items-center gap-1.5 font-semibold text-[#1E3A5F]">
-                    <Lock className="h-3.5 w-3.5" />
+                    <Lock className="h-3.5 w-3.5 shrink-0" />
                     Privasi Ephemeral (Rule 04)
                   </p>
                   <p className="text-[#5A4A3F]">
                     Foto badan Anda diproses sementara di memori server dan tidak pernah disimpan ke
-                    database. Klik <strong>Hapus Foto</strong> kapan saja.
+                    database. Klik <strong>Batalkan Foto</strong> kapan saja.
                   </p>
                   <p className="flex items-start gap-1.5 border-t border-[#E3D8CA]/70 pt-2 text-[#713F12]">
                     <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B4690E]" />
@@ -1288,23 +1408,23 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
 
       {/* Sticky Bottom Frosted Conversion Dock */}
       <div className="liquid-dock-bottom fixed inset-x-0 bottom-0 z-20">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <div>
-            <p className="font-mono-num text-xs text-[#5A4A3F]">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2.5 px-4 py-2.5 sm:gap-4 sm:px-6 sm:py-3">
+          <div className="min-w-0">
+            <p className="font-mono-num truncate text-[11px] text-[#5A4A3F] sm:text-xs">
               {fabric.length_cm}×{fabric.width_cm} cm · {fabric.code}
             </p>
-            <p className="font-mono-num text-base font-semibold text-[#1E1510]">
+            <p className="font-mono-num text-sm font-semibold text-[#1E1510] sm:text-base">
               {formatRupiah(fabric.price_idr)}
             </p>
           </div>
           <Link
             href={jahitHref}
-            className="jelly-btn-sogan jelly-interactive inline-flex h-12 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-5 text-sm font-semibold"
+            className="jelly-btn-sogan jelly-interactive inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-xs font-semibold sm:h-12 sm:gap-2 sm:px-5 sm:text-sm"
           >
-            <span className="relative z-10 inline-flex items-center gap-2">
+            <span className="relative z-10 inline-flex items-center gap-1.5 sm:gap-2">
               <Scissors className="h-4 w-4 shrink-0" />
-              <span className="sm:hidden">Cek Kain & Jahit</span>
-              <span className="hidden sm:inline">Cek Kecukupan Kain & Pesan Jahit</span>
+              <span className="sm:hidden">Cek Kain &amp; Jahit</span>
+              <span className="hidden sm:inline">Cek Kecukupan Kain &amp; Pesan Jahit</span>
             </span>
           </Link>
         </div>

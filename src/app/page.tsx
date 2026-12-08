@@ -39,19 +39,19 @@ export default function HomePage() {
                 <span className="font-semibold text-[#1E1510]">sanggit</span>, lalu meneruskan
                 lembar kerja jahit ke penjahit lokal Wukirsari lewat WhatsApp.
               </p>
-              <div className="mt-6 flex flex-wrap gap-3">
+              <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-3">
                 <Link
                   href="/unggah"
-                  className="jelly-btn-primary jelly-interactive inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full px-6 text-sm font-semibold"
+                  className="jelly-btn-primary jelly-interactive inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-6 py-2.5 text-center text-sm font-semibold sm:w-auto sm:whitespace-nowrap"
                 >
-                  <span className="relative z-10 inline-flex items-center gap-2">
+                  <span className="relative z-10 inline-flex items-center justify-center gap-2">
                     <Camera className="h-4 w-4 shrink-0" />
                     Unggah Foto Kain (Mode Galeri)
                   </span>
                 </Link>
                 <Link
                   href={`/reka/${fabrics[0]?.id ?? "kain_wkr_001"}`}
-                  className="jelly-btn-glass jelly-interactive inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full px-5 text-sm font-semibold text-[#1E1510]"
+                  className="jelly-btn-glass jelly-interactive inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-center text-sm font-semibold text-[#1E1510] sm:w-auto sm:whitespace-nowrap"
                 >
                   Coba Pratinjau 3D Sekarang
                   <ArrowRight className="h-4 w-4 shrink-0" />
@@ -60,8 +60,8 @@ export default function HomePage() {
             </div>
 
             {/* 3 Stat Cushions (Concentric Nested Glass Tiles) */}
-            <div className="grid grid-cols-3 gap-2.5 lg:col-span-4">
-              <div className="liquid-subcard jelly-card-hover p-3.5">
+            <div className="grid grid-cols-3 gap-2 sm:gap-2.5 lg:col-span-4">
+              <div className="liquid-subcard jelly-card-hover p-3 sm:p-3.5">
                 <p className="font-mono-num text-xl font-semibold text-[#1E3A5F] sm:text-2xl">
                   315
                 </p>
@@ -69,7 +69,7 @@ export default function HomePage() {
                   Usaha tekstil kain Wukirsari
                 </p>
               </div>
-              <div className="liquid-subcard jelly-card-hover p-3.5">
+              <div className="liquid-subcard jelly-card-hover p-3 sm:p-3.5">
                 <p className="font-mono-num text-xl font-semibold text-[#9C5525] sm:text-2xl">
                   25
                 </p>
@@ -77,7 +77,7 @@ export default function HomePage() {
                   Penjahit lokal di desa
                 </p>
               </div>
-              <div className="liquid-subcard jelly-card-hover p-3.5">
+              <div className="liquid-subcard jelly-card-hover p-3 sm:p-3.5">
                 <p className="font-mono-num whitespace-nowrap text-xl font-semibold text-[#1F7A4C] sm:text-2xl">
                   95<span className="text-xs font-medium text-[#5A4A3F]">/100</span>
                 </p>

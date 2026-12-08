@@ -415,7 +415,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
               </h1>
             </div>
           </div>
-          <span className="jelly-btn-glass font-mono-num rounded-full px-3.5 py-1.5 text-xs font-semibold text-[#1E1510]">
+          <span className="jelly-btn-glass font-mono-num max-w-full truncate rounded-full px-3.5 py-1.5 text-xs font-semibold text-[#1E1510]">
             {fabric.motif_name} · {fabric.length_cm * orderSheets}×{fabric.width_cm} cm
           </span>
         </div>
@@ -470,12 +470,12 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
                   variant="glass"
                   disabled={exportingPng}
                   onClick={handleDownloadTechPack}
-                  className="mt-4 h-11 w-full text-xs text-[#1E3A5F]"
+                  className="mt-4 min-h-[44px] w-full py-2.5 text-xs text-[#1E3A5F]"
                 >
                   {exportingPng ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
                   ) : (
-                    <Download className="h-4 w-4" />
+                    <Download className="h-4 w-4 shrink-0" />
                   )}
                   <span>Unduh Lembar Kerja Penjahit (Tech Pack PNG)</span>
                 </JellyButton>
@@ -603,7 +603,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
 
                 {/* Gaya Jatuh Potongan (Fit) — synced with 3D & cutting math */}
                 <div>
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <label className="text-xs font-semibold tracking-wide text-[#5A4A3F]">
                       Gaya Jatuh Potongan (Fit)
                     </label>
@@ -628,8 +628,8 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
 
                 {/* Toggles */}
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="liquid-subcard flex cursor-pointer items-center justify-between px-3.5 py-3">
-                    <div>
+                  <label className="liquid-subcard flex cursor-pointer items-center justify-between gap-3 px-3.5 py-3">
+                    <div className="min-w-0">
                       <span className="block text-xs font-bold text-[#1E1510]">
                         Pola Sanggit (+{cutting.sanggit_extra_cm || 25} cm)
                       </span>
@@ -643,12 +643,12 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
                       onChange={(e) =>
                         setReka((p) => ({ ...p, sanggit_enabled: e.target.checked }))
                       }
-                      className="h-5 w-5 accent-[#1E3A5F]"
+                      className="h-5 w-5 shrink-0 accent-[#1E3A5F]"
                     />
                   </label>
 
-                  <label className="liquid-subcard flex cursor-pointer items-center justify-between px-3.5 py-3">
-                    <div>
+                  <label className="liquid-subcard flex cursor-pointer items-center justify-between gap-3 px-3.5 py-3">
+                    <div className="min-w-0">
                       <span className="block text-xs font-bold text-[#1E1510]">
                         Kombinasi Polos (Hemat Kain)
                       </span>
@@ -662,7 +662,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
                       onChange={(e) =>
                         setReka((p) => ({ ...p, combo_solid_enabled: e.target.checked }))
                       }
-                      className="h-5 w-5 accent-[#1E3A5F]"
+                      className="h-5 w-5 shrink-0 accent-[#1E3A5F]"
                     />
                   </label>
                 </div>
@@ -679,7 +679,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
                 >
                   <StatusIcon className="h-5 w-5" />
                 </div>
-                <div className="flex-1">
+                <div className="min-w-0 flex-1">
                   <p className={`font-mono-num text-base font-bold ${statusStyles.title}`}>
                     {cutting.headline_id}
                   </p>
@@ -742,14 +742,14 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
                         whileTap={{ scaleX: 1.02, scaleY: 0.97 }}
                         transition={JELLY_SPRING}
                         onClick={() => applySuggestion(sug.id)}
-                        className="jelly-btn-glass flex items-center justify-between gap-3 rounded-2xl px-4 py-2.5 text-left"
+                        className="jelly-btn-glass flex items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-left sm:px-4"
                       >
-                        <div>
+                        <div className="min-w-0 flex-1">
                           <span className="flex items-center gap-1.5 text-xs font-bold text-[#1E3A5F]">
-                            <Sparkles className="h-3.5 w-3.5 text-[#9C5525]" />
-                            {sug.label_id}
+                            <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#9C5525]" />
+                            <span className="leading-snug">{sug.label_id}</span>
                           </span>
-                          <span className="mt-0.5 block text-[11px] text-[#5A4A3F]">
+                          <span className="mt-0.5 block text-[11px] leading-snug text-[#5A4A3F]">
                             {sug.detail_id}
                           </span>
                         </div>
@@ -779,7 +779,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
             <div className="liquid-glass p-5">
               <div className="relative z-10 space-y-4">
                 <div className="flex items-center gap-2">
-                  <div className="jelly-badge-indigo flex h-8 w-8 items-center justify-center rounded-full">
+                  <div className="jelly-badge-indigo flex h-8 w-8 shrink-0 items-center justify-center rounded-full">
                     <UserCheck className="h-4 w-4" />
                   </div>
                   <h2 className="text-sm font-bold text-[#1E1510]">
@@ -843,7 +843,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
                     href={waPreview.deepLink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="jelly-interactive relative inline-flex h-12 items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-full border border-white/40 bg-gradient-to-br from-[#28965E] via-[#1F7A4C] to-[#155937] px-4 text-xs font-semibold text-white shadow-[inset_0_2px_2px_rgba(255,255,255,0.45),0_10px_22px_-6px_rgba(31,122,76,0.46)] sm:text-sm"
+                    className="jelly-interactive relative inline-flex min-h-[48px] w-full items-center justify-center gap-2 overflow-hidden rounded-full border border-white/40 bg-gradient-to-br from-[#28965E] via-[#1F7A4C] to-[#155937] px-4 py-2.5 text-center text-xs font-semibold text-white shadow-[inset_0_2px_2px_rgba(255,255,255,0.45),0_10px_22px_-6px_rgba(31,122,76,0.46)] sm:text-sm"
                   >
                     <MessageCircle className="relative z-10 h-4 w-4 shrink-0" />
                     <span className="relative z-10">Kirim via WhatsApp</span>
@@ -852,10 +852,10 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
                     variant="primary"
                     disabled={tgSending}
                     onClick={handleSendTelegram}
-                    className="h-12 text-xs sm:text-sm"
+                    className="min-h-[48px] w-full py-2.5 text-xs sm:text-sm"
                   >
                     {tgSending ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
                     ) : (
                       <Send className="h-4 w-4 shrink-0" />
                     )}
@@ -896,9 +896,9 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
                 <JellyButton
                   variant="glass"
                   onClick={handleDownloadTechPack}
-                  className="h-11 w-full text-xs text-[#1E1510]"
+                  className="min-h-[44px] w-full py-2.5 text-xs text-[#1E1510]"
                 >
-                  <Scissors className="h-4 w-4 text-[#9C5525]" />
+                  <Scissors className="h-4 w-4 shrink-0 text-[#9C5525]" />
                   <span>Unduh Lembar Kerja Penjahit (PNG Depan + Belakang)</span>
                 </JellyButton>
               </div>
