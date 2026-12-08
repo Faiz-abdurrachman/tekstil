@@ -25,13 +25,18 @@ function readRuntimeFile(): FabricItem[] {
   return memoryStore;
 }
 
+const MAX_CUSTOM_FABRICS = 50;
+
 function writeRuntimeFile(items: FabricItem[]): void {
-  memoryStore = items;
+  const capped = items.slice(0, MAX_CUSTOM_FABRICS);
+  memoryStore = capped;
   try {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
     }
-    fs.writeFileSync(RUNTIME_FILE, JSON.stringify(items, null, 2), "utf-8");
+    const tmpFile = `${RUNTIME_FILE}.${process.pid}.tmp`;
+    fs.writeFileSync(tmpFile, JSON.stringify(capped, null, 2), "utf-8");
+    fs.renameSync(tmpFile, RUNTIME_FILE);
   } catch {
     // Silently stay in memoryStore if serverless filesystem is read-only
   }
@@ -51,7 +56,10 @@ export function getFabricById(id: string): FabricItem | null {
 
 export function saveFabric(item: FabricItem): FabricItem {
   const existing = readRuntimeFile();
-  const updated = [item, ...existing.filter((f) => f.id !== item.id)];
+  const updated = [item, ...existing.filter((f) => f.id !== item.id)].slice(
+    0,
+    MAX_CUSTOM_FABRICS
+  );
   writeRuntimeFile(updated);
   return item;
 }

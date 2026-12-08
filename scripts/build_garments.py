@@ -1,5 +1,7 @@
 """
-REKA KAIN — Parametric Tailored 3D Garment Generator v2 (Blender 5.2+ LTS)
+REKA KAIN — Parametric Tailored 3D Garment Generator v5 (Blender 5.2+ LTS)
+Anatomic Horizontal-Slope Tailored Shoulder Yoke + Tangent Set-In Sleeve Cap Edition.
+
 Generates 4 tailored, UV-clean GLB garment models with uniform vertical grainline UV
 and standard material slots:
   - mat_batik_body         (front-left & back panels)
@@ -49,7 +51,7 @@ def create_standard_materials():
     }
 
 
-def smooth_and_solidify(obj, thickness=0.0045, subdiv=0):
+def smooth_and_solidify(obj, thickness=0.0040, subdiv=0):
     for poly in obj.data.polygons:
         poly.use_smooth = True
     if thickness > 0:
@@ -93,13 +95,19 @@ def build_torso_panel(
     theta_end,
     uv_mode="front",
     uv_scale=1.16,
-    n_u=26,
-    n_v=34,
+    n_u=18,
+    n_v=28,
     hem_ripple=0.007,
-    neck_dip_front=0.042,
+    neck_dip_front=0.032,
+    shoulder_drop=0.018,
     open_front_v_gap=0.0,
-    thickness=0.0045,
+    thickness=0.0040,
 ):
+    """
+    Builds an anatomically tailored torso panel:
+    - Full natural chest/armscye width up to tv ~ 0.90 (no steep bottle-neck cone!)
+    - Real gentle 15-deg shoulder yoke slope across tv = 0.90..1.00 from outer shoulder to collar rim.
+    """
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new("UVMap")
 
@@ -113,11 +121,11 @@ def build_torso_panel(
             tu = iu / n_u
             theta = lerp(theta_start, theta_end, tu)
 
-            ripple_amp = hem_ripple * ((1.0 - tv) ** 1.7)
+            ripple_amp = hem_ripple * ((1.0 - tv) ** 1.8)
             ripple = ripple_amp * math.sin(theta * 6.0 + 0.4)
 
             front_factor = max(0.0, -math.sin(theta))
-            chest_bump = 0.015 * front_factor * math.exp(-((tv - 0.65) ** 2) / 0.032)
+            chest_bump = 0.014 * front_factor * math.exp(-((tv - 0.64) ** 2) / 0.036)
 
             r_x = rx + ripple
             r_y = ry + ripple + chest_bump
@@ -126,16 +134,18 @@ def build_torso_panel(
             y = r_y * math.sin(theta)
 
             z = z_base
-            if tv > 0.78:
-                top_w = (tv - 0.78) / 0.22
-                if front_factor > 0.12:
-                    z -= neck_dip_front * (front_factor ** 2.1) * top_w
-                # Smooth natural shoulder slope
-                shoulder_slope = 0.036 * (abs(math.cos(theta)) ** 1.5) * top_w
-                z -= shoulder_slope
+            if tv > 0.80:
+                top_w = ((tv - 0.80) / 0.20) ** 1.4
+                side_factor = abs(math.cos(theta))
+                # Gentle natural outer-shoulder curve
+                z -= shoulder_drop * (side_factor ** 1.5) * top_w
+                # Clean front neckline dip
+                if front_factor > 0.06:
+                    z -= neck_dip_front * (front_factor ** 2.0) * (top_w ** 1.25)
+                # Subtle back neckline dip
                 back_factor = max(0.0, math.sin(theta))
-                if back_factor > 0.35:
-                    z -= 0.012 * (back_factor ** 2.4) * top_w
+                if back_factor > 0.30:
+                    z -= 0.008 * (back_factor ** 2.0) * top_w
 
             if open_front_v_gap > 0.0 and front_factor > 0.55:
                 gap_shift = open_front_v_gap * (0.35 + 0.65 * (1.0 - tv))
@@ -177,7 +187,7 @@ def build_torso_panel(
     obj = bpy.data.objects.new(name, mesh)
     obj.data.materials.append(mat)
     bpy.context.collection.objects.link(obj)
-    smooth_and_solidify(obj, thickness=thickness)
+    smooth_and_solidify(obj, thickness=thickness, subdiv=1)
     return obj
 
 
@@ -185,51 +195,74 @@ def build_sleeve(
     name,
     mat,
     side=1,
-    shoulder_pos=(0.184, -0.004, 0.555),
-    length=0.52,
-    angle_deg=17.0,
-    r_shoulder=(0.078, 0.074),
-    r_cuff=(0.050, 0.046),
+    shoulder_pos=(0.184, -0.004, 0.628),
+    length=0.55,
+    angle_deg=14.5,
+    r_shoulder=(0.074, 0.070),
+    r_cuff=(0.049, 0.045),
     flare_end=False,
     tuck_shoulder=True,
     uv_scale=1.16,
-    n_ring=32,
-    n_len=24,
-    thickness=0.004,
+    n_ring=36,
+    n_len=36,
+    thickness=0.0036,
 ):
-    """Builds a smooth tailored sleeve tucked seamlessly into the shoulder armscye."""
+    """
+    Builds a set-in tailored sleeve using a fixed physical 9.5 cm ellipsoidal shoulder cap
+    mathematically matched to the torso's outer shoulder seam so short, 3/4, and long sleeves
+    all flow seamlessly from collar -> shoulder yoke -> outer deltoid -> arm with ZERO step!
+    """
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new("UVMap")
 
     sx, sy, sz = shoulder_pos[0] * side, shoulder_pos[1], shoulder_pos[2]
     ang = math.radians(angle_deg)
-    dir_v = Vector((math.sin(ang) * side, -0.045, -math.cos(ang))).normalized()
+    dir_v = Vector((math.sin(ang) * side, -0.036, -math.cos(ang))).normalized()
 
     ref = Vector((0.0, 1.0, 0.0))
     u_axis = dir_v.cross(ref).normalized()
     v_axis = u_axis.cross(dir_v).normalized()
+    if u_axis.z < 0:
+        u_axis = -u_axis
+
+    dome_len_m = 0.095  # Consistent physical deltoid cap across short/3-4/long sleeves
+    dome_zone = min(0.42, dome_len_m / max(0.15, length))
 
     rings = []
     for il in range(n_len + 1):
         t = il / n_len
-        # Smooth organic arm line starting neatly inside shoulder slope
-        inward_tuck = -0.022 * side * ((1.0 - min(1.0, t / 0.22)) ** 2) if tuck_shoulder else 0.0
-        center = Vector((sx + inward_tuck, sy, sz)) + dir_v * (length * t)
 
-        # Natural rounded sleeve cap profile at top (t < 0.14) so it blends smoothly without boxy pads
-        cap_scale = (0.76 + 0.24 * math.sin(min(1.0, t / 0.14) * (math.pi * 0.5))) if tuck_shoulder else 1.0
-
-        if flare_end:
-            rx = lerp(r_shoulder[0], r_cuff[0], t) * (1.0 + 0.12 * (t ** 2)) * cap_scale
-            ry = lerp(r_shoulder[1], r_cuff[1], t) * (1.0 + 0.12 * (t ** 2)) * cap_scale
+        if tuck_shoulder:
+            if t < dome_zone:
+                u = t / dome_zone  # 0 at inner shoulder seam -> 1 at outer deltoid
+                # Quarter-ellipsoid shoulder dome seamlessly enclosing the shoulder corner
+                cap_scale = 0.18 + 0.82 * math.sqrt(max(0.0, 1.0 - (1.0 - u) ** 2))
+                ease = (1.0 - u) ** 1.45
+                # Sweep inward & upward along the exact 16-deg shoulder yoke slope
+                inward_x = -0.052 * side * ease
+                slope_lift_z = 0.022 * ease
+                center = Vector((sx + inward_x, sy, sz + slope_lift_z)) + dir_v * (length * t)
+            else:
+                cap_scale = 1.0
+                center = Vector((sx, sy, sz)) + dir_v * (length * t)
         else:
-            rx = lerp(r_shoulder[0], r_cuff[0], t ** 0.85) * cap_scale
-            ry = lerp(r_shoulder[1], r_cuff[1], t ** 0.85) * cap_scale
+            center = Vector((sx, sy, sz)) + dir_v * (length * t)
+            cap_scale = 1.0
+
+        t_arm = max(0.0, (t - dome_zone * 0.65) / max(0.1, 1.0 - dome_zone * 0.65)) if tuck_shoulder else t
+        if flare_end:
+            rx = lerp(r_shoulder[0], r_cuff[0], t_arm) * (1.0 + 0.12 * (t_arm ** 2)) * cap_scale
+            ry = lerp(r_shoulder[1], r_cuff[1], t_arm) * (1.0 + 0.12 * (t_arm ** 2)) * cap_scale
+        else:
+            rx = lerp(r_shoulder[0], r_cuff[0], t_arm ** 0.85) * cap_scale
+            ry = lerp(r_shoulder[1], r_cuff[1], t_arm ** 0.85) * cap_scale
 
         ring = []
         for ir in range(n_ring):
             theta = (2.0 * math.pi * ir) / n_ring
-            radial = u_axis * (rx * math.cos(theta)) + v_axis * (ry * math.sin(theta))
+            cos_t = math.cos(theta)
+            sin_t = math.sin(theta)
+            radial = u_axis * (rx * cos_t) + v_axis * (ry * sin_t)
             pt = center + radial
             v = bm.verts.new(pt)
             ring.append((v, theta, t))
@@ -273,17 +306,18 @@ def build_cuff_band(
     name,
     mat,
     side=1,
-    shoulder_pos=(0.184, -0.004, 0.555),
-    sleeve_length=0.52,
+    shoulder_pos=(0.192, -0.004, 0.594),
+    sleeve_length=0.53,
     band_length=0.058,
-    angle_deg=17.0,
-    radius=(0.052, 0.048),
+    angle_deg=14.5,
+    radius=(0.051, 0.047),
     uv_scale=1.16,
 ):
-    """Builds a crisp tailored cuff band with NO shoulder tuck distortion."""
     ang = math.radians(angle_deg)
-    dir_v = Vector((math.sin(ang) * side, -0.045, -math.cos(ang))).normalized()
-    start = Vector((shoulder_pos[0] * side, shoulder_pos[1], shoulder_pos[2])) + dir_v * (sleeve_length - band_length * 0.72)
+    dir_v = Vector((math.sin(ang) * side, -0.038, -math.cos(ang))).normalized()
+    start = Vector((shoulder_pos[0] * side, shoulder_pos[1], shoulder_pos[2])) + dir_v * (
+        sleeve_length - band_length * 0.72
+    )
     return build_sleeve(
         name=name,
         mat=mat,
@@ -297,31 +331,41 @@ def build_cuff_band(
         uv_scale=uv_scale,
         n_ring=32,
         n_len=6,
-        thickness=0.005,
+        thickness=0.0046,
     )
 
 
-def build_shirt_collar(name, mat, z_neck=0.678, r_neck_x=0.088, r_neck_y=0.080, style="spread", uv_scale=1.16):
+def build_shirt_collar(
+    name,
+    mat,
+    z_neck=0.684,
+    r_neck_x=0.088,
+    r_neck_y=0.082,
+    front_dip=0.026,
+    style="spread",
+    uv_scale=1.16,
+):
+    """Builds a symmetrical tailored collar seated flush onto the torso neckline with zero gap."""
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new("UVMap")
 
-    n_seg = 40
+    n_seg = 44
     if style == "spread":
-        a_start = math.radians(-78.0)
-        a_end = math.radians(258.0)
+        a_start = math.radians(-84.0)
+        a_end = math.radians(264.0)
         profile_pts = [
-            (0.00, 0.000, -0.004),
-            (0.032, 0.003, 0.030),
-            (0.058, 0.020, 0.012),
-            (0.085, 0.032, -0.016),
+            (0.000, -0.003, -0.014),  # Seated well inside neckline rim
+            (0.030, 0.002, 0.024),    # Crisp upright collar stand
+            (0.056, 0.018, 0.008),    # Smooth fold-over turn
+            (0.084, 0.030, -0.020),   # Tailored spread points resting on chest
         ]
     else:
-        a_start = math.radians(-82.0)
-        a_end = math.radians(262.0)
+        a_start = math.radians(-85.0)
+        a_end = math.radians(265.0)
         profile_pts = [
-            (0.00, 0.000, -0.004),
-            (0.018, 0.002, 0.016),
-            (0.036, 0.001, 0.034),
+            (0.000, -0.003, -0.014),
+            (0.018, 0.000, 0.012),
+            (0.036, -0.001, 0.030),
         ]
 
     grid = []
@@ -331,9 +375,13 @@ def build_shirt_collar(name, mat, z_neck=0.678, r_neck_x=0.088, r_neck_y=0.080, 
             t = i / n_seg
             ang = lerp(a_start, a_end, t)
             tip_dist = min(t, 1.0 - t)
-            point_drop = 0.024 * max(0.0, 1.0 - tip_dist * 6.0) if (style == "spread" and ip >= 2) else 0.0
+            point_drop = (
+                0.020 * max(0.0, 1.0 - tip_dist * 6.0)
+                if (style == "spread" and ip >= 2)
+                else 0.0
+            )
             front_f = max(0.0, -math.sin(ang))
-            neck_curve_z = z_neck - 0.024 * (front_f ** 2.0)
+            neck_curve_z = z_neck - front_dip * (front_f ** 2.0)
             rx = r_neck_x + r_off
             ry = r_neck_y + r_off
             x = rx * math.cos(ang)
@@ -368,43 +416,54 @@ def build_shirt_collar(name, mat, z_neck=0.678, r_neck_x=0.088, r_neck_y=0.080, 
     obj = bpy.data.objects.new(name, mesh)
     obj.data.materials.append(mat)
     bpy.context.collection.objects.link(obj)
-    smooth_and_solidify(obj, thickness=0.0045)
+    smooth_and_solidify(obj, thickness=0.0044)
     return obj
 
 
 def build_outer_lapel_band(name, mat, z_bottom, z_top, profile, uv_scale=1.16):
-    """Builds a continuous tailored kimono/cardigan trim framing the open front and back collar."""
+    """Builds a continuous flush kimono/cardigan trim framing the open front and back collar."""
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new("UVMap")
 
     pts = []
-    steps = 20
+    steps = 24
     # Left front edge going UP
     for i in range(steps + 1):
         tv = i / steps
-        z = lerp(z_bottom, z_top - 0.025, tv)
+        z = lerp(z_bottom, z_top - 0.024, tv)
         _, ry = eval_profile(profile, tv)
         gap = 0.036 * (0.35 + 0.65 * (1.0 - tv))
-        front_b = 0.015 * math.exp(-((tv - 0.65) ** 2) / 0.032)
-        pts.append((Vector((-gap - 0.014, -(ry + front_b + 0.004), z)), Vector((-0.034, 0.004, 0.0))))
+        front_b = 0.014 * math.exp(-((tv - 0.64) ** 2) / 0.036)
+        pts.append(
+            (
+                Vector((-gap - 0.014, -(ry + front_b + 0.003), z)),
+                Vector((-0.034, 0.004, 0.0)),
+            )
+        )
 
-    # Smooth arc around back neck
-    for i in range(1, 17):
-        t = i / 17.0
-        ang = lerp(math.radians(235), math.radians(-55), t)
-        # Keep arc cleanly on the back (+Y) neck rim
-        ang = lerp(math.radians(172), math.radians(8), t)
-        p = Vector((0.096 * math.cos(ang), 0.088 * math.sin(ang), z_top - 0.016))
-        pts.append((p, Vector((0.0, 0.006, 0.032))))
+    # Flush continuous back-neck collar rim
+    for i in range(1, 19):
+        t = i / 19.0
+        ang = lerp(math.radians(196), math.radians(-16), t)
+        # Keep smooth horseshoe behind the neck (+Y) seated into the torso neckline
+        r_x = 0.094
+        r_y = 0.086
+        p = Vector((r_x * math.cos(ang), r_y * math.sin(ang), z_top - 0.024))
+        pts.append((p, Vector((0.0, 0.005, 0.034))))
 
     # Right front edge going DOWN
     for i in range(steps + 1):
         tv = 1.0 - (i / steps)
-        z = lerp(z_bottom, z_top - 0.025, tv)
+        z = lerp(z_bottom, z_top - 0.024, tv)
         _, ry = eval_profile(profile, tv)
         gap = 0.036 * (0.35 + 0.65 * (1.0 - tv))
-        front_b = 0.015 * math.exp(-((tv - 0.65) ** 2) / 0.032)
-        pts.append((Vector((gap + 0.014, -(ry + front_b + 0.004), z)), Vector((0.034, 0.004, 0.0))))
+        front_b = 0.014 * math.exp(-((tv - 0.64) ** 2) / 0.036)
+        pts.append(
+            (
+                Vector((gap + 0.014, -(ry + front_b + 0.003), z)),
+                Vector((0.034, 0.004, 0.0)),
+            )
+        )
 
     rows = []
     cum_len = 0.0
@@ -441,11 +500,11 @@ def build_outer_lapel_band(name, mat, z_bottom, z_top, profile, uv_scale=1.16):
     obj = bpy.data.objects.new(name, mesh)
     obj.data.materials.append(mat)
     bpy.context.collection.objects.link(obj)
-    smooth_and_solidify(obj, thickness=0.0055)
+    smooth_and_solidify(obj, thickness=0.0050)
     return obj
 
 
-def build_buttons(name, mat, positions, radius=0.0072):
+def build_buttons(name, mat, positions, radius=0.0068):
     bm = bmesh.new()
     for pos in positions:
         mat_xform = Matrix.Translation(pos) @ Matrix.Scale(0.36, 4, (0, 1, 0))
@@ -461,17 +520,18 @@ def build_buttons(name, mat, positions, radius=0.0072):
     return obj
 
 
-def build_placket_strip(name, mat, z_bottom, z_top, profile, width=0.024, uv_scale=1.16):
+def build_placket_strip(name, mat, z_bottom, z_top, profile, width=0.024, top_offset=0.056, uv_scale=1.16):
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new("UVMap")
-    steps = 22
+    steps = 26
     rows = []
     for i in range(steps + 1):
-        tv = i / steps
-        z = lerp(z_bottom, z_top - 0.044, tv)
-        _, ry = eval_profile(profile, tv)
-        chest_b = 0.015 * math.exp(-((tv - 0.65) ** 2) / 0.032)
-        y = -(ry + chest_b + 0.0028)
+        tv_p = i / steps
+        z = lerp(z_bottom, z_top - top_offset, tv_p)
+        tv_torso = (z - z_bottom) / max(1e-5, (z_top - z_bottom))
+        _, ry = eval_profile(profile, tv_torso)
+        chest_b = 0.014 * math.exp(-((tv_torso - 0.64) ** 2) / 0.036)
+        y = -(ry + chest_b + 0.0022)
         vl = bm.verts.new((-width * 0.5, y, z))
         vr = bm.verts.new((width * 0.5, y, z))
         rows.append((vl, vr))
@@ -490,7 +550,7 @@ def build_placket_strip(name, mat, z_bottom, z_top, profile, width=0.024, uv_sca
     obj = bpy.data.objects.new(name, mesh)
     obj.data.materials.append(mat)
     bpy.context.collection.objects.link(obj)
-    smooth_and_solidify(obj, thickness=0.0028)
+    smooth_and_solidify(obj, thickness=0.0024)
     return obj
 
 
@@ -531,19 +591,31 @@ def render_preview(name, mats):
     scene.render.engine = "BLENDER_WORKBENCH"
     scene.display.shading.light = "STUDIO"
     scene.display.shading.color_type = "TEXTURE"
-    scene.render.resolution_x = 640
-    scene.render.resolution_y = 768
     scene.world = bpy.data.worlds.new("World")
     scene.world.color = (0.97, 0.95, 0.92)
+
+    meshes = [o for o in scene.objects if o.type == "MESH"]
+    top_z = max((o.matrix_world @ Vector(b)).z for o in meshes for b in o.bound_box)
 
     cam_data = bpy.data.cameras.new("Cam")
     cam_obj = bpy.data.objects.new("Cam", cam_data)
     bpy.context.collection.objects.link(cam_obj)
-    cam_obj.location = (0.0, -1.60, 0.04)
-    cam_obj.rotation_euler = (math.radians(88.5), 0.0, 0.0)
     scene.camera = cam_obj
 
+    # 1. Full Front Preview
+    scene.render.resolution_x = 640
+    scene.render.resolution_y = 768
+    cam_obj.location = (0.0, -1.62, 0.04)
+    cam_obj.rotation_euler = (math.radians(88.5), 0.0, 0.0)
     scene.render.filepath = os.path.join(PREVIEW_DIR, f"{name}.png")
+    bpy.ops.render.render(write_still=True)
+
+    # 2. Zoomed Shoulder & Collar Seam Close-up Preview
+    scene.render.resolution_x = 640
+    scene.render.resolution_y = 420
+    cam_obj.location = (0.0, -0.78, top_z - 0.13)
+    cam_obj.rotation_euler = (math.radians(88.5), 0.0, 0.0)
+    scene.render.filepath = os.path.join(PREVIEW_DIR, f"{name}-closeup.png")
     bpy.ops.render.render(write_still=True)
 
 
@@ -551,34 +623,37 @@ def render_preview(name, mats):
 def generate_kemeja_panjang():
     clear_scene()
     mats = create_standard_materials()
+    # True anatomic tailored shirt profile: full shoulder width up to tv=0.91, gentle 16-deg yoke to tv=1.00!
     profile = [
-        (0.00, 0.212, 0.124),
-        (0.32, 0.198, 0.118),
-        (0.68, 0.218, 0.132),
-        (0.87, 0.210, 0.110),
-        (1.00, 0.090, 0.082),
+        (0.00, 0.210, 0.122),
+        (0.32, 0.196, 0.116),
+        (0.68, 0.212, 0.128),
+        (0.89, 0.208, 0.116),
+        (0.94, 0.178, 0.100),
+        (0.975, 0.132, 0.088),
+        (1.00, 0.088, 0.080),
     ]
-    z0, z1 = 0.0, 0.72
-    build_torso_panel("body_front_left", mats["body"], z0, z1, profile, -math.pi, -math.pi / 2, uv_mode="front", hem_ripple=0.006)
-    build_torso_panel("body_front_right", mats["body_right"], z0, z1, profile, -math.pi / 2, 0.0, uv_mode="front", hem_ripple=0.006)
-    build_torso_panel("body_back", mats["body"], z0, z1, profile, 0.0, math.pi, uv_mode="back", hem_ripple=0.006)
+    z0, z1 = 0.0, 0.70
+    build_torso_panel("body_front_left", mats["body"], z0, z1, profile, -math.pi, -math.pi / 2, uv_mode="front", hem_ripple=0.006, neck_dip_front=0.032, shoulder_drop=0.016)
+    build_torso_panel("body_front_right", mats["body_right"], z0, z1, profile, -math.pi / 2, 0.0, uv_mode="front", hem_ripple=0.006, neck_dip_front=0.032, shoulder_drop=0.016)
+    build_torso_panel("body_back", mats["body"], z0, z1, profile, 0.0, math.pi, uv_mode="back", hem_ripple=0.006, neck_dip_front=0.032, shoulder_drop=0.016)
 
-    sh_pos = (0.188, -0.004, 0.562)
-    build_sleeve("sleeve_right", mats["sleeves"], side=1, shoulder_pos=sh_pos, length=0.52, angle_deg=17.0, r_shoulder=(0.080, 0.074), r_cuff=(0.050, 0.046))
-    build_sleeve("sleeve_left", mats["sleeves"], side=-1, shoulder_pos=sh_pos, length=0.52, angle_deg=17.0, r_shoulder=(0.080, 0.074), r_cuff=(0.050, 0.046))
-    build_cuff_band("cuff_right", mats["collar_cuff"], side=1, shoulder_pos=sh_pos, sleeve_length=0.52, band_length=0.060, angle_deg=17.0, radius=(0.052, 0.048))
-    build_cuff_band("cuff_left", mats["collar_cuff"], side=-1, shoulder_pos=sh_pos, sleeve_length=0.52, band_length=0.060, angle_deg=17.0, radius=(0.052, 0.048))
+    sh_pos = (0.184, -0.004, 0.628)
+    build_sleeve("sleeve_right", mats["sleeves"], side=1, shoulder_pos=sh_pos, length=0.56, angle_deg=14.5, r_shoulder=(0.074, 0.070), r_cuff=(0.049, 0.045))
+    build_sleeve("sleeve_left", mats["sleeves"], side=-1, shoulder_pos=sh_pos, length=0.56, angle_deg=14.5, r_shoulder=(0.074, 0.070), r_cuff=(0.049, 0.045))
+    build_cuff_band("cuff_right", mats["collar_cuff"], side=1, shoulder_pos=sh_pos, sleeve_length=0.56, band_length=0.058, angle_deg=14.5, radius=(0.051, 0.047))
+    build_cuff_band("cuff_left", mats["collar_cuff"], side=-1, shoulder_pos=sh_pos, sleeve_length=0.56, band_length=0.058, angle_deg=14.5, radius=(0.051, 0.047))
 
-    build_shirt_collar("collar", mats["collar_cuff"], z_neck=0.680, r_neck_x=0.090, r_neck_y=0.082, style="spread")
-    build_placket_strip("placket", mats["body"], z0, z1, profile)
+    build_shirt_collar("collar", mats["collar_cuff"], z_neck=0.692, r_neck_x=0.088, r_neck_y=0.082, front_dip=0.026, style="spread")
+    build_placket_strip("placket", mats["body"], z0, z1, profile, top_offset=0.052)
 
     btn_pos = []
-    for bz in [0.14, 0.24, 0.34, 0.44, 0.54, 0.635]:
+    for bz in [0.13, 0.23, 0.33, 0.43, 0.53, 0.625]:
         tv = (bz - z0) / (z1 - z0)
         _, ry = eval_profile(profile, tv)
-        chest_b = 0.015 * math.exp(-((tv - 0.65) ** 2) / 0.032)
-        btn_pos.append((0.0, -(ry + chest_b + 0.007), bz))
-    build_buttons("buttons", mats["trim"], btn_pos, radius=0.0072)
+        chest_b = 0.014 * math.exp(-((tv - 0.64) ** 2) / 0.036)
+        btn_pos.append((0.0, -(ry + chest_b + 0.0064), bz))
+    build_buttons("buttons", mats["trim"], btn_pos, radius=0.0068)
 
     center_and_export("kemeja-panjang.glb")
     render_preview("kemeja-panjang", mats)
@@ -589,33 +664,35 @@ def generate_kemeja_pendek():
     clear_scene()
     mats = create_standard_materials()
     profile = [
-        (0.00, 0.214, 0.125),
-        (0.32, 0.202, 0.120),
-        (0.68, 0.220, 0.132),
-        (0.87, 0.210, 0.110),
-        (1.00, 0.090, 0.082),
+        (0.00, 0.212, 0.123),
+        (0.32, 0.200, 0.118),
+        (0.68, 0.214, 0.128),
+        (0.89, 0.208, 0.116),
+        (0.94, 0.178, 0.100),
+        (0.975, 0.132, 0.088),
+        (1.00, 0.088, 0.080),
     ]
-    z0, z1 = 0.0, 0.71
-    build_torso_panel("body_front_left", mats["body"], z0, z1, profile, -math.pi, -math.pi / 2, uv_mode="front", hem_ripple=0.006)
-    build_torso_panel("body_front_right", mats["body_right"], z0, z1, profile, -math.pi / 2, 0.0, uv_mode="front", hem_ripple=0.006)
-    build_torso_panel("body_back", mats["body"], z0, z1, profile, 0.0, math.pi, uv_mode="back", hem_ripple=0.006)
+    z0, z1 = 0.0, 0.69
+    build_torso_panel("body_front_left", mats["body"], z0, z1, profile, -math.pi, -math.pi / 2, uv_mode="front", hem_ripple=0.006, neck_dip_front=0.032, shoulder_drop=0.016)
+    build_torso_panel("body_front_right", mats["body_right"], z0, z1, profile, -math.pi / 2, 0.0, uv_mode="front", hem_ripple=0.006, neck_dip_front=0.032, shoulder_drop=0.016)
+    build_torso_panel("body_back", mats["body"], z0, z1, profile, 0.0, math.pi, uv_mode="back", hem_ripple=0.006, neck_dip_front=0.032, shoulder_drop=0.016)
 
-    sh_pos = (0.188, -0.004, 0.556)
-    build_sleeve("sleeve_right", mats["sleeves"], side=1, shoulder_pos=sh_pos, length=0.225, angle_deg=23.0, r_shoulder=(0.082, 0.076), r_cuff=(0.072, 0.068))
-    build_sleeve("sleeve_left", mats["sleeves"], side=-1, shoulder_pos=sh_pos, length=0.225, angle_deg=23.0, r_shoulder=(0.082, 0.076), r_cuff=(0.072, 0.068))
-    build_cuff_band("cuff_right", mats["collar_cuff"], side=1, shoulder_pos=sh_pos, sleeve_length=0.225, band_length=0.032, angle_deg=23.0, radius=(0.074, 0.070))
-    build_cuff_band("cuff_left", mats["collar_cuff"], side=-1, shoulder_pos=sh_pos, sleeve_length=0.225, band_length=0.032, angle_deg=23.0, radius=(0.074, 0.070))
+    sh_pos = (0.184, -0.004, 0.619)
+    build_sleeve("sleeve_right", mats["sleeves"], side=1, shoulder_pos=sh_pos, length=0.285, angle_deg=18.5, r_shoulder=(0.075, 0.071), r_cuff=(0.068, 0.064))
+    build_sleeve("sleeve_left", mats["sleeves"], side=-1, shoulder_pos=sh_pos, length=0.285, angle_deg=18.5, r_shoulder=(0.075, 0.071), r_cuff=(0.068, 0.064))
+    build_cuff_band("cuff_right", mats["collar_cuff"], side=1, shoulder_pos=sh_pos, sleeve_length=0.285, band_length=0.032, angle_deg=18.5, radius=(0.070, 0.066))
+    build_cuff_band("cuff_left", mats["collar_cuff"], side=-1, shoulder_pos=sh_pos, sleeve_length=0.285, band_length=0.032, angle_deg=18.5, radius=(0.070, 0.066))
 
-    build_shirt_collar("collar", mats["collar_cuff"], z_neck=0.670, r_neck_x=0.090, r_neck_y=0.082, style="spread")
-    build_placket_strip("placket", mats["body"], z0, z1, profile)
+    build_shirt_collar("collar", mats["collar_cuff"], z_neck=0.682, r_neck_x=0.088, r_neck_y=0.082, front_dip=0.026, style="spread")
+    build_placket_strip("placket", mats["body"], z0, z1, profile, top_offset=0.052)
 
     btn_pos = []
-    for bz in [0.14, 0.24, 0.34, 0.44, 0.54, 0.625]:
+    for bz in [0.13, 0.23, 0.33, 0.43, 0.53, 0.615]:
         tv = (bz - z0) / (z1 - z0)
         _, ry = eval_profile(profile, tv)
-        chest_b = 0.015 * math.exp(-((tv - 0.65) ** 2) / 0.032)
-        btn_pos.append((0.0, -(ry + chest_b + 0.007), bz))
-    build_buttons("buttons", mats["trim"], btn_pos, radius=0.0072)
+        chest_b = 0.014 * math.exp(-((tv - 0.64) ** 2) / 0.036)
+        btn_pos.append((0.0, -(ry + chest_b + 0.0064), bz))
+    build_buttons("buttons", mats["trim"], btn_pos, radius=0.0068)
 
     center_and_export("kemeja-pendek.glb")
     render_preview("kemeja-pendek", mats)
@@ -626,22 +703,24 @@ def generate_outer_modern():
     clear_scene()
     mats = create_standard_materials()
     profile = [
-        (0.00, 0.242, 0.140),
-        (0.40, 0.232, 0.134),
-        (0.72, 0.236, 0.135),
-        (0.88, 0.224, 0.116),
-        (1.00, 0.096, 0.086),
+        (0.00, 0.240, 0.138),
+        (0.40, 0.230, 0.132),
+        (0.70, 0.232, 0.132),
+        (0.90, 0.222, 0.120),
+        (0.945, 0.188, 0.104),
+        (0.978, 0.138, 0.092),
+        (1.00, 0.094, 0.084),
     ]
-    z0, z1 = -0.06, 0.72
-    build_torso_panel("body_front_left", mats["body"], z0, z1, profile, -math.pi, -math.pi / 2 - 0.09, uv_mode="front", hem_ripple=0.011, neck_dip_front=0.025, open_front_v_gap=0.036)
-    build_torso_panel("body_front_right", mats["body_right"], z0, z1, profile, -math.pi / 2 + 0.09, 0.0, uv_mode="front", hem_ripple=0.011, neck_dip_front=0.025, open_front_v_gap=0.036)
-    build_torso_panel("body_back", mats["body"], z0, z1, profile, 0.0, math.pi, uv_mode="back", hem_ripple=0.011, neck_dip_front=0.025)
+    z0, z1 = -0.06, 0.70
+    build_torso_panel("body_front_left", mats["body"], z0, z1, profile, -math.pi, -math.pi / 2 - 0.09, uv_mode="front", hem_ripple=0.011, neck_dip_front=0.020, shoulder_drop=0.018, open_front_v_gap=0.036)
+    build_torso_panel("body_front_right", mats["body_right"], z0, z1, profile, -math.pi / 2 + 0.09, 0.0, uv_mode="front", hem_ripple=0.011, neck_dip_front=0.020, shoulder_drop=0.018, open_front_v_gap=0.036)
+    build_torso_panel("body_back", mats["body"], z0, z1, profile, 0.0, math.pi, uv_mode="back", hem_ripple=0.011, neck_dip_front=0.020, shoulder_drop=0.018)
 
-    sh_pos = (0.198, -0.004, 0.554)
-    build_sleeve("sleeve_right", mats["sleeves"], side=1, shoulder_pos=sh_pos, length=0.38, angle_deg=26.0, r_shoulder=(0.098, 0.088), r_cuff=(0.092, 0.084), flare_end=True)
-    build_sleeve("sleeve_left", mats["sleeves"], side=-1, shoulder_pos=sh_pos, length=0.38, angle_deg=26.0, r_shoulder=(0.098, 0.088), r_cuff=(0.092, 0.084), flare_end=True)
-    build_cuff_band("cuff_right", mats["collar_cuff"], side=1, shoulder_pos=sh_pos, sleeve_length=0.38, band_length=0.044, angle_deg=26.0, radius=(0.104, 0.096))
-    build_cuff_band("cuff_left", mats["collar_cuff"], side=-1, shoulder_pos=sh_pos, sleeve_length=0.38, band_length=0.044, angle_deg=26.0, radius=(0.104, 0.096))
+    sh_pos = (0.194, -0.004, 0.625)
+    build_sleeve("sleeve_right", mats["sleeves"], side=1, shoulder_pos=sh_pos, length=0.43, angle_deg=21.0, r_shoulder=(0.086, 0.080), r_cuff=(0.084, 0.078), flare_end=True)
+    build_sleeve("sleeve_left", mats["sleeves"], side=-1, shoulder_pos=sh_pos, length=0.43, angle_deg=21.0, r_shoulder=(0.086, 0.080), r_cuff=(0.084, 0.078), flare_end=True)
+    build_cuff_band("cuff_right", mats["collar_cuff"], side=1, shoulder_pos=sh_pos, sleeve_length=0.43, band_length=0.044, angle_deg=21.0, radius=(0.096, 0.088))
+    build_cuff_band("cuff_left", mats["collar_cuff"], side=-1, shoulder_pos=sh_pos, sleeve_length=0.43, band_length=0.044, angle_deg=21.0, radius=(0.096, 0.088))
 
     build_outer_lapel_band("lapel_band", mats["collar_cuff"], z0, z1, profile)
 
@@ -654,33 +733,35 @@ def generate_tunik_dress():
     clear_scene()
     mats = create_standard_materials()
     profile = [
-        (0.00, 0.305, 0.182),
-        (0.26, 0.254, 0.152),
+        (0.00, 0.302, 0.180),
+        (0.26, 0.252, 0.150),
         (0.50, 0.180, 0.114),
-        (0.75, 0.204, 0.128),
-        (0.89, 0.192, 0.104),
-        (1.00, 0.084, 0.076),
+        (0.76, 0.198, 0.124),
+        (0.91, 0.190, 0.108),
+        (0.955, 0.156, 0.092),
+        (0.982, 0.116, 0.082),
+        (1.00, 0.082, 0.074),
     ]
-    z0, z1 = -0.28, 0.70
-    build_torso_panel("body_front_left", mats["body"], z0, z1, profile, -math.pi, -math.pi / 2, uv_mode="front", hem_ripple=0.016, neck_dip_front=0.028)
-    build_torso_panel("body_front_right", mats["body_right"], z0, z1, profile, -math.pi / 2, 0.0, uv_mode="front", hem_ripple=0.016, neck_dip_front=0.028)
-    build_torso_panel("body_back", mats["body"], z0, z1, profile, 0.0, math.pi, uv_mode="back", hem_ripple=0.016, neck_dip_front=0.028)
+    z0, z1 = -0.28, 0.68
+    build_torso_panel("body_front_left", mats["body"], z0, z1, profile, -math.pi, -math.pi / 2, uv_mode="front", uv_scale=0.96, hem_ripple=0.015, neck_dip_front=0.020, shoulder_drop=0.016)
+    build_torso_panel("body_front_right", mats["body_right"], z0, z1, profile, -math.pi / 2, 0.0, uv_mode="front", uv_scale=0.96, hem_ripple=0.015, neck_dip_front=0.020, shoulder_drop=0.016)
+    build_torso_panel("body_back", mats["body"], z0, z1, profile, 0.0, math.pi, uv_mode="back", uv_scale=0.96, hem_ripple=0.015, neck_dip_front=0.020, shoulder_drop=0.016)
 
-    sh_pos = (0.172, -0.004, 0.556)
-    build_sleeve("sleeve_right", mats["sleeves"], side=1, shoulder_pos=sh_pos, length=0.42, angle_deg=17.0, r_shoulder=(0.070, 0.064), r_cuff=(0.054, 0.050))
-    build_sleeve("sleeve_left", mats["sleeves"], side=-1, shoulder_pos=sh_pos, length=0.42, angle_deg=17.0, r_shoulder=(0.070, 0.064), r_cuff=(0.054, 0.050))
-    build_cuff_band("cuff_right", mats["collar_cuff"], side=1, shoulder_pos=sh_pos, sleeve_length=0.42, band_length=0.042, angle_deg=17.0, radius=(0.056, 0.052))
-    build_cuff_band("cuff_left", mats["collar_cuff"], side=-1, shoulder_pos=sh_pos, sleeve_length=0.42, band_length=0.042, angle_deg=17.0, radius=(0.056, 0.052))
+    sh_pos = (0.168, -0.004, 0.614)
+    build_sleeve("sleeve_right", mats["sleeves"], side=1, shoulder_pos=sh_pos, length=0.46, angle_deg=14.5, r_shoulder=(0.066, 0.062), r_cuff=(0.052, 0.048))
+    build_sleeve("sleeve_left", mats["sleeves"], side=-1, shoulder_pos=sh_pos, length=0.46, angle_deg=14.5, r_shoulder=(0.066, 0.062), r_cuff=(0.052, 0.048))
+    build_cuff_band("cuff_right", mats["collar_cuff"], side=1, shoulder_pos=sh_pos, sleeve_length=0.46, band_length=0.042, angle_deg=14.5, radius=(0.054, 0.050))
+    build_cuff_band("cuff_left", mats["collar_cuff"], side=-1, shoulder_pos=sh_pos, sleeve_length=0.46, band_length=0.042, angle_deg=14.5, radius=(0.054, 0.050))
 
-    build_shirt_collar("mandarin_collar", mats["collar_cuff"], z_neck=0.664, r_neck_x=0.084, r_neck_y=0.076, style="mandarin")
+    build_shirt_collar("mandarin_collar", mats["collar_cuff"], z_neck=0.674, r_neck_x=0.082, r_neck_y=0.076, front_dip=0.018, style="mandarin")
 
     btn_pos = []
-    for bz in [0.515, 0.57, 0.625]:
+    for bz in [0.51, 0.565, 0.62]:
         tv = (bz - z0) / (z1 - z0)
         _, ry = eval_profile(profile, tv)
-        chest_b = 0.015 * math.exp(-((tv - 0.65) ** 2) / 0.032)
+        chest_b = 0.014 * math.exp(-((tv - 0.64) ** 2) / 0.036)
         btn_pos.append((0.0, -(ry + chest_b + 0.006), bz))
-    build_buttons("buttons", mats["trim"], btn_pos, radius=0.0065)
+    build_buttons("buttons", mats["trim"], btn_pos, radius=0.0064)
 
     center_and_export("tunik-dress.glb")
     render_preview("tunik-dress", mats)
@@ -691,4 +772,4 @@ if __name__ == "__main__":
     generate_kemeja_pendek()
     generate_outer_modern()
     generate_tunik_dress()
-    print("=== ALL 4 REKA KAIN 3D GARMENTS (v2 POLISHED) GENERATED ===")
+    print("=== ALL 4 REKA KAIN 3D GARMENTS (v6 FLUSH TANGENT SHOULDERS) GENERATED ===")

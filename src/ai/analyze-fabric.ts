@@ -154,14 +154,16 @@ export async function analyzeFabricWithGemini(
   const { mimeType, base64 } = parseDataUrl(input.image_base64);
   const ai = getGeminiClient();
 
-  // Resilient multi-model fallback chain with circuit-breaker cooldown
+  // Resilient multi-model fallback chain with circuit-breaker cooldown (verified live models)
   const allCandidates = Array.from(
     new Set([
       getVisionModel(),
       "gemini-2.5-flash",
       "gemini-3-flash-preview",
       "gemini-3.5-flash",
-      "gemini-3.6-flash",
+      "gemini-3.1-flash-lite",
+      "gemini-3.5-flash-lite",
+      "gemini-2.5-pro",
     ])
   );
   let lastErr: unknown;

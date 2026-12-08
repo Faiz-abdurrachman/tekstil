@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { analyzeFabricWithGemini } from "@/ai/analyze-fabric";
+import { isSafeImageDataUrl } from "@/lib/security";
 
 const AnalyzeSchema = z.object({
-  image_base64: z.string().min(50),
+  image_base64: z.string().refine(isSafeImageDataUrl, {
+    message: "Foto harus berformat JPEG, PNG, atau WebP (maks. ~5 MB).",
+  }),
   length_cm: z.number().min(120).max(400).default(225),
   width_cm: z.number().min(80).max(160).default(115),
   price_idr: z.number().min(50000).max(25000000).default(750000),

@@ -5,6 +5,7 @@ import { analyzeFabricWithGemini } from "@/ai/analyze-fabric";
 import { calculateFabricCutting, MODEL_LABELS } from "@/core/cutting-engine";
 import type { FabricItem } from "@/core/types";
 import { SAMPLE_ARTISAN_GROUPS } from "@/data/sample-partners";
+import { FABRIC_ID_REGEX, generateSafeId } from "@/lib/security";
 import { listAllFabrics, saveFabric } from "@/lib/storage";
 import { parseCekCommand, parseEditReply, parseFabricCaption } from "./caption-parser";
 import {
@@ -35,6 +36,7 @@ function formatRp(n: number): string {
 
 function persistUploadedImage(id: string, dataUrl: string): string {
   try {
+    if (!FABRIC_ID_REGEX.test(id)) return dataUrl;
     const match = dataUrl.match(/^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/i);
     if (!match) return dataUrl;
     const ext = match[1].toLowerCase() === "png" ? "png" : "jpg";
@@ -204,7 +206,7 @@ async function handlePhotoUpload(
     return;
   }
 
-  const draftId = `drf_${Math.random().toString(36).slice(2, 8)}`;
+  const draftId = generateSafeId("drf", 4);
   const draft: TelegramFabricDraft = {
     draft_id: draftId,
     chat_id: chatId,
@@ -262,8 +264,19 @@ async function handleCallback(update: TelegramUpdate): Promise<void> {
     return;
   }
 
+  // All draft-mutation callbacks require admin authorization AND ownership of the target draft
+  if (!isAllowedAdminChat(chatId)) {
+    await tgAnswerCallbackQuery(cq.id, "Aksi ini dibatasi untuk admin galeri terdaftar.");
+    return;
+  }
+
   if (action === "cancel") {
     const draftId = parts[1];
+    const existing = getDraftById(draftId);
+    if (!existing || existing.chat_id !== chatId) {
+      await tgAnswerCallbackQuery(cq.id, "Draft tidak ditemukan atau sudah kadaluarsa.");
+      return;
+    }
     deleteDraft(draftId);
     await tgAnswerCallbackQuery(cq.id, "Draft dibatalkan.");
     await tgSendMessage(chatId, "Draft kain dibatalkan. Silakan kirim foto baru kapan saja.");
@@ -272,11 +285,12 @@ async function handleCallback(update: TelegramUpdate): Promise<void> {
 
   if (action === "edit") {
     const draftId = parts[1];
-    const draft = updateDraft(draftId, { awaiting_edit: true });
-    if (!draft) {
+    const existing = getDraftById(draftId);
+    if (!existing || existing.chat_id !== chatId) {
       await tgAnswerCallbackQuery(cq.id, "Draft sudah kadaluarsa (>30 menit).");
       return;
     }
+    updateDraft(draftId, { awaiting_edit: true });
     await tgAnswerCallbackQuery(cq.id, "Silakan ketik nama motif / harga baru.");
     await tgSendMessage(
       chatId,
@@ -288,6 +302,11 @@ async function handleCallback(update: TelegramUpdate): Promise<void> {
   if (action === "dim") {
     const newLen = Number(parts[1]) || 250;
     const draftId = parts[2];
+    const existing = getDraftById(draftId);
+    if (!existing || existing.chat_id !== chatId || newLen < 120 || newLen > 400) {
+      await tgAnswerCallbackQuery(cq.id, "Draft sudah kadaluarsa atau ukuran tidak valid.");
+      return;
+    }
     const draft = updateDraft(draftId, { length_cm: newLen, awaiting_edit: false });
     if (!draft) {
       await tgAnswerCallbackQuery(cq.id, "Draft sudah kadaluarsa.");
@@ -302,7 +321,7 @@ async function handleCallback(update: TelegramUpdate): Promise<void> {
   if (action === "approve") {
     const draftId = parts[1];
     const draft = getDraftById(draftId);
-    if (!draft) {
+    if (!draft || draft.chat_id !== chatId) {
       await tgAnswerCallbackQuery(cq.id, "Draft sudah diterbitkan atau kadaluarsa.");
       return;
     }
@@ -310,8 +329,7 @@ async function handleCallback(update: TelegramUpdate): Promise<void> {
     await tgAnswerCallbackQuery(cq.id, "Menerbitkan kain & membuat QR 3D...");
 
     const grp = SAMPLE_ARTISAN_GROUPS[0];
-    const rand = Math.random().toString(36).slice(2, 6);
-    const id = `kain_wkr_${rand}`;
+    const id = generateSafeId("kain_wkr", 4);
     const count = listAllFabrics().length + 1;
     const code = `WKR-2026-${String(count).padStart(3, "0")}`;
     const savedImageUrl = persistUploadedImage(id, draft.image_data_url);

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { calculateFabricCutting } from "@/core/cutting-engine";
 import { formatTailorWaMessage } from "@/core/wa-formatter";
 import { SAMPLE_TAILORS } from "@/data/sample-partners";
+import { FABRIC_ID_REGEX, HEX_COLOR_REGEX, isSafeImageDataUrl } from "@/lib/security";
 import { getFabricById } from "@/lib/storage";
 import {
   getTelegramTailorChatId,
@@ -12,28 +13,28 @@ import {
 } from "@/telegram/telegram-api";
 
 const SendTechPackSchema = z.object({
-  fabric_id: z.string(),
-  tailor_id: z.string().default("tlr_wkr_01"),
+  fabric_id: z.string().regex(FABRIC_ID_REGEX),
+  tailor_id: z.string().max(48).default("tlr_wkr_01"),
   model_type: z.enum(["kemeja_panjang", "kemeja_pendek", "outer_modern", "tunik_dress"]),
   order_sheets: z.union([z.literal(1), z.literal(2)]).default(1),
   size_mode: z.enum(["standard", "custom"]).default("standard"),
   size_code: z.enum(["S", "M", "L", "XL", "XXL"]).default("XL"),
   measurements_cm: z
     .object({
-      chest_cm: z.number(),
-      length_cm: z.number(),
-      sleeve_cm: z.number(),
+      chest_cm: z.number().min(75).max(160),
+      length_cm: z.number().min(55).max(145),
+      sleeve_cm: z.number().min(15).max(80),
     })
     .nullable()
     .optional(),
-  uv_offset_x: z.number().default(0),
-  uv_offset_y: z.number().default(0),
-  uv_scale: z.number().default(1.15),
+  uv_offset_x: z.number().min(-0.5).max(0.5).default(0),
+  uv_offset_y: z.number().min(-0.5).max(0.5).default(0),
+  uv_scale: z.number().min(0.5).max(2.0).default(1.15),
   sanggit_enabled: z.boolean().default(true),
   combo_solid_enabled: z.boolean().default(false),
-  combo_color_hex: z.string().default("#1C1917"),
+  combo_color_hex: z.string().regex(HEX_COLOR_REGEX).default("#1C1917"),
   wa_language: z.enum(["id", "jv_krama"]).default("id"),
-  garment_front_snapshot_base64: z.string().optional(),
+  garment_front_snapshot_base64: z.string().refine(isSafeImageDataUrl).optional(),
 });
 
 export async function POST(req: Request) {

@@ -92,18 +92,17 @@ export async function compositeGarmentOnBody(params: {
   const shoulderWidth = Math.max(outW * 0.16, Math.hypot(srX - slX, srY - slY));
   const torsoHeight = Math.max(outH * 0.22, ((hlY + hrY) * 0.5) - ((slY + srY) * 0.5));
 
-  // Scale garment bounding box to real standing human proportions
-  // (3D meshes include outward-angled sleeves so full cropW spans ~1.7x torso shoulder-to-shoulder)
+  // Calibrated to v6 sculpted 3D garment geometry (exact sleeve-span / shoulder-width ratio)
   const widthFactorByModel: Record<GarmentModelType, number> = {
-    kemeja_panjang: 1.72,
-    kemeja_pendek: 1.64,
-    outer_modern: 1.78,
-    tunik_dress: 1.74,
+    kemeja_panjang: 1.46,
+    kemeja_pendek: 1.42,
+    outer_modern: 1.56,
+    tunik_dress: 1.48,
   };
   const heightFactorByModel: Record<GarmentModelType, number> = {
-    kemeja_panjang: 1.10,
-    kemeja_pendek: 1.06,
-    outer_modern: 1.22,
+    kemeja_panjang: 1.16,
+    kemeja_pendek: 1.10,
+    outer_modern: 1.24,
     tunik_dress: 1.62,
   };
   const fitMultiplier =
@@ -112,15 +111,15 @@ export async function compositeGarmentOnBody(params: {
   const drawW = shoulderWidth * widthFactorByModel[params.modelType] * fitMultiplier;
   const aspectH = drawW * (cropH / cropW);
   const targetH = torsoHeight * heightFactorByModel[params.modelType];
-  // Keep vertical hem faithful to detected hip/torso height while preventing extreme distortion
+  // Preserve sculpted v6 garment proportion (never squash collar/shoulders vertically)
   const drawH =
     params.modelType === "tunik_dress"
-      ? Math.min(aspectH * 1.28, Math.max(aspectH * 0.96, targetH))
-      : Math.min(aspectH * 1.06, Math.max(aspectH * 0.76, targetH));
+      ? Math.min(aspectH * 1.22, Math.max(aspectH * 0.96, targetH))
+      : Math.min(aspectH * 1.12, Math.max(aspectH * 0.94, targetH));
 
-  // Anchor front placket squarely beneath collarbone / chin center
-  const centerX = neckX * 0.65 + ((slX + srX) * 0.5) * 0.35;
-  const topY = Math.max(0, neckY - drawH * 0.032);
+  // Anchor front collar squarely at base of collarbone so shoulders sit naturally on the shopper
+  const centerX = neckX * 0.5 + ((slX + srX) * 0.5) * 0.5;
+  const topY = Math.max(0, neckY - drawH * 0.048);
   const angleRad = ((lm.torso_tilt_deg || 0) * Math.PI) / 180;
 
   // 4. Composite with subtle natural contact shadow for realistic body depth

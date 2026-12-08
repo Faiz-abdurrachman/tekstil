@@ -44,8 +44,10 @@ export function BeforeAfterSlider({
         className="pointer-events-none absolute inset-y-0 w-0.5 bg-white/95 shadow-[0_0_10px_rgba(30,21,16,0.45)]"
         style={{ left: `${pos}%` }}
       >
-        <div className="jelly-btn-primary absolute left-1/2 top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white/90">
-          <MoveHorizontal className="relative z-10 h-4 w-4 text-white" />
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+          <div className="jelly-btn-primary flex h-10 w-10 items-center justify-center rounded-full border-2 border-white/90">
+            <MoveHorizontal className="relative z-10 h-4 w-4 text-white" />
+          </div>
         </div>
       </div>
 

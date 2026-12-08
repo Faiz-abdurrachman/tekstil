@@ -34,6 +34,7 @@ import {
 } from "@/components/ui/LiquidPrimitives";
 import { compositeGarmentOnBody } from "@/core/body-composite";
 import type { FabricItem, GarmentModelType, RekaConfig } from "@/core/types";
+import { compressImageFileToDataUrl } from "@/lib/image-resize";
 import { JELLY_SPRING, jellyPillProps } from "@/lib/jelly";
 import { COMBO_SOLID_SWATCHES, GARMENT_MODELS } from "@/three/model-registry";
 import type { GarmentCanvasHandle } from "@/three/GarmentCanvas";
@@ -149,17 +150,16 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
     setQrModalOpen(true);
   };
 
-  const handleBuyerPhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleBuyerPhotoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setBuyerPhoto(reader.result);
-        setTryOnResult(null);
-      }
-    };
-    reader.readAsDataURL(file);
+    try {
+      const compressed = await compressImageFileToDataUrl(file, 1280, 0.86);
+      setBuyerPhoto(compressed);
+      setTryOnResult(null);
+    } catch {
+      // ignore unreadable file
+    }
   };
 
   const handleLoadDemoModel = async (samplePath: string, suggestedCut: GarmentModelType) => {
@@ -1152,17 +1152,20 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
         onClose={() => setQrModalOpen(false)}
         ariaLabel="QR Tag Galeri Fisik"
       >
-        <div className="relative p-6 text-center">
-          <button
-            type="button"
-            onClick={() => setQrModalOpen(false)}
-            className="jelly-btn-glass absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-full text-[#5A4A3F]"
-            aria-label="Tutup modal QR"
-          >
-            <X className="h-4 w-4" />
-          </button>
-          <p className="text-xs font-bold tracking-wide text-[#9C5525]">QR Tag Galeri Fisik</p>
-          <h3 className="font-editorial mt-1 text-xl font-semibold text-[#1E1510]">
+        <div className="p-6 text-center">
+          <div className="flex items-center justify-between gap-2">
+            <span className="h-9 w-9 shrink-0" aria-hidden="true" />
+            <p className="text-xs font-bold tracking-wide text-[#9C5525]">QR Tag Galeri Fisik</p>
+            <button
+              type="button"
+              onClick={() => setQrModalOpen(false)}
+              className="jelly-btn-glass inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#5A4A3F]"
+              aria-label="Tutup modal QR"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          <h3 className="font-editorial mt-1.5 text-xl font-semibold text-[#1E1510]">
             {fabric.motif_name}
           </h3>
           {qrImg && (

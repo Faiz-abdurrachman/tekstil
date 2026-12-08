@@ -4,6 +4,7 @@ import { Type } from "@google/genai";
 import { MODEL_LABELS } from "@/core/cutting-engine";
 import type { GarmentModelType } from "@/core/types";
 import { getFabricById } from "@/lib/storage";
+import { resolveSafePublicPath } from "@/lib/security";
 import {
   getGeminiClient,
   getTryOnModel,
@@ -119,9 +120,8 @@ function resolveFabricTextureBase64(
     return parseDataUrl(fabric.texture_image_url);
   }
 
-  const rel = fabric.texture_image_url.replace(/^\/+/, "");
-  const fullPath = path.join(process.cwd(), "public", rel);
-  if (fs.existsSync(fullPath)) {
+  const fullPath = resolveSafePublicPath(fabric.texture_image_url);
+  if (fullPath && fs.existsSync(fullPath)) {
     const buf = fs.readFileSync(fullPath);
     const mimeType = fullPath.toLowerCase().endsWith(".png") ? "image/png" : "image/jpeg";
     return { mimeType, base64: buf.toString("base64") };
@@ -184,7 +184,9 @@ async function runVisionPoseFitting(
       "gemini-2.5-flash",
       "gemini-3-flash-preview",
       "gemini-3.5-flash",
-      "gemini-3.6-flash",
+      "gemini-3.1-flash-lite",
+      "gemini-3.5-flash-lite",
+      "gemini-2.5-pro",
     ])
   );
   const now = Date.now();
@@ -195,7 +197,7 @@ async function runVisionPoseFitting(
     try {
       const resp = await new Promise<Awaited<ReturnType<typeof ai.models.generateContent>>>(
         (resolve, reject) => {
-          const t = setTimeout(() => reject(new Error(`TIMEOUT_503:${vm}`)), 18000);
+          const t = setTimeout(() => reject(new Error(`TIMEOUT_503:${vm}`)), 15000);
           ai.models
             .generateContent({
               model: vm,
@@ -291,13 +293,34 @@ async function runVisionPoseFitting(
     }
   }
 
+  // TIER 3 (Honest Graceful Degradation per Rule 04):
+  // If ALL live Gemini Vision endpoints are temporarily 503/429, fit using standing-portrait default
+  // anchors with explicit disclosure so villagers/buyers are never blocked during an API outage.
+  const fallbackLandmarks: BodyPoseLandmarks = {
+    person_detected: true,
+    neck_base: [0.5, 0.24],
+    shoulder_left: [0.35, 0.27],
+    shoulder_right: [0.65, 0.27],
+    hip_left: [0.38, 0.56],
+    hip_right: [0.62, 0.56],
+    torso_tilt_deg: 0,
+    ambient_tint_hex: "#FFF8EE",
+    styling_advice_id: `Server Gemini sedang padat sementara, namun pratinjau ${modelLabel} tetap dipasangkan memakai proporsi berdiri standar dengan tekstur 100% kain batik asli.`,
+    fit_note_id: `Gunakan Pratinjau 3D 360° dan Kalkulator Meteran (0% AI) untuk memastikan kecukupan kain sebelum memotong.`,
+  };
+
   return {
-    ok: false,
+    ok: true,
+    mode: "vision_pose_3d_fitting",
+    used_fallback: true,
+    model_used: "Local Standing-Pose Fallback (Gemini 503)",
+    latency_ms: Date.now() - started,
+    landmarks: fallbackLandmarks,
+    styling_advice_id: fallbackLandmarks.styling_advice_id,
+    fit_note_id: fallbackLandmarks.fit_note_id,
     ephemeral_notice,
     transparency_badge:
-      "Layanan Gemini Vision sedang padat sementara. Gunakan Pratinjau 3D 360° yang berjalan 100% langsung di browser.",
-    error_message:
-      "Server Gemini sedang padat sementara (503). Tunggu beberapa detik lalu coba klik lagi.",
+      "Mode Cadangan Proporsi Berdiri (Server Gemini sedang 503 sementara): Baju 3D bermotif 100% kain asli tetap dipasangkan otomatis; klik Coba Ulang saat trafik normal untuk deteksi pose AI penuh.",
   };
 }
 

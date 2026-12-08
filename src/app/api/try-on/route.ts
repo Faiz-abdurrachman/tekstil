@@ -1,17 +1,22 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { runEphemeralTryOn } from "@/ai/try-on";
+import { FABRIC_ID_REGEX, HEX_COLOR_REGEX, isSafeImageDataUrl } from "@/lib/security";
+
+const SafeRasterImage = z.string().refine(isSafeImageDataUrl, {
+  message: "Format gambar harus JPEG, PNG, atau WebP (maks. ~5 MB).",
+});
 
 const TryOnSchema = z.object({
-  fabric_id: z.string().optional(),
-  fabric_texture_base64: z.string().optional(),
+  fabric_id: z.string().regex(FABRIC_ID_REGEX).optional(),
+  fabric_texture_base64: SafeRasterImage.optional(),
   model_type: z.enum(["kemeja_panjang", "kemeja_pendek", "outer_modern", "tunik_dress"]),
   fit_style: z.enum(["regular", "slim", "relaxed"]).optional().default("regular"),
   sanggit_enabled: z.boolean().optional().default(true),
   combo_solid_enabled: z.boolean().optional().default(false),
-  combo_color_hex: z.string().optional().default("#1C1917"),
-  garment_snapshot_base64: z.string().optional(),
-  buyer_photo_base64: z.string().min(50),
+  combo_color_hex: z.string().regex(HEX_COLOR_REGEX).optional().default("#1C1917"),
+  garment_snapshot_base64: SafeRasterImage.optional(),
+  buyer_photo_base64: SafeRasterImage,
 });
 
 export async function POST(req: Request) {

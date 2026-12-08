@@ -25,6 +25,7 @@ import { JellyButton, LiquidTabBar } from "@/components/ui/LiquidPrimitives";
 import { dewarpFabricImageInBrowser } from "@/core/perspective-dewarp";
 import type { DyeType, FabricAnalysisResponse, FabricItem } from "@/core/types";
 import { SAMPLE_ARTISAN_GROUPS } from "@/data/sample-partners";
+import { compressImageFileToDataUrl } from "@/lib/image-resize";
 import { JELLY_SPRING, jellyPillProps } from "@/lib/jelly";
 
 const DIMENSION_PRESETS = [
@@ -50,6 +51,7 @@ export default function UnggahPage() {
 
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
+  const [publishError, setPublishError] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<FabricAnalysisResponse | null>(null);
 
   // Editable human-verified fields (Step 04 Thomas Tatag)
@@ -71,16 +73,15 @@ export default function UnggahPage() {
       .catch(() => setTgBotReady(false));
   }, []);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setRawImageUrl(reader.result);
-      }
-    };
-    reader.readAsDataURL(file);
+    try {
+      const compressed = await compressImageFileToDataUrl(file, 1400, 0.86);
+      setRawImageUrl(compressed);
+    } catch {
+      // ignore unreadable selection
+    }
   };
 
   const handleUseDemoSample = async (samplePath: string, hint: string) => {
@@ -99,6 +100,7 @@ export default function UnggahPage() {
     e.preventDefault();
     if (!rawImageUrl) return;
     setIsAnalyzing(true);
+    setPublishError(null);
     try {
       const resp = await fetch("/api/fabrics/analyze", {
         method: "POST",
@@ -152,6 +154,7 @@ export default function UnggahPage() {
   const handleApproveAndPublish = async () => {
     if (!analysis?.geometry || !analysis?.curation) return;
     setIsPublishing(true);
+    setPublishError(null);
     try {
       const resp = await fetch("/api/fabrics", {
         method: "POST",
@@ -176,7 +179,7 @@ export default function UnggahPage() {
       });
       const data = await resp.json();
       if (!data.ok || !data.fabric) {
-        alert("Gagal menerbitkan kain. Periksa kembali isian.");
+        setPublishError(data.message_id || "Gagal menerbitkan kain. Periksa kembali isian.");
         return;
       }
 
@@ -192,6 +195,8 @@ export default function UnggahPage() {
       setShareUrl(liveShareUrl);
       setQrDataUrl(qr);
       setStep("published");
+    } catch {
+      setPublishError("Koneksi gagal saat menerbitkan kain. Silakan klik ulang.");
     } finally {
       setIsPublishing(false);
     }
@@ -608,6 +613,12 @@ export default function UnggahPage() {
                   </div>
                 </div>
               </div>
+
+              {publishError && (
+                <div className="rounded-2xl border border-[#B42318]/30 bg-[#FEF3F2]/90 px-4 py-3 text-xs font-medium text-[#7A271A]">
+                  {publishError}
+                </div>
+              )}
 
               <div className="flex flex-col gap-3 sm:flex-row">
                 <JellyButton
