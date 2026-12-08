@@ -3,51 +3,59 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "framer-motion";
 import { Camera, Grid, Scissors } from "lucide-react";
+import { JELLY_SPRING, jellyPillProps } from "@/lib/jelly";
 
 export function TopNav() {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#E3D8CA] bg-[#FAF7F2]/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1E3A5F] text-[#FAF7F2]">
-            <Scissors className="h-4 w-4" />
-          </div>
-          <div className="leading-tight">
-            <span className="font-editorial text-lg font-semibold tracking-tight text-[#241912]">
+    <header className="liquid-nav sticky top-0 z-30">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+        <Link href="/" className="group flex min-w-0 items-center gap-2.5">
+          <motion.div
+            whileHover={jellyPillProps.whileHover}
+            whileTap={jellyPillProps.whileTap}
+            transition={JELLY_SPRING}
+            className="jelly-btn-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white"
+          >
+            <Scissors className="relative z-10 h-4 w-4" />
+          </motion.div>
+          <div className="min-w-0 leading-tight">
+            <span className="font-editorial block truncate text-lg font-semibold tracking-tight text-[#1E1510]">
               REKA KAIN
             </span>
-            <span className="block text-[11px] font-medium tracking-wide text-[#635449]">
+            <span className="block truncate text-[11px] font-medium tracking-wide text-[#5A4A3F]">
               Wukirsari · Giriloyo
             </span>
           </div>
         </Link>
 
-        <nav className="flex items-center gap-2">
+        <nav className="flex shrink-0 items-center gap-2">
           <Link
             href="/"
-            className={`inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-sm font-medium transition-colors ${
+            className={`jelly-interactive inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition-colors ${
               pathname === "/"
-                ? "bg-[#F1EAE0] text-[#241912]"
-                : "text-[#635449] hover:bg-[#F1EAE0]/70 hover:text-[#241912]"
+                ? "jelly-btn-glass text-[#1E1510]"
+                : "text-[#5A4A3F] hover:bg-white/60 hover:text-[#1E1510]"
             }`}
           >
-            <Grid className="h-4 w-4" />
+            <Grid className="h-4 w-4 shrink-0" />
             <span className="hidden sm:inline">Galeri</span>
           </Link>
 
           <Link
             href="/unggah"
-            className={`inline-flex h-10 items-center gap-1.5 rounded-xl px-3.5 text-sm font-semibold transition-colors ${
-              pathname === "/unggah"
-                ? "bg-[#9C5525] text-white"
-                : "bg-[#1E3A5F] text-white hover:bg-[#162C49]"
+            className={`jelly-interactive inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold ${
+              pathname === "/unggah" ? "jelly-btn-sogan" : "jelly-btn-primary"
             }`}
           >
-            <Camera className="h-4 w-4" />
-            <span>Unggah Kain</span>
+            <span className="relative z-10 inline-flex items-center gap-1.5">
+              <Camera className="h-4 w-4 shrink-0" />
+              <span className="sm:hidden">Unggah</span>
+              <span className="hidden sm:inline">Unggah Kain</span>
+            </span>
           </Link>
         </nav>
       </div>

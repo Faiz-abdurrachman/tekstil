@@ -19,7 +19,7 @@ export function BeforeAfterSlider({
   const [pos, setPos] = useState(16);
 
   return (
-    <div className="relative aspect-[3/4] w-full select-none overflow-hidden rounded-2xl border border-[#E3D8CA] bg-[#F1EAE0]">
+    <div className="relative aspect-[3/4] w-full select-none overflow-hidden rounded-[22px] border border-white/90 bg-[#EEE5D8] shadow-[0_14px_34px_-12px_rgba(56,38,22,0.22)]">
       {/* After image (full width underneath) */}
       <img
         src={afterSrc}
@@ -39,21 +39,21 @@ export function BeforeAfterSlider({
         />
       </div>
 
-      {/* Divider line & handle */}
+      {/* Divider line & glossy jelly handle */}
       <div
-        className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow-[0_0_8px_rgba(0,0,0,0.45)]"
+        className="pointer-events-none absolute inset-y-0 w-0.5 bg-white/95 shadow-[0_0_10px_rgba(30,21,16,0.45)]"
         style={{ left: `${pos}%` }}
       >
-        <div className="absolute left-1/2 top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-[#1E3A5F] text-white shadow-md">
-          <MoveHorizontal className="h-4 w-4" />
+        <div className="jelly-btn-primary absolute left-1/2 top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white/90">
+          <MoveHorizontal className="relative z-10 h-4 w-4 text-white" />
         </div>
       </div>
 
-      {/* Labels */}
-      <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-[#241912]/80 px-2.5 py-1 text-[11px] font-semibold text-white">
+      {/* Frosted glass labels */}
+      <span className="pointer-events-none absolute left-3 top-3 rounded-full border border-white/30 bg-[#1E1510]/72 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
         {beforeLabel}
       </span>
-      <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-[#9C5525]/92 px-2.5 py-1 text-[11px] font-semibold text-white">
+      <span className="pointer-events-none absolute right-3 top-3 rounded-full border border-white/40 bg-[#9C5525]/86 px-3 py-1 text-[11px] font-semibold text-white shadow-sm backdrop-blur-md">
         {afterLabel}
       </span>
 

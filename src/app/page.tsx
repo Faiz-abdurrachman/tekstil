@@ -18,114 +18,140 @@ export default function HomePage() {
   const fabrics = listAllFabrics();
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2]">
+    <div className="relative min-h-screen">
       <TopNav />
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-        {/* Hero Editorial — Clean, human, Wukirsari-first */}
-        <section className="grid gap-8 border-b border-[#E3D8CA] pb-10 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-8">
-            <p className="inline-flex items-center gap-2 rounded-full border border-[#E3D8CA] bg-white px-3.5 py-1 text-xs font-semibold tracking-wide text-[#9C5525]">
-              <Sparkles className="h-3.5 w-3.5" />
-              Studi Kasus Kalurahan Wukirsari · Kampung Batik Giriloyo, Bantul
-            </p>
-            <h1 className="font-editorial mt-4 text-3xl font-semibold leading-tight tracking-tight text-[#241912] sm:text-5xl">
-              Coba kain batik tulis jadi baju 3D sebelum dipotong dan dibeli.
-            </h1>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#635449]">
-              Pengurus galeri cukup memotret selembar kain dari HP. Pembeli langsung memutar 4
-              model baju 3D dengan motif asli, memastikan panjang kain cukup untuk pola{" "}
-              <span className="font-medium text-[#241912]">sanggit</span>, lalu meneruskan lembar
-              kerja jahit ke penjahit lokal Wukirsari lewat WhatsApp.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link
-                href="/unggah"
-                className="inline-flex h-12 items-center gap-2 rounded-xl bg-[#1E3A5F] px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#162C49]"
-              >
-                <Camera className="h-4 w-4" />
-                Unggah Foto Kain (Mode Galeri)
-              </Link>
-              <Link
-                href={`/reka/${fabrics[0]?.id ?? "kain_wkr_001"}`}
-                className="inline-flex h-12 items-center gap-2 rounded-xl border border-[#D4C5B2] bg-white px-5 text-sm font-semibold text-[#241912] transition-colors hover:bg-[#F1EAE0]"
-              >
-                Coba Pratinjau 3D Sekarang
-                <ArrowRight className="h-4 w-4" />
-              </Link>
+      <main className="mx-auto max-w-6xl space-y-8 px-4 py-7 sm:px-6 sm:py-10">
+        {/* Hero Liquid Glass Card — Calm editorial, Wukirsari-first */}
+        <section className="liquid-glass p-6 sm:p-8">
+          <div className="relative z-10 grid gap-7 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-8">
+              <p className="jelly-badge-sogan inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-semibold tracking-wide">
+                <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                Studi Kasus Kalurahan Wukirsari · Kampung Batik Giriloyo, Bantul
+              </p>
+              <h1 className="font-editorial mt-4 text-3xl font-semibold leading-[1.15] tracking-tight text-[#1E1510] sm:text-5xl">
+                Coba kain batik tulis jadi baju 3D sebelum dipotong dan dibeli.
+              </h1>
+              <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-[#5A4A3F]">
+                Pengurus galeri cukup memotret selembar kain dari HP. Pembeli langsung memutar 4
+                model baju 3D dengan motif asli, memastikan panjang kain cukup untuk pola{" "}
+                <span className="font-semibold text-[#1E1510]">sanggit</span>, lalu meneruskan
+                lembar kerja jahit ke penjahit lokal Wukirsari lewat WhatsApp.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link
+                  href="/unggah"
+                  className="jelly-btn-primary jelly-interactive inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full px-6 text-sm font-semibold"
+                >
+                  <span className="relative z-10 inline-flex items-center gap-2">
+                    <Camera className="h-4 w-4 shrink-0" />
+                    Unggah Foto Kain (Mode Galeri)
+                  </span>
+                </Link>
+                <Link
+                  href={`/reka/${fabrics[0]?.id ?? "kain_wkr_001"}`}
+                  className="jelly-btn-glass jelly-interactive inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full px-5 text-sm font-semibold text-[#1E1510]"
+                >
+                  Coba Pratinjau 3D Sekarang
+                  <ArrowRight className="h-4 w-4 shrink-0" />
+                </Link>
+              </div>
             </div>
-          </div>
 
-          <div className="grid grid-cols-3 gap-3 rounded-2xl border border-[#E3D8CA] bg-white p-4 lg:col-span-4">
-            <div>
-              <p className="font-editorial text-2xl font-bold text-[#1E3A5F] tabular-nums">315</p>
-              <p className="mt-0.5 text-xs text-[#635449]">Usaha tekstil kain Wukirsari</p>
-            </div>
-            <div className="border-x border-[#E3D8CA] px-3">
-              <p className="font-editorial text-2xl font-bold text-[#9C5525] tabular-nums">25</p>
-              <p className="mt-0.5 text-xs text-[#635449]">Penjahit lokal di desa</p>
-            </div>
-            <div>
-              <p className="font-editorial text-2xl font-bold text-[#1F7A4C] tabular-nums">4G/5G</p>
-              <p className="mt-0.5 text-xs text-[#635449]">Skor Digital GSDI 95/100</p>
+            {/* 3 Stat Cushions (Concentric Nested Glass Tiles) */}
+            <div className="grid grid-cols-3 gap-2.5 lg:col-span-4">
+              <div className="liquid-subcard jelly-card-hover p-3.5">
+                <p className="font-mono-num text-xl font-semibold text-[#1E3A5F] sm:text-2xl">
+                  315
+                </p>
+                <p className="mt-1 text-[11px] leading-snug text-[#5A4A3F]">
+                  Usaha tekstil kain Wukirsari
+                </p>
+              </div>
+              <div className="liquid-subcard jelly-card-hover p-3.5">
+                <p className="font-mono-num text-xl font-semibold text-[#9C5525] sm:text-2xl">
+                  25
+                </p>
+                <p className="mt-1 text-[11px] leading-snug text-[#5A4A3F]">
+                  Penjahit lokal di desa
+                </p>
+              </div>
+              <div className="liquid-subcard jelly-card-hover p-3.5">
+                <p className="font-mono-num whitespace-nowrap text-xl font-semibold text-[#1F7A4C] sm:text-2xl">
+                  95<span className="text-xs font-medium text-[#5A4A3F]">/100</span>
+                </p>
+                <p className="mt-1 text-[11px] leading-snug text-[#5A4A3F]">
+                  Skor Digital GSDI 4G/5G
+                </p>
+              </div>
             </div>
           </div>
         </section>
 
         {/* How it works — 3 clear roles (AI vs 3D vs Deterministic) */}
-        <section className="mt-8 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-[#E3D8CA] bg-white p-5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F1EAE0] text-[#9C5525]">
-              <Camera className="h-5 w-5" />
+        <section className="grid gap-4 sm:grid-cols-3">
+          <div className="liquid-glass jelly-card-hover p-5">
+            <div className="relative z-10">
+              <div className="jelly-badge-sogan flex h-11 w-11 items-center justify-center rounded-2xl">
+                <Camera className="h-5 w-5" />
+              </div>
+              <h2 className="mt-3.5 text-[15px] font-semibold text-[#1E1510]">
+                1. Studio 10 Detik (AI Vision)
+              </h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#5A4A3F]">
+                AI memeriksa foto buram, meluruskan bidang kain miring, dan menyusun kartu cerita
+                Indonesia/Inggris tanpa mengarang nama pakem keraton.
+              </p>
             </div>
-            <h2 className="mt-3 text-sm font-semibold text-[#241912]">
-              1. Studio 10 Detik (AI Vision)
-            </h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#635449]">
-              AI memeriksa foto buram, meluruskan bidang kain miring, dan menyusun kartu cerita
-              Indonesia/Inggris tanpa mengarang nama pakem keraton.
-            </p>
           </div>
-          <div className="rounded-2xl border border-[#E3D8CA] bg-white p-5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F1EAE0] text-[#1E3A5F]">
-              <QrCode className="h-5 w-5" />
+
+          <div className="liquid-glass jelly-card-hover p-5">
+            <div className="relative z-10">
+              <div className="jelly-badge-indigo flex h-11 w-11 items-center justify-center rounded-2xl">
+                <QrCode className="h-5 w-5" />
+              </div>
+              <h2 className="mt-3.5 text-[15px] font-semibold text-[#1E1510]">
+                2. Baju 3D 360° (100% Motif Asli)
+              </h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#5A4A3F]">
+                Tekstur asli dipasang ke 4 potongan 3D (Kemeja Panjang, Pendek, Outer, Tunik) lewat
+                mesin 3D langsung di browser—nol halusinasi corak.
+              </p>
             </div>
-            <h2 className="mt-3 text-sm font-semibold text-[#241912]">
-              2. Baju 3D 360° (100% Motif Asli)
-            </h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#635449]">
-              Tekstur asli dipasang ke 4 potongan 3D (Kemeja Panjang, Pendek, Outer, Tunik) lewat
-              mesin 3D langsung di browser—nol halusinasi corak.
-            </p>
           </div>
-          <div className="rounded-2xl border border-[#E3D8CA] bg-white p-5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F1EAE0] text-[#1F7A4C]">
-              <Ruler className="h-5 w-5" />
+
+          <div className="liquid-glass jelly-card-hover p-5">
+            <div className="relative z-10">
+              <div className="jelly-badge-mint flex h-11 w-11 items-center justify-center rounded-2xl">
+                <Ruler className="h-5 w-5" />
+              </div>
+              <h2 className="mt-3.5 text-[15px] font-semibold text-[#1E1510]">
+                3. Cek Meteran & Penjahit Desa
+              </h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#5A4A3F]">
+                Rumus konveksi pasti (0% AI) menghitung kecukupan kain dan ekstra sanggit, lalu
+                mengirim Tech Pack siap jahit ke penjahit Wukirsari via WA.
+              </p>
             </div>
-            <h2 className="mt-3 text-sm font-semibold text-[#241912]">
-              3. Cek Meteran & Penjahit Desa
-            </h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#635449]">
-              Rumus konveksi pasti (0% AI) menghitung kecukupan kain dan ekstra sanggit, lalu
-              mengirim Tech Pack siap jahit ke penjahit Wukirsari via WA.
-            </p>
           </div>
         </section>
 
         {/* Gallery of Wukirsari Fabrics */}
-        <section className="mt-10">
+        <section>
           <div className="flex items-end justify-between gap-4">
             <div>
-              <h2 className="font-editorial text-2xl font-semibold text-[#241912]">
+              <h2 className="font-editorial text-2xl font-semibold text-[#1E1510] sm:text-[28px]">
                 Galeri Kain Wukirsari
               </h2>
-              <p className="mt-1 text-sm text-[#635449]">
-                Pilih salah satu kain sampel atau kain yang baru diunggah untuk mencoba tampilan 3D.
+              <p className="mt-1 text-sm text-[#5A4A3F]">
+                Pilih salah satu kain sampel atau kain yang baru diunggah untuk mencoba tampilan 3D
+                dan Try-On badan.
               </p>
             </div>
             <Link
               href="/unggah"
-              className="hidden text-sm font-semibold text-[#1E3A5F] hover:underline sm:inline"
+              className="jelly-btn-glass jelly-interactive hidden h-10 shrink-0 items-center whitespace-nowrap rounded-full px-4 text-xs font-semibold text-[#1E3A5F] sm:inline-flex"
             >
               + Tambah kain baru
             </Link>
@@ -135,53 +161,56 @@ export default function HomePage() {
             {fabrics.map((fabric) => (
               <article
                 key={fabric.id}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-[#E3D8CA] bg-white transition-all hover:border-[#9C5525]/50 hover:shadow-md"
+                className="liquid-glass jelly-card-hover group flex flex-col p-2.5"
               >
-                <Link href={`/reka/${fabric.id}`} className="relative block aspect-[4/3] overflow-hidden bg-[#F1EAE0]">
-                  <img
-                    src={fabric.texture_image_url}
-                    alt={fabric.motif_name}
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                  />
-                  <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-[#FAF7F2]/95 px-2.5 py-1 text-[11px] font-semibold text-[#241912] shadow-sm">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-[#1F7A4C]" />
-                    {fabric.length_cm}×{fabric.width_cm} cm
-                  </div>
-                  <div className="absolute bottom-3 right-3 rounded-full bg-[#241912]/85 px-2.5 py-1 text-[11px] font-medium text-[#FAF7F2]">
-                    Pewarna {fabric.dye_type}
-                  </div>
-                </Link>
-
-                <div className="flex flex-1 flex-col p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="text-[11px] font-medium uppercase tracking-wider text-[#9C5525]">
-                        {fabric.group_name} · {fabric.code}
-                      </p>
-                      <h3 className="font-editorial mt-0.5 text-lg font-semibold text-[#241912]">
-                        {fabric.motif_name}
-                      </h3>
+                <div className="relative z-10 flex flex-1 flex-col">
+                  <Link
+                    href={`/reka/${fabric.id}`}
+                    className="relative block aspect-[4/3] overflow-hidden rounded-[20px] border border-white/80 bg-[#EEE5D8]"
+                  >
+                    <img
+                      src={fabric.texture_image_url}
+                      alt={fabric.motif_name}
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <div className="font-mono-num absolute left-3 top-3 flex items-center gap-1.5 rounded-full border border-white/85 bg-white/88 px-2.5 py-1 text-[11px] font-semibold text-[#1E1510] shadow-sm backdrop-blur-md">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#1F7A4C]" />
+                      {fabric.length_cm}×{fabric.width_cm} cm
                     </div>
-                  </div>
-
-                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#635449]">
-                    {fabric.story_id}
-                  </p>
-
-                  <div className="mt-auto flex items-center justify-between border-t border-[#F1EAE0] pt-3.5">
-                    <div>
-                      <span className="block text-[11px] text-[#635449]">Harga Kain</span>
-                      <span className="text-sm font-bold text-[#241912] tabular-nums">
-                        {formatRupiah(fabric.price_idr)}
-                      </span>
+                    <div className="absolute bottom-3 right-3 rounded-full border border-white/25 bg-[#1E1510]/78 px-2.5 py-1 text-[11px] font-medium capitalize text-[#FAF7F2] backdrop-blur-md">
+                      Pewarna {fabric.dye_type}
                     </div>
-                    <Link
-                      href={`/reka/${fabric.id}`}
-                      className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#1E3A5F] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#162C49]"
-                    >
-                      Putar 3D
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
+                  </Link>
+
+                  <div className="flex flex-1 flex-col px-2.5 pb-2 pt-4">
+                    <p className="text-[11px] font-semibold tracking-wide text-[#9C5525]">
+                      {fabric.group_name} · <span className="font-mono-num">{fabric.code}</span>
+                    </p>
+                    <h3 className="font-editorial mt-0.5 text-xl font-semibold text-[#1E1510]">
+                      {fabric.motif_name}
+                    </h3>
+
+                    <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#5A4A3F]">
+                      {fabric.story_id}
+                    </p>
+
+                    <div className="mt-auto flex items-center justify-between border-t border-[#E3D8CA]/70 pt-3.5">
+                      <div>
+                        <span className="block text-[11px] text-[#5A4A3F]">Harga Kain</span>
+                        <span className="font-mono-num text-sm font-semibold text-[#1E1510]">
+                          {formatRupiah(fabric.price_idr)}
+                        </span>
+                      </div>
+                      <Link
+                        href={`/reka/${fabric.id}`}
+                        className="jelly-btn-primary jelly-interactive inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-xs font-semibold"
+                      >
+                        <span className="relative z-10 inline-flex items-center gap-1.5">
+                          Putar 3D
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </span>
+                      </Link>
+                    </div>
                   </div>
                 </div>
               </article>
@@ -190,12 +219,13 @@ export default function HomePage() {
         </section>
 
         {/* Honest Rule 04 footer notice */}
-        <footer className="mt-14 border-t border-[#E3D8CA] pt-6 text-xs leading-relaxed text-[#635449]">
+        <footer className="liquid-subcard p-4 text-xs leading-relaxed text-[#5A4A3F]">
           <p>
-            <strong className="text-[#241912]">Kejujuran Data & Privasi (Rule 04):</strong> Data
-            desa bersumber dari Dashboard GSDI Survey 2026 (Kalurahan Wukirsari, Kode 3402090008).
-            Profil kelompok pembatik dan penjahit mitra pada demo ini menggunakan kode sampel
-            teranonimkan tanpa data pribadi warga.
+            <strong className="text-[#1E1510]">Kejujuran Data & Privasi (Rule 04):</strong> Data
+            desa bersumber dari Dashboard GSDI Survey 2026 (Kalurahan Wukirsari, Kode{" "}
+            <span className="font-mono-num">3402090008</span>). Profil kelompok pembatik dan
+            penjahit mitra pada demo ini menggunakan kode sampel teranonimkan tanpa data pribadi
+            warga.
           </p>
         </footer>
       </main>

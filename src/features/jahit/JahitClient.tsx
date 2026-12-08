@@ -4,6 +4,7 @@ import React, { useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { motion } from "framer-motion";
 import {
   AlertCircle,
   AlertTriangle,
@@ -19,10 +20,8 @@ import {
   UserCheck,
 } from "lucide-react";
 import { TopNav } from "@/components/TopNav";
-import {
-  calculateFabricCutting,
-  MODEL_LABELS,
-} from "@/core/cutting-engine";
+import { JellyButton, LiquidTabBar } from "@/components/ui/LiquidPrimitives";
+import { calculateFabricCutting, MODEL_LABELS } from "@/core/cutting-engine";
 import { formatTailorWaMessage } from "@/core/wa-formatter";
 import type {
   FabricItem,
@@ -33,6 +32,7 @@ import type {
   WaLanguage,
 } from "@/core/types";
 import { SAMPLE_TAILORS } from "@/data/sample-partners";
+import { JELLY_SPRING, jellyPillProps } from "@/lib/jelly";
 import { COMBO_SOLID_SWATCHES, GARMENT_MODELS } from "@/three/model-registry";
 import type { GarmentCanvasHandle } from "@/three/GarmentCanvas";
 
@@ -41,7 +41,7 @@ const GarmentCanvas = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-full w-full items-center justify-center rounded-2xl bg-[#F1EAE0] text-xs text-[#635449]">
+      <div className="flex h-full w-full items-center justify-center rounded-[20px] bg-[#EEE5D8] text-xs text-[#5A4A3F]">
         <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#1E3A5F]" />
         Memuat pratinjau 3D...
       </div>
@@ -63,7 +63,8 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
   const searchParams = useSearchParams();
   const canvasRef = useRef<GarmentCanvasHandle | null>(null);
 
-  const initialModel = (searchParams.get("model") as GarmentModelType) ||
+  const initialModel =
+    (searchParams.get("model") as GarmentModelType) ||
     fabric.recommended_models[0] ||
     "kemeja_panjang";
 
@@ -267,8 +268,8 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
         cutting.status === "cukup"
           ? "#1F7A4C"
           : cutting.status === "pas"
-          ? "#B4690E"
-          : "#B42318";
+            ? "#B4690E"
+            : "#B42318";
       ctx.fillStyle = bannerColor;
       ctx.fillRect(40, 566, 1120, 88);
       ctx.fillStyle = "#FFFFFF";
@@ -298,24 +299,24 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
   const statusStyles =
     cutting.status === "cukup"
       ? {
-          wrap: "border-[#1F7A4C]/35 bg-[#ECFDF3]",
+          wrap: "border-[#1F7A4C]/35 bg-[#ECFDF3]/85",
           badge: "bg-[#1F7A4C] text-white",
           title: "text-[#14532D]",
           Icon: CheckCircle2,
         }
       : cutting.status === "pas"
-      ? {
-          wrap: "border-[#B4690E]/40 bg-[#FEF9EC]",
-          badge: "bg-[#B4690E] text-white",
-          title: "text-[#713F12]",
-          Icon: AlertTriangle,
-        }
-      : {
-          wrap: "border-[#B42318]/40 bg-[#FEF3F2]",
-          badge: "bg-[#B42318] text-white",
-          title: "text-[#7A271A]",
-          Icon: AlertCircle,
-        };
+        ? {
+            wrap: "border-[#B4690E]/40 bg-[#FEF9EC]/88",
+            badge: "bg-[#B4690E] text-white",
+            title: "text-[#713F12]",
+            Icon: AlertTriangle,
+          }
+        : {
+            wrap: "border-[#B42318]/40 bg-[#FEF3F2]/88",
+            badge: "bg-[#B42318] text-white",
+            title: "text-[#7A271A]",
+            Icon: AlertCircle,
+          };
 
   const handleSendTelegram = async () => {
     setTgSending(true);
@@ -370,29 +371,29 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
   const StatusIcon = statusStyles.Icon;
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] pb-16">
+    <div className="relative min-h-screen pb-16">
       <TopNav />
 
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <Link
               href={`/reka/${fabric.id}`}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E3D8CA] bg-white text-[#241912] hover:bg-[#F1EAE0]"
+              className="jelly-btn-glass jelly-interactive inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#1E1510]"
               aria-label="Kembali ke pratinjau 3D"
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#9C5525]">
+            <div className="min-w-0">
+              <p className="truncate text-[11px] font-semibold tracking-wide text-[#9C5525]">
                 Kalkulator Deterministik (0% AI) · Penjahit Lokal Wukirsari
               </p>
-              <h1 className="font-editorial text-xl font-semibold text-[#241912] sm:text-2xl">
+              <h1 className="font-editorial truncate text-xl font-semibold text-[#1E1510] sm:text-2xl">
                 Cek Kecukupan Kain & Pesan Jahit
               </h1>
             </div>
           </div>
-          <span className="rounded-xl border border-[#E3D8CA] bg-white px-3 py-1.5 text-xs font-semibold tabular-nums text-[#241912]">
+          <span className="jelly-btn-glass font-mono-num rounded-full px-3.5 py-1.5 text-xs font-semibold text-[#1E1510]">
             {fabric.motif_name} · {fabric.length_cm * orderSheets}×{fabric.width_cm} cm
           </span>
         </div>
@@ -400,259 +401,267 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
         <div className="grid gap-6 lg:grid-cols-12">
           {/* LEFT: LIVE 3D MIRROR + TECH PACK EXPORT */}
           <div className="space-y-4 lg:col-span-5">
-            <div className="h-[340px] w-full overflow-hidden rounded-2xl border border-[#E3D8CA] bg-[#F1EAE0] sm:h-[400px]">
-              <GarmentCanvas
-                ref={canvasRef}
-                textureUrl={fabric.texture_image_url}
-                config={reka}
-              />
+            <div className="liquid-glass p-2">
+              <div className="relative z-10 h-[340px] w-full overflow-hidden rounded-[20px] border border-white/80 bg-[#EEE5D8] sm:h-[400px]">
+                <GarmentCanvas
+                  ref={canvasRef}
+                  textureUrl={fabric.texture_image_url}
+                  config={reka}
+                  className="rounded-[20px]"
+                />
+              </div>
             </div>
 
-            <div className="rounded-2xl border border-[#E3D8CA] bg-white p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#635449]">
-                Ringkasan Visual untuk Penjahit
-              </p>
-              <dl className="mt-2.5 grid grid-cols-2 gap-2 text-xs">
-                <div className="rounded-lg bg-[#FAF7F2] p-2.5">
-                  <dt className="text-[#635449]">Model</dt>
-                  <dd className="font-semibold text-[#241912]">
-                    {MODEL_LABELS[reka.model_type].short}
-                  </dd>
-                </div>
-                <div className="rounded-lg bg-[#FAF7F2] p-2.5">
-                  <dt className="text-[#635449]">Pola Sanggit</dt>
-                  <dd className="font-semibold text-[#241912]">
-                    {reka.sanggit_enabled ? "Ya (Simetris)" : "Standar"}
-                  </dd>
-                </div>
-                <div className="rounded-lg bg-[#FAF7F2] p-2.5">
-                  <dt className="text-[#635449]">Kombinasi Polos</dt>
-                  <dd className="font-semibold text-[#241912]">
-                    {reka.combo_solid_enabled ? "Aktif" : "Full Batik"}
-                  </dd>
-                </div>
-                <div className="rounded-lg bg-[#FAF7F2] p-2.5">
-                  <dt className="text-[#635449]">Jumlah Kain</dt>
-                  <dd className="font-semibold tabular-nums text-[#241912]">
-                    {orderSheets} Lembar ({fabric.length_cm * orderSheets} cm)
-                  </dd>
-                </div>
-              </dl>
+            <div className="liquid-glass p-5">
+              <div className="relative z-10">
+                <p className="text-xs font-semibold tracking-wide text-[#5A4A3F]">
+                  Ringkasan Visual untuk Penjahit
+                </p>
+                <dl className="mt-3 grid grid-cols-2 gap-2.5 text-xs">
+                  <div className="liquid-subcard p-3">
+                    <dt className="text-[#5A4A3F]">Model</dt>
+                    <dd className="mt-0.5 font-semibold text-[#1E1510]">
+                      {MODEL_LABELS[reka.model_type].short}
+                    </dd>
+                  </div>
+                  <div className="liquid-subcard p-3">
+                    <dt className="text-[#5A4A3F]">Pola Sanggit</dt>
+                    <dd className="mt-0.5 font-semibold text-[#1E1510]">
+                      {reka.sanggit_enabled ? "Ya (Simetris)" : "Standar"}
+                    </dd>
+                  </div>
+                  <div className="liquid-subcard p-3">
+                    <dt className="text-[#5A4A3F]">Kombinasi Polos</dt>
+                    <dd className="mt-0.5 font-semibold text-[#1E1510]">
+                      {reka.combo_solid_enabled ? "Aktif" : "Full Batik"}
+                    </dd>
+                  </div>
+                  <div className="liquid-subcard p-3">
+                    <dt className="text-[#5A4A3F]">Jumlah Kain</dt>
+                    <dd className="font-mono-num mt-0.5 font-semibold text-[#1E1510]">
+                      {orderSheets} Lbr ({fabric.length_cm * orderSheets} cm)
+                    </dd>
+                  </div>
+                </dl>
 
-              <button
-                type="button"
-                disabled={exportingPng}
-                onClick={handleDownloadTechPack}
-                className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#1E3A5F] bg-white text-xs font-semibold text-[#1E3A5F] transition-colors hover:bg-[#1E3A5F] hover:text-white disabled:opacity-50"
-              >
-                {exportingPng ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Download className="h-4 w-4" />
-                )}
-                Unduh Lembar Kerja Penjahit (Tech Pack PNG)
-              </button>
+                <JellyButton
+                  variant="glass"
+                  disabled={exportingPng}
+                  onClick={handleDownloadTechPack}
+                  className="mt-4 h-11 w-full text-xs text-[#1E3A5F]"
+                >
+                  {exportingPng ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Download className="h-4 w-4" />
+                  )}
+                  <span>Unduh Lembar Kerja Penjahit (Tech Pack PNG)</span>
+                </JellyButton>
+              </div>
             </div>
           </div>
 
           {/* RIGHT: DETERMINISTIC CALCULATOR + TAILOR HANDOFF */}
           <div className="space-y-5 lg:col-span-7">
             {/* Step 1: Model, Size & Cutting Options */}
-            <div className="space-y-4 rounded-2xl border border-[#E3D8CA] bg-white p-5">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wide text-[#635449]">
-                    Model Baju
-                  </label>
-                  <select
-                    value={reka.model_type}
-                    onChange={(e) =>
-                      setReka((p) => ({
-                        ...p,
-                        model_type: e.target.value as GarmentModelType,
-                      }))
-                    }
-                    className="mt-1.5 h-12 w-full rounded-xl border border-[#D4C5B2] bg-[#FAF7F2] px-3 text-sm font-semibold text-[#241912]"
-                  >
-                    {GARMENT_MODELS.map((m) => (
-                      <option key={m.type} value={m.type}>
-                        {m.labelId}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wide text-[#635449]">
-                    Jumlah Lembar Kain
-                  </label>
-                  <div className="mt-1.5 grid grid-cols-2 gap-2">
-                    {([1, 2] as const).map((cnt) => (
-                      <button
-                        key={cnt}
-                        type="button"
-                        onClick={() => setOrderSheets(cnt)}
-                        className={`h-12 rounded-xl border text-xs font-semibold tabular-nums ${
-                          orderSheets === cnt
-                            ? "border-[#1E3A5F] bg-[#1E3A5F] text-white"
-                            : "border-[#D4C5B2] bg-[#FAF7F2] text-[#241912]"
-                        }`}
-                      >
-                        {cnt} Lembar ({fabric.length_cm * cnt} cm)
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* Standard vs Custom Measurement Toggle */}
-              <div>
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold uppercase tracking-wide text-[#635449]">
-                    Ukuran Badan Pembeli
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setSizeMode((m) => (m === "standard" ? "custom" : "standard"))
-                    }
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#1E3A5F] hover:underline"
-                  >
-                    <Ruler className="h-3.5 w-3.5" />
-                    {sizeMode === "standard"
-                      ? "Pakai 3 Angka Meteran"
-                      : "Kembali ke Ukuran S–XXL"}
-                  </button>
-                </div>
-
-                {sizeMode === "standard" ? (
-                  <div className="mt-2 grid grid-cols-5 gap-2">
-                    {SIZES.map((sz) => (
-                      <button
-                        key={sz}
-                        type="button"
-                        onClick={() => setSizeCode(sz)}
-                        className={`h-12 rounded-xl border text-sm font-bold transition-colors ${
-                          sizeCode === sz
-                            ? "border-[#9C5525] bg-[#9C5525] text-white"
-                            : "border-[#D4C5B2] bg-[#FAF7F2] text-[#241912] hover:bg-[#F1EAE0]"
-                        }`}
-                      >
-                        {sz}
-                      </button>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="mt-2 grid grid-cols-3 gap-3">
-                    <div>
-                      <span className="text-[11px] text-[#635449]">Lingkar Dada (cm)</span>
-                      <input
-                        type="number"
-                        value={chestCm}
-                        onChange={(e) => setChestCm(Number(e.target.value) || 100)}
-                        className="mt-1 h-11 w-full rounded-xl border border-[#D4C5B2] bg-[#FAF7F2] px-3 text-sm font-semibold tabular-nums"
-                      />
-                    </div>
-                    <div>
-                      <span className="text-[11px] text-[#635449]">Panjang Baju (cm)</span>
-                      <input
-                        type="number"
-                        value={lengthCm}
-                        onChange={(e) => setLengthCm(Number(e.target.value) || 72)}
-                        className="mt-1 h-11 w-full rounded-xl border border-[#D4C5B2] bg-[#FAF7F2] px-3 text-sm font-semibold tabular-nums"
-                      />
-                    </div>
-                    <div>
-                      <span className="text-[11px] text-[#635449]">Panjang Lengan (cm)</span>
-                      <input
-                        type="number"
-                        value={sleeveCm}
-                        onChange={(e) => setSleeveCm(Number(e.target.value) || 60)}
-                        className="mt-1 h-11 w-full rounded-xl border border-[#D4C5B2] bg-[#FAF7F2] px-3 text-sm font-semibold tabular-nums"
-                      />
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Toggles */}
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#E3D8CA] bg-[#FAF7F2] px-3.5 py-3">
+            <div className="liquid-glass p-5">
+              <div className="relative z-10 space-y-4">
+                <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <span className="block text-xs font-bold text-[#241912]">
-                      Pola Sanggit (+{cutting.sanggit_extra_cm || 25} cm)
-                    </span>
-                    <span className="text-[11px] text-[#635449]">
-                      Motif kiri-kanan kancing nyambung
-                    </span>
+                    <label className="block text-xs font-semibold tracking-wide text-[#5A4A3F]">
+                      Model Baju
+                    </label>
+                    <select
+                      value={reka.model_type}
+                      onChange={(e) =>
+                        setReka((p) => ({
+                          ...p,
+                          model_type: e.target.value as GarmentModelType,
+                        }))
+                      }
+                      className="mt-1.5 h-12 w-full rounded-2xl border border-white/90 bg-white/75 px-3.5 text-sm font-semibold text-[#1E1510] shadow-inner backdrop-blur-md focus:border-[#1E3A5F] focus:outline-none"
+                    >
+                      {GARMENT_MODELS.map((m) => (
+                        <option key={m.type} value={m.type}>
+                          {m.labelId}
+                        </option>
+                      ))}
+                    </select>
                   </div>
-                  <input
-                    type="checkbox"
-                    checked={reka.sanggit_enabled}
-                    onChange={(e) =>
-                      setReka((p) => ({ ...p, sanggit_enabled: e.target.checked }))
-                    }
-                    className="h-5 w-5 accent-[#1E3A5F]"
-                  />
-                </label>
 
-                <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#E3D8CA] bg-[#FAF7F2] px-3.5 py-3">
                   <div>
-                    <span className="block text-xs font-bold text-[#241912]">
-                      Kombinasi Polos (Hemat Kain)
-                    </span>
-                    <span className="text-[11px] text-[#635449]">
-                      Lengan/kerah kain polos serasi
-                    </span>
+                    <label className="block text-xs font-semibold tracking-wide text-[#5A4A3F]">
+                      Jumlah Lembar Kain
+                    </label>
+                    <div className="mt-1.5">
+                      <LiquidTabBar
+                        layoutId="jahitSheetsBubble"
+                        fullWidth
+                        activeId={String(orderSheets) as "1" | "2"}
+                        onChange={(v) => setOrderSheets(v === "2" ? 2 : 1)}
+                        tabs={[
+                          { id: "1", label: `1 Lbr (${fabric.length_cm} cm)` },
+                          { id: "2", label: `2 Lbr (${fabric.length_cm * 2} cm)` },
+                        ]}
+                      />
+                    </div>
                   </div>
-                  <input
-                    type="checkbox"
-                    checked={reka.combo_solid_enabled}
-                    onChange={(e) =>
-                      setReka((p) => ({ ...p, combo_solid_enabled: e.target.checked }))
-                    }
-                    className="h-5 w-5 accent-[#1E3A5F]"
-                  />
-                </label>
+                </div>
+
+                {/* Standard vs Custom Measurement Toggle */}
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label className="text-xs font-semibold tracking-wide text-[#5A4A3F]">
+                      Ukuran Badan Pembeli
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSizeMode((m) => (m === "standard" ? "custom" : "standard"))
+                      }
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#1E3A5F] hover:underline"
+                    >
+                      <Ruler className="h-3.5 w-3.5" />
+                      {sizeMode === "standard"
+                        ? "Pakai 3 Angka Meteran"
+                        : "Kembali ke Ukuran S–XXL"}
+                    </button>
+                  </div>
+
+                  {sizeMode === "standard" ? (
+                    <div className="mt-2.5 grid grid-cols-5 gap-2">
+                      {SIZES.map((sz) => (
+                        <motion.button
+                          key={sz}
+                          type="button"
+                          whileHover={jellyPillProps.whileHover}
+                          whileTap={jellyPillProps.whileTap}
+                          transition={JELLY_SPRING}
+                          onClick={() => setSizeCode(sz)}
+                          className={`h-11 rounded-full text-sm font-bold ${
+                            sizeCode === sz ? "jelly-btn-sogan" : "jelly-btn-glass text-[#1E1510]"
+                          }`}
+                        >
+                          <span className="relative z-10">{sz}</span>
+                        </motion.button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="mt-2.5 grid grid-cols-3 gap-3">
+                      <div>
+                        <span className="text-[11px] text-[#5A4A3F]">Lingkar Dada (cm)</span>
+                        <input
+                          type="number"
+                          value={chestCm}
+                          onChange={(e) => setChestCm(Number(e.target.value) || 100)}
+                          className="font-mono-num mt-1 h-11 w-full rounded-2xl border border-white/90 bg-white/75 px-3 text-sm font-semibold shadow-inner focus:border-[#1E3A5F] focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <span className="text-[11px] text-[#5A4A3F]">Panjang Baju (cm)</span>
+                        <input
+                          type="number"
+                          value={lengthCm}
+                          onChange={(e) => setLengthCm(Number(e.target.value) || 72)}
+                          className="font-mono-num mt-1 h-11 w-full rounded-2xl border border-white/90 bg-white/75 px-3 text-sm font-semibold shadow-inner focus:border-[#1E3A5F] focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <span className="text-[11px] text-[#5A4A3F]">Panjang Lengan (cm)</span>
+                        <input
+                          type="number"
+                          value={sleeveCm}
+                          onChange={(e) => setSleeveCm(Number(e.target.value) || 60)}
+                          className="font-mono-num mt-1 h-11 w-full rounded-2xl border border-white/90 bg-white/75 px-3 text-sm font-semibold shadow-inner focus:border-[#1E3A5F] focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Toggles */}
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="liquid-subcard flex cursor-pointer items-center justify-between px-3.5 py-3">
+                    <div>
+                      <span className="block text-xs font-bold text-[#1E1510]">
+                        Pola Sanggit (+{cutting.sanggit_extra_cm || 25} cm)
+                      </span>
+                      <span className="text-[11px] text-[#5A4A3F]">
+                        Motif kiri-kanan kancing nyambung
+                      </span>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={reka.sanggit_enabled}
+                      onChange={(e) =>
+                        setReka((p) => ({ ...p, sanggit_enabled: e.target.checked }))
+                      }
+                      className="h-5 w-5 accent-[#1E3A5F]"
+                    />
+                  </label>
+
+                  <label className="liquid-subcard flex cursor-pointer items-center justify-between px-3.5 py-3">
+                    <div>
+                      <span className="block text-xs font-bold text-[#1E1510]">
+                        Kombinasi Polos (Hemat Kain)
+                      </span>
+                      <span className="text-[11px] text-[#5A4A3F]">
+                        Lengan/kerah kain polos serasi
+                      </span>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={reka.combo_solid_enabled}
+                      onChange={(e) =>
+                        setReka((p) => ({ ...p, combo_solid_enabled: e.target.checked }))
+                      }
+                      className="h-5 w-5 accent-[#1E3A5F]"
+                    />
+                  </label>
+                </div>
               </div>
             </div>
 
             {/* TRAFFIC LIGHT DETERMINISTIC CUTTING VERDICT */}
-            <div className={`rounded-2xl border-2 p-5 transition-colors ${statusStyles.wrap}`}>
+            <div
+              className={`rounded-[26px] border-2 p-5 shadow-md backdrop-blur-xl transition-colors ${statusStyles.wrap}`}
+            >
               <div className="flex items-start gap-3">
-                <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${statusStyles.badge}`}>
+                <div
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full shadow-sm ${statusStyles.badge}`}
+                >
                   <StatusIcon className="h-5 w-5" />
                 </div>
                 <div className="flex-1">
-                  <p className={`text-base font-bold tabular-nums ${statusStyles.title}`}>
+                  <p className={`font-mono-num text-base font-bold ${statusStyles.title}`}>
                     {cutting.headline_id}
                   </p>
-                  <p className="mt-1 text-xs leading-relaxed text-[#241912]/85">
+                  <p className="mt-1 text-xs leading-relaxed text-[#1E1510]/85">
                     {cutting.summary_id}
                   </p>
 
                   {/* Transparent Deterministic Breakdown */}
-                  <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-semibold tabular-nums text-[#241912]">
-                    <span className="rounded-lg bg-white/80 px-2.5 py-1">
+                  <div className="font-mono-num mt-3 flex flex-wrap gap-2 text-[11px] font-semibold text-[#1E1510]">
+                    <span className="rounded-full border border-white/80 bg-white/85 px-3 py-1">
                       Dasar {cutting.effective_size}: {cutting.base_cm} cm
                     </span>
                     {cutting.sanggit_extra_cm > 0 && (
-                      <span className="rounded-lg bg-white/80 px-2.5 py-1">
+                      <span className="rounded-full border border-white/80 bg-white/85 px-3 py-1">
                         Sanggit: +{cutting.sanggit_extra_cm} cm
                       </span>
                     )}
                     {cutting.width_correction_cm > 0 && (
-                      <span className="rounded-lg bg-white/80 px-2.5 py-1">
+                      <span className="rounded-full border border-white/80 bg-white/85 px-3 py-1">
                         Kain Sempit (&lt;110cm): +{cutting.width_correction_cm} cm
                       </span>
                     )}
                     {cutting.combo_saving_cm > 0 && (
-                      <span className="rounded-lg bg-white/80 px-2.5 py-1 text-[#1F7A4C]">
+                      <span className="rounded-full border border-white/80 bg-white/85 px-3 py-1 text-[#1F7A4C]">
                         Kombinasi Polos: -{cutting.combo_saving_cm} cm
                       </span>
                     )}
-                    <span className="rounded-lg bg-[#241912] px-2.5 py-1 text-white">
-                      Total Butuh: {cutting.required_cm} cm / Kain {cutting.available_cm} cm
+                    <span className="rounded-full bg-[#1E1510] px-3 py-1 text-white">
+                      Butuh: {cutting.required_cm} cm / Kain {cutting.available_cm} cm
                     </span>
                   </div>
                 </div>
@@ -661,167 +670,162 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
               {/* Instant 1-Click Safe Solutions if PAS or KURANG */}
               {cutting.suggestions.length > 0 && (
                 <div className="mt-4 space-y-2 border-t border-black/10 pt-3.5">
-                  <p className="text-xs font-bold text-[#241912]">
+                  <p className="text-xs font-bold text-[#1E1510]">
                     Solusi Instan (1 Klik — Langsung Perbarui Baju 3D):
                   </p>
                   <div className="grid gap-2">
                     {cutting.suggestions.map((sug) => (
-                      <button
+                      <motion.button
                         key={sug.id}
                         type="button"
+                        whileHover={{ scale: 1.01, y: -1 }}
+                        whileTap={{ scaleX: 1.02, scaleY: 0.97 }}
+                        transition={JELLY_SPRING}
                         onClick={() => applySuggestion(sug.id)}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-black/10 bg-white px-3.5 py-2.5 text-left transition-colors hover:bg-[#FAF7F2]"
+                        className="jelly-btn-glass flex items-center justify-between gap-3 rounded-2xl px-4 py-2.5 text-left"
                       >
                         <div>
                           <span className="flex items-center gap-1.5 text-xs font-bold text-[#1E3A5F]">
                             <Sparkles className="h-3.5 w-3.5 text-[#9C5525]" />
                             {sug.label_id}
                           </span>
-                          <span className="mt-0.5 block text-[11px] text-[#635449]">
+                          <span className="mt-0.5 block text-[11px] text-[#5A4A3F]">
                             {sug.detail_id}
                           </span>
                         </div>
                         <span
                           className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                             sug.resulting_status === "cukup"
-                              ? "bg-[#ECFDF3] text-[#1F7A4C]"
+                              ? "jelly-badge-mint"
                               : sug.resulting_status === "pas"
-                              ? "bg-[#FEF9EC] text-[#B4690E]"
-                              : "bg-[#FEF3F2] text-[#B42318]"
+                                ? "jelly-badge-amber"
+                                : "jelly-badge-danger"
                           }`}
                         >
                           {sug.resulting_status === "cukup"
                             ? "Jadi Cukup"
                             : sug.resulting_status === "pas"
-                            ? "Jadi Pas"
-                            : "Masih Kurang"}
+                              ? "Jadi Pas"
+                              : "Masih Kurang"}
                         </span>
-                      </button>
+                      </motion.button>
                     ))}
                   </div>
                 </div>
               )}
             </div>
 
-            {/* Step 3: Local Tailor Partner Selection & WhatsApp Handoff */}
-            <div className="space-y-4 rounded-2xl border border-[#E3D8CA] bg-white p-5">
-              <div className="flex items-center gap-2">
-                <UserCheck className="h-4 w-4 text-[#1E3A5F]" />
-                <h2 className="text-sm font-bold text-[#241912]">
-                  Sambungkan ke Penjahit Lokal Wukirsari (25 Usaha Pakaian Jadi)
-                </h2>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wide text-[#635449]">
-                    Pilih Penjahit Mitra (Sampel Anonim)
-                  </label>
-                  <select
-                    value={tailorId}
-                    onChange={(e) => setTailorId(e.target.value)}
-                    className="mt-1.5 h-12 w-full rounded-xl border border-[#D4C5B2] bg-[#FAF7F2] px-3 text-xs font-semibold text-[#241912]"
-                  >
-                    {SAMPLE_TAILORS.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.display_name} — {t.specialty}
-                      </option>
-                    ))}
-                  </select>
-                  <p className="mt-1.5 text-[11px] text-[#635449] tabular-nums">
-                    Estimasi jasa jahit: {formatRupiah(selectedTailor.est_fee_min_idr)} –{" "}
-                    {formatRupiah(selectedTailor.est_fee_max_idr)} ({selectedTailor.est_days})
-                  </p>
+            {/* Step 3: Local Tailor Partner Selection & WhatsApp / Telegram Handoff */}
+            <div className="liquid-glass p-5">
+              <div className="relative z-10 space-y-4">
+                <div className="flex items-center gap-2">
+                  <div className="jelly-badge-indigo flex h-8 w-8 items-center justify-center rounded-full">
+                    <UserCheck className="h-4 w-4" />
+                  </div>
+                  <h2 className="text-sm font-bold text-[#1E1510]">
+                    Sambungkan ke Penjahit Lokal Wukirsari (25 Usaha Pakaian Jadi)
+                  </h2>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wide text-[#635449]">
-                    Bahasa Pesan WhatsApp (Sopan)
-                  </label>
-                  <div className="mt-1.5 grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setWaLang("id")}
-                      className={`h-12 rounded-xl border text-xs font-semibold ${
-                        waLang === "id"
-                          ? "border-[#1E3A5F] bg-[#1E3A5F] text-white"
-                          : "border-[#D4C5B2] bg-[#FAF7F2] text-[#241912]"
-                      }`}
+                <div className="grid gap-3.5 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-xs font-semibold tracking-wide text-[#5A4A3F]">
+                      Pilih Penjahit Mitra (Sampel Anonim)
+                    </label>
+                    <select
+                      value={tailorId}
+                      onChange={(e) => setTailorId(e.target.value)}
+                      className="mt-1.5 h-12 w-full rounded-2xl border border-white/90 bg-white/75 px-3 text-xs font-semibold text-[#1E1510] shadow-inner backdrop-blur-md focus:border-[#1E3A5F] focus:outline-none"
                     >
-                      Bahasa Indonesia
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setWaLang("jv_krama")}
-                      className={`h-12 rounded-xl border text-xs font-semibold ${
-                        waLang === "jv_krama"
-                          ? "border-[#1E3A5F] bg-[#1E3A5F] text-white"
-                          : "border-[#D4C5B2] bg-[#FAF7F2] text-[#241912]"
-                      }`}
-                    >
-                      Jawa Krama Halus
-                    </button>
+                      {SAMPLE_TAILORS.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.display_name} — {t.specialty}
+                        </option>
+                      ))}
+                    </select>
+                    <p className="font-mono-num mt-1.5 text-[11px] text-[#5A4A3F]">
+                      Estimasi jasa: {formatRupiah(selectedTailor.est_fee_min_idr)} –{" "}
+                      {formatRupiah(selectedTailor.est_fee_max_idr)} ({selectedTailor.est_days})
+                    </p>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold tracking-wide text-[#5A4A3F]">
+                      Bahasa Pesan WhatsApp (Sopan)
+                    </label>
+                    <div className="mt-1.5">
+                      <LiquidTabBar
+                        layoutId="jahitWaLangBubble"
+                        fullWidth
+                        activeId={waLang}
+                        onChange={setWaLang}
+                        tabs={[
+                          { id: "id", label: "Indonesia" },
+                          { id: "jv_krama", label: "Jawa Krama" },
+                        ]}
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              {/* Preview WA Message */}
-              <div className="rounded-xl border border-[#E3D8CA] bg-[#FAF7F2] p-3.5">
-                <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#635449]">
-                  Pratinjau Pesan WhatsApp Terstruktur
-                </p>
-                <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-[#241912]">
-                  {waPreview.message}
-                </pre>
-              </div>
+                {/* Preview WA Message */}
+                <div className="liquid-subcard p-4">
+                  <p className="mb-1.5 text-[11px] font-semibold tracking-wide text-[#5A4A3F]">
+                    Pratinjau Pesan WhatsApp Terstruktur
+                  </p>
+                  <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-[#1E1510]">
+                    {waPreview.message}
+                  </pre>
+                </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <a
-                  href={waPreview.deepLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#1F7A4C] px-4 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#17603B] sm:text-sm"
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <a
+                    href={waPreview.deepLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="jelly-interactive relative inline-flex h-12 items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-full border border-white/40 bg-gradient-to-br from-[#28965E] via-[#1F7A4C] to-[#155937] px-4 text-xs font-semibold text-white shadow-[inset_0_2px_2px_rgba(255,255,255,0.45),0_10px_22px_-6px_rgba(31,122,76,0.46)] sm:text-sm"
+                  >
+                    <MessageCircle className="relative z-10 h-4 w-4 shrink-0" />
+                    <span className="relative z-10">Kirim via WhatsApp</span>
+                  </a>
+                  <JellyButton
+                    variant="primary"
+                    disabled={tgSending}
+                    onClick={handleSendTelegram}
+                    className="h-12 text-xs sm:text-sm"
+                  >
+                    {tgSending ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Send className="h-4 w-4 shrink-0" />
+                    )}
+                    <span>Kirim Tech Pack ke Telegram</span>
+                  </JellyButton>
+                </div>
+
+                {tgFeedback && (
+                  <p
+                    className={`rounded-2xl px-4 py-2.5 text-xs font-medium ${
+                      tgFeedback.type === "sent"
+                        ? "jelly-badge-mint"
+                        : tgFeedback.type === "share"
+                          ? "jelly-badge-indigo"
+                          : "jelly-badge-danger"
+                    }`}
+                  >
+                    {tgFeedback.text}
+                  </p>
+                )}
+
+                <JellyButton
+                  variant="glass"
+                  onClick={handleDownloadTechPack}
+                  className="h-11 w-full text-xs text-[#1E1510]"
                 >
-                  <MessageCircle className="h-4 w-4 shrink-0" />
-                  Kirim via WhatsApp
-                </a>
-                <button
-                  type="button"
-                  disabled={tgSending}
-                  onClick={handleSendTelegram}
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#1E3A5F] px-4 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#162C49] disabled:opacity-50 sm:text-sm"
-                >
-                  {tgSending ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Send className="h-4 w-4 shrink-0" />
-                  )}
-                  Kirim Tech Pack ke Telegram
-                </button>
+                  <Scissors className="h-4 w-4 text-[#9C5525]" />
+                  <span>Unduh Lembar Kerja Penjahit (PNG Depan + Belakang)</span>
+                </JellyButton>
               </div>
-
-              {tgFeedback && (
-                <p
-                  className={`rounded-xl px-3.5 py-2.5 text-xs font-medium ${
-                    tgFeedback.type === "sent"
-                      ? "bg-[#ECFDF3] text-[#14532D] border border-[#1F7A4C]/30"
-                      : tgFeedback.type === "share"
-                      ? "bg-[#F4F7FA] text-[#1E3A5F] border border-[#1E3A5F]/20"
-                      : "bg-[#FEF3F2] text-[#7A271A] border border-[#B42318]/30"
-                  }`}
-                >
-                  {tgFeedback.text}
-                </p>
-              )}
-
-              <button
-                type="button"
-                onClick={handleDownloadTechPack}
-                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#D4C5B2] bg-white px-4 text-xs font-semibold text-[#241912] hover:bg-[#F1EAE0]"
-              >
-                <Scissors className="h-4 w-4 text-[#9C5525]" />
-                Unduh Lembar Kerja Penjahit (PNG Depan + Belakang)
-              </button>
             </div>
           </div>
         </div>
