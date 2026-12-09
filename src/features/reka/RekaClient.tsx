@@ -51,13 +51,13 @@ const DEMO_MODELS = [
   {
     id: "pria",
     label: "Contoh Pria",
-    path: "/samples/model-pria-demo.jpg",
+    path: "/samples/model-pria.jpg",
     defaultModel: "kemeja_panjang" as GarmentModelType,
   },
   {
     id: "wanita",
     label: "Contoh Wanita",
-    path: "/samples/model-wanita-demo.jpg",
+    path: "/samples/model-wanita.jpg",
     defaultModel: "tunik_dress" as GarmentModelType,
   },
 ];
@@ -219,6 +219,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
   const handleLoadDemoModel = async (samplePath: string, suggestedCut: GarmentModelType) => {
     try {
       const res = await fetch(samplePath);
+      if (!res.ok) throw new Error(`HTTP_${res.status}`);
       const blob = await res.blob();
       const dataUrl = await new Promise<string>((resolve) => {
         const r = new FileReader();

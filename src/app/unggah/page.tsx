@@ -167,6 +167,10 @@ export default function UnggahPage() {
   const handleUseDemoSample = async (samplePath: string, hint: string) => {
     setDropError(null);
     const res = await fetch(samplePath);
+    if (!res.ok) {
+      setDropError("Gagal memuat gambar sampel. Muat ulang halaman dan coba lagi.");
+      return;
+    }
     const blob = await res.blob();
     const dataUrl = await new Promise<string>((resolve) => {
       const r = new FileReader();
@@ -498,7 +502,7 @@ export default function UnggahPage() {
                     <button
                       type="button"
                       onClick={() =>
-                        handleUseDemoSample("/samples/sido-mukti-sogan.png", "Sido Mukti")
+                        handleUseDemoSample("/samples/wahyu-tumurun.jpg", "Wahyu Tumurun")
                       }
                       className="font-semibold text-[#9C5525] hover:underline"
                     >
@@ -508,7 +512,7 @@ export default function UnggahPage() {
                     <button
                       type="button"
                       onClick={() =>
-                        handleUseDemoSample("/samples/truntum-indigo.png", "Truntum Indigo")
+                        handleUseDemoSample("/samples/sido-mukti-indigo.jpg", "Sido Mukti Indigo")
                       }
                       className="font-semibold text-[#1E3A5F] hover:underline"
                     >
@@ -714,7 +718,7 @@ export default function UnggahPage() {
                 {
                   label: "Pakai Sampel Sogan",
                   onClick: async () => {
-                    await handleUseDemoSample("/samples/sido-mukti-sogan.png", "Sido Mukti");
+                    await handleUseDemoSample("/samples/wahyu-tumurun.jpg", "Wahyu Tumurun");
                     setStep("input");
                   },
                 },
