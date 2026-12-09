@@ -10,6 +10,6 @@ export default async function JahitPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const fabric = getFabricById(id);
+  const fabric = await getFabricById(id);
   return <FabricRouteLoader fabricId={id} initialFabric={fabric} mode="jahit" />;
 }

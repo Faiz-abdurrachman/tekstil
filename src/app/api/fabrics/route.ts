@@ -50,7 +50,7 @@ const CreateFabricSchema = z.object({
 });
 
 export async function GET() {
-  const fabrics = listAllFabrics();
+  const fabrics = await listAllFabrics();
   return NextResponse.json({ ok: true, fabrics });
 }
 
@@ -73,7 +73,7 @@ export async function POST(req: Request) {
     const grp =
       SAMPLE_ARTISAN_GROUPS.find((g) => g.id === d.group_id) ?? SAMPLE_ARTISAN_GROUPS[0];
     const id = generateSafeId("kain_wkr", 4);
-    const count = listAllFabrics().length + 1;
+    const count = (await listAllFabrics()).length + 1;
     const code = `WKR-2026-${String(count).padStart(3, "0")}`;
     const now = new Date().toISOString();
 
@@ -107,15 +107,15 @@ export async function POST(req: Request) {
       approved_at: now,
     };
 
-    saveFabric(item);
+    const savedItem = await saveFabric(item);
 
     const baseUrl = getAppBaseUrl(req);
     return NextResponse.json(
       {
         ok: true,
-        fabric: item,
-        share_url: `${baseUrl}/reka/${id}`,
-        qr_payload: `${baseUrl}/reka/${id}?src=qr_gallery`,
+        fabric: savedItem,
+        share_url: `${baseUrl}/reka/${savedItem.id}`,
+        qr_payload: `${baseUrl}/reka/${savedItem.id}?src=qr_gallery`,
       },
       { status: 201 }
     );

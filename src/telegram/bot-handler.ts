@@ -112,7 +112,7 @@ async function handleHelpCommand(chatId: number): Promise<void> {
 
 async function handleKatalogCommand(chatId: number): Promise<void> {
   const baseUrl = getAppBaseUrl();
-  const list = listAllFabrics().slice(0, 5);
+  const list = (await listAllFabrics()).slice(0, 5);
   const lines = [
     `GALERI KAIN SANGGIT (${list.length} terbaru):`,
     ``,
@@ -327,7 +327,7 @@ async function handleCallback(update: TelegramUpdate): Promise<void> {
 
     const grp = SAMPLE_ARTISAN_GROUPS[0];
     const id = generateSafeId("kain_wkr", 4);
-    const count = listAllFabrics().length + 1;
+    const count = (await listAllFabrics()).length + 1;
     const code = `WKR-2026-${String(count).padStart(3, "0")}`;
     const savedImageUrl = persistUploadedImage(id, draft.image_data_url);
     const now = new Date().toISOString();
@@ -363,7 +363,7 @@ async function handleCallback(update: TelegramUpdate): Promise<void> {
       approved_at: now,
     };
 
-    saveFabric(item);
+    await saveFabric(item);
     deleteDraft(draftId);
 
     const baseUrl = getAppBaseUrl();

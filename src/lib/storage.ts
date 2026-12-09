@@ -1,18 +1,27 @@
 import fs from "fs";
 import os from "os";
 import path from "path";
+import { list, put } from "@vercel/blob";
 import type { FabricItem } from "@/core/types";
 import { SAMPLE_FABRICS } from "@/data/sample-fabrics";
+import { FABRIC_ID_REGEX } from "@/lib/security";
 
 const DATA_DIR = process.env.VERCEL
   ? path.join(os.tmpdir(), "sanggit-data")
   : path.join(process.cwd(), "data");
 const RUNTIME_FILE = path.join(DATA_DIR, "runtime-fabrics.json");
+const MAX_CUSTOM_FABRICS = 50;
+const BLOB_ITEMS_PREFIX = "fabrics/items/";
+const BLOB_IMAGES_PREFIX = "fabrics/images/";
 
-// In-memory cache fallback for read-only serverless filesystems (e.g. Vercel)
+// In-memory cache for ultra-fast repeat reads & local fallback
 let memoryStore: FabricItem[] = [];
 
-function readRuntimeFile(): FabricItem[] {
+export function isVercelBlobEnabled(): boolean {
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN && process.env.BLOB_READ_WRITE_TOKEN.trim().length > 10);
+}
+
+function readLocalRuntimeFile(): FabricItem[] {
   try {
     if (fs.existsSync(RUNTIME_FILE)) {
       const raw = fs.readFileSync(RUNTIME_FILE, "utf-8");
@@ -23,14 +32,12 @@ function readRuntimeFile(): FabricItem[] {
       }
     }
   } catch {
-    // Fallback cleanly to memoryStore on read-only environments
+    // Fallback cleanly to memoryStore
   }
   return memoryStore;
 }
 
-const MAX_CUSTOM_FABRICS = 50;
-
-function writeRuntimeFile(items: FabricItem[]): void {
+function writeLocalRuntimeFile(items: FabricItem[]): void {
   const capped = items.slice(0, MAX_CUSTOM_FABRICS);
   memoryStore = capped;
   try {
@@ -41,44 +48,191 @@ function writeRuntimeFile(items: FabricItem[]): void {
     fs.writeFileSync(tmpFile, JSON.stringify(capped, null, 2), "utf-8");
     fs.renameSync(tmpFile, RUNTIME_FILE);
   } catch {
-    // Silently stay in memoryStore if serverless filesystem is read-only
+    // Silently stay in memoryStore if filesystem is read-only
   }
 }
 
-export function listAllFabrics(): FabricItem[] {
-  const custom = readRuntimeFile();
+async function uploadDataUrlToBlob(pathname: string, dataUrl: string): Promise<string> {
+  const match = dataUrl.match(/^data:(image\/(jpeg|jpg|png|webp));base64,([A-Za-z0-9+/=\r\n]+)$/i);
+  if (!match) return dataUrl;
+  const mime = match[1].toLowerCase() === "image/jpg" ? "image/jpeg" : match[1].toLowerCase();
+  const ext = match[2].toLowerCase() === "png" ? "png" : match[2].toLowerCase() === "webp" ? "webp" : "jpg";
+  const buffer = Buffer.from(match[3], "base64");
+  const blob = await put(`${pathname}.${ext}`, buffer, {
+    access: "public",
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    contentType: mime,
+  });
+  return blob.url;
+}
+
+async function fetchFabricFromBlobById(id: string): Promise<FabricItem | null> {
+  if (!isVercelBlobEnabled() || !FABRIC_ID_REGEX.test(id)) return null;
+  try {
+    const exactPath = `${BLOB_ITEMS_PREFIX}${id}.json`;
+    const { blobs } = await list({ prefix: exactPath, limit: 2 });
+    const match = blobs.find((b) => b.pathname === exactPath);
+    if (!match) return null;
+    const resp = await fetch(match.url, { cache: "no-store" });
+    if (!resp.ok) return null;
+    const parsed = (await resp.json()) as FabricItem;
+    if (!parsed || typeof parsed.id !== "string") return null;
+    // Warm local/memory cache
+    const local = readLocalRuntimeFile().filter((f) => f.id !== parsed.id);
+    writeLocalRuntimeFile([parsed, ...local]);
+    return parsed;
+  } catch (err) {
+    console.warn("[Storage Blob Get]", err instanceof Error ? err.message : "unknown");
+    return null;
+  }
+}
+
+async function listFabricsFromBlob(): Promise<FabricItem[]> {
+  if (!isVercelBlobEnabled()) return [];
+  try {
+    const { blobs } = await list({ prefix: BLOB_ITEMS_PREFIX, limit: 25 });
+    const jsonBlobs = blobs
+      .filter((b) => b.pathname.endsWith(".json"))
+      .sort((a, b) => new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime())
+      .slice(0, 20);
+
+    if (jsonBlobs.length === 0) return [];
+
+    const settled = await Promise.allSettled(
+      jsonBlobs.map(async (b) => {
+        const resp = await fetch(b.url, { cache: "no-store" });
+        if (!resp.ok) return null;
+        return (await resp.json()) as FabricItem;
+      })
+    );
+
+    const items: FabricItem[] = [];
+    for (const r of settled) {
+      if (r.status === "fulfilled" && r.value && typeof r.value.id === "string") {
+        items.push(r.value);
+      }
+    }
+    return items;
+  } catch (err) {
+    console.warn("[Storage Blob List]", err instanceof Error ? err.message : "unknown");
+    return [];
+  }
+}
+
+export async function listAllFabrics(): Promise<FabricItem[]> {
   const sampleIds = new Set(SAMPLE_FABRICS.map((f) => f.id));
-  const filteredCustom = custom.filter((f) => !sampleIds.has(f.id));
-  return [...filteredCustom, ...SAMPLE_FABRICS];
+  const byId = new Map<string, FabricItem>();
+
+  // 1. Pull cloud-persisted custom fabrics from Vercel Blob (shared across ALL devices & Lambdas)
+  const blobItems = await listFabricsFromBlob();
+  for (const item of blobItems) {
+    if (!sampleIds.has(item.id)) byId.set(item.id, item);
+  }
+
+  // 2. Merge local/memory items (covers instant writes or local dev without Blob token)
+  const localItems = readLocalRuntimeFile();
+  for (const item of localItems) {
+    if (!sampleIds.has(item.id) && !byId.has(item.id)) {
+      byId.set(item.id, item);
+    }
+  }
+
+  const mergedCustom = Array.from(byId.values()).sort(
+    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+  );
+
+  return [...mergedCustom, ...SAMPLE_FABRICS];
 }
 
-export function getFabricById(id: string): FabricItem | null {
-  const all = listAllFabrics();
-  return all.find((f) => f.id === id) ?? null;
+export async function getFabricById(id: string): Promise<FabricItem | null> {
+  // 1. Sample fabrics (instant, 0 latency)
+  const sample = SAMPLE_FABRICS.find((f) => f.id === id);
+  if (sample) return sample;
+
+  // 2. Warm memory / local file
+  const local = readLocalRuntimeFile().find((f) => f.id === id);
+  if (local) return local;
+
+  // 3. Persistent cross-device lookup in Vercel Blob
+  return await fetchFabricFromBlobById(id);
 }
 
-export function saveFabric(item: FabricItem): FabricItem {
-  const existing = readRuntimeFile();
-  const updated = [item, ...existing.filter((f) => f.id !== item.id)].slice(
+export async function saveFabric(item: FabricItem): Promise<FabricItem> {
+  let finalItem: FabricItem = item;
+
+  if (isVercelBlobEnabled() && FABRIC_ID_REGEX.test(item.id)) {
+    try {
+      const origUrl = item.original_image_url.startsWith("data:image/")
+        ? await uploadDataUrlToBlob(`${BLOB_IMAGES_PREFIX}${item.id}-orig`, item.original_image_url)
+        : item.original_image_url;
+
+      const texUrl =
+        item.texture_image_url === item.original_image_url
+          ? origUrl
+          : item.texture_image_url.startsWith("data:image/")
+            ? await uploadDataUrlToBlob(`${BLOB_IMAGES_PREFIX}${item.id}-tex`, item.texture_image_url)
+            : item.texture_image_url;
+
+      finalItem = {
+        ...item,
+        original_image_url: origUrl,
+        texture_image_url: texUrl,
+      };
+
+      await put(`${BLOB_ITEMS_PREFIX}${finalItem.id}.json`, JSON.stringify(finalItem), {
+        access: "public",
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        contentType: "application/json",
+      });
+    } catch (err) {
+      console.warn("[Storage Blob Save]", err instanceof Error ? err.message : "unknown");
+      // Keep original item so local/memory save still succeeds cleanly
+      finalItem = item;
+    }
+  }
+
+  const existing = readLocalRuntimeFile();
+  const updated = [finalItem, ...existing.filter((f) => f.id !== finalItem.id)].slice(
     0,
     MAX_CUSTOM_FABRICS
   );
-  writeRuntimeFile(updated);
-  return item;
+  writeLocalRuntimeFile(updated);
+  return finalItem;
 }
 
-export function incrementFabricScan(id: string): number {
-  const existing = readRuntimeFile();
-  const idx = existing.findIndex((f) => f.id === id);
-  if (idx >= 0) {
-    existing[idx].scan_count = (existing[idx].scan_count ?? 0) + 1;
-    writeRuntimeFile(existing);
-    return existing[idx].scan_count;
-  }
+export async function incrementFabricScan(id: string): Promise<number> {
   const sample = SAMPLE_FABRICS.find((f) => f.id === id);
   if (sample) {
     sample.scan_count += 1;
     return sample.scan_count;
   }
-  return 0;
+
+  const existing = readLocalRuntimeFile();
+  const idx = existing.findIndex((f) => f.id === id);
+  let target: FabricItem | null = idx >= 0 ? existing[idx] : await fetchFabricFromBlobById(id);
+  if (!target) return 0;
+
+  target = { ...target, scan_count: (target.scan_count ?? 0) + 1 };
+  const updated = [target, ...existing.filter((f) => f.id !== target!.id)].slice(
+    0,
+    MAX_CUSTOM_FABRICS
+  );
+  writeLocalRuntimeFile(updated);
+
+  if (isVercelBlobEnabled() && FABRIC_ID_REGEX.test(target.id)) {
+    try {
+      await put(`${BLOB_ITEMS_PREFIX}${target.id}.json`, JSON.stringify(target), {
+        access: "public",
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        contentType: "application/json",
+      });
+    } catch {
+      // Non-fatal scan counter update
+    }
+  }
+
+  return target.scan_count;
 }

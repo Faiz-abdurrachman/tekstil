@@ -36,6 +36,18 @@ export function isSafeStoredImageUrl(value: string): boolean {
 }
 
 /**
+ * Strictly allows only Vercel Public Blob CDN URLs for trusted server-side texture fetches.
+ */
+export function isTrustedVercelBlobUrl(value: string): boolean {
+  try {
+    const u = new URL(value);
+    return u.protocol === "https:" && u.hostname.endsWith(".public.blob.vercel-storage.com");
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Resolves a public/ static image path safely with canonical containment verification.
  * Returns null if the resolved path escapes <cwd>/public/.
  */

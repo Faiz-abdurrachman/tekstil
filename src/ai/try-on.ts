@@ -4,7 +4,7 @@ import { Type } from "@google/genai";
 import { FIT_LABELS, MODEL_LABELS } from "@/core/cutting-engine";
 import type { FitStyle, GarmentModelType, PoseAngle } from "@/core/types";
 import type { SystemErrorCode } from "@/lib/error-guide";
-import { resolveSafePublicPath } from "@/lib/security";
+import { isTrustedVercelBlobUrl, resolveSafePublicPath } from "@/lib/security";
 import { getFabricById } from "@/lib/storage";
 import {
   getGeminiClient,
@@ -120,19 +120,32 @@ function parseDataUrl(dataUrl: string): { mimeType: string; base64: string } {
   return { mimeType: "image/jpeg", base64: dataUrl };
 }
 
-function resolveFabricTextureBase64(
+async function resolveFabricTextureBase64(
   fabricId?: string,
   explicitBase64?: string
-): { mimeType: string; base64: string } | null {
+): Promise<{ mimeType: string; base64: string } | null> {
   if (explicitBase64 && explicitBase64.length > 50) {
     return parseDataUrl(explicitBase64);
   }
   if (!fabricId) return null;
-  const fabric = getFabricById(fabricId);
+  const fabric = await getFabricById(fabricId);
   if (!fabric?.texture_image_url) return null;
 
   if (fabric.texture_image_url.startsWith("data:image/")) {
     return parseDataUrl(fabric.texture_image_url);
+  }
+
+  if (isTrustedVercelBlobUrl(fabric.texture_image_url)) {
+    try {
+      const resp = await fetch(fabric.texture_image_url, { cache: "no-store" });
+      if (resp.ok) {
+        const mimeType = resp.headers.get("content-type")?.split(";")[0] || "image/jpeg";
+        const buf = Buffer.from(await resp.arrayBuffer());
+        return { mimeType, base64: buf.toString("base64") };
+      }
+    } catch {
+      return null;
+    }
   }
 
   const fullPath = resolveSafePublicPath(fabric.texture_image_url);
@@ -374,7 +387,7 @@ export async function runEphemeralTryOn(input: TryOnInput): Promise<TryOnResult>
   const fitStyle: FitStyle = input.fit_style ?? "regular";
   const poseAngle: PoseAngle = input.pose_angle ?? "front";
   const buyer = parseDataUrl(input.buyer_photo_base64);
-  const fabricTex = resolveFabricTextureBase64(input.fabric_id, input.fabric_texture_base64);
+  const fabricTex = await resolveFabricTextureBase64(input.fabric_id, input.fabric_texture_base64);
   const garmentRefRaw = input.garment_studio_base64 || input.garment_snapshot_base64;
   const garmentRef = garmentRefRaw?.startsWith("data:image/")
     ? parseDataUrl(garmentRefRaw)

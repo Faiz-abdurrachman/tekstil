@@ -13,7 +13,7 @@ export async function GET(
       { status: 400 }
     );
   }
-  const fabric = getFabricById(id);
+  const fabric = await getFabricById(id);
   if (!fabric) {
     return NextResponse.json(
       { ok: false, message_id: "Kain tidak ditemukan." },
@@ -24,7 +24,7 @@ export async function GET(
   const url = new URL(req.url);
   const src = url.searchParams.get("src");
   if (src === "qr_gallery" || src === "wa_link") {
-    incrementFabricScan(id);
+    await incrementFabricScan(id);
   }
 
   return NextResponse.json({ ok: true, fabric });

@@ -3,6 +3,7 @@ import os from "os";
 import path from "path";
 import { NextResponse } from "next/server";
 import { getVisionModel, hasGeminiApiKey } from "@/ai/gemini-client";
+import { isVercelBlobEnabled } from "@/lib/storage";
 import { getTelegramTailorChatId, isTelegramConfigured } from "@/telegram/telegram-api";
 
 export const dynamic = "force-dynamic";
@@ -24,6 +25,7 @@ export async function GET() {
   } catch {
     storageWritable = false;
   }
+  const blobReady = isVercelBlobEnabled();
 
   const geminiConfigured = hasGeminiApiKey();
   const falKeySet = Boolean(process.env.FAL_KEY && process.env.FAL_KEY.trim().length > 12);
@@ -65,7 +67,8 @@ export async function GET() {
     ok: true,
     timestamp: new Date().toISOString(),
     backend_ok: true,
-    storage_writable: storageWritable,
+    storage_writable: storageWritable || blobReady,
+    blob_storage_ready: blobReady,
     services: {
       gemini_vision: {
         ready: geminiConfigured,

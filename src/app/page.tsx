@@ -14,8 +14,8 @@ function formatRupiah(n: number): string {
   }).format(n);
 }
 
-export default function HomePage() {
-  const fabrics = listAllFabrics();
+export default async function HomePage() {
+  const fabrics = await listAllFabrics();
 
   return (
     <div className="relative min-h-screen">

@@ -42,7 +42,7 @@ export async function POST(req: Request) {
     }
 
     const d = parsed.data;
-    const fabric = getFabricById(d.fabric_id);
+    const fabric = await getFabricById(d.fabric_id);
     if (!fabric) {
       return NextResponse.json(
         { ok: false, message_id: "Kain tidak ditemukan." },

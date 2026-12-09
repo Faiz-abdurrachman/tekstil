@@ -68,7 +68,7 @@ export async function POST(req: Request) {
     }
 
     const d = parsed.data;
-    const storedFabric = getFabricById(d.fabric_id);
+    const storedFabric = await getFabricById(d.fabric_id);
     const fabric: FabricItem | null =
       storedFabric ??
       (d.fabric_meta
