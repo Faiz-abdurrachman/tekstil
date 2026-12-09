@@ -1,23 +1,23 @@
 # Secrets & local runtime data (Rule 04)
-.env
-.env.local
-.env.*.local
-data/
-.playwright-mcp/
+/.env
+/.env.local
+/.env.*.local
+/data/
+/.playwright-mcp/
 
-# Non-runtime documentation & research artifacts
-docs/
-evals/
-hackathon-research/
-scripts/
-*.pdf
-BRD.md
-SPEK.md
-README.md
+# Non-runtime documentation & research artifacts (anchored at repo root!)
+/docs/
+/evals/
+/hackathon-research/
+/scripts/
+/*.pdf
+/BRD.md
+/SPEK.md
+/README.md
 
 # Build caches
-.next/
-node_modules/
-.git/
-*.tsbuildinfo
-*.log
+/.next/
+/node_modules/
+/.git/
+/*.tsbuildinfo
+/*.log
