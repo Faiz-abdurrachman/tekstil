@@ -3,6 +3,9 @@ import { z } from "zod";
 import { analyzeFabricWithGemini } from "@/ai/analyze-fabric";
 import { isSafeImageDataUrl } from "@/lib/security";
 
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
 const AnalyzeSchema = z.object({
   image_base64: z.string().refine(isSafeImageDataUrl, {
     message: "Foto harus berformat JPEG, PNG, atau WebP (maks. ~5 MB).",

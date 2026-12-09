@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { SAMPLE_ARTISAN_GROUPS } from "@/data/sample-partners";
+import { getAppBaseUrl } from "@/lib/app-url";
 import { generateSafeId, HEX_COLOR_REGEX, isSafeStoredImageUrl } from "@/lib/security";
 import { listAllFabrics, saveFabric } from "@/lib/storage";
 import type { FabricItem } from "@/core/types";
@@ -108,7 +109,7 @@ export async function POST(req: Request) {
 
     saveFabric(item);
 
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+    const baseUrl = getAppBaseUrl(req);
     return NextResponse.json(
       {
         ok: true,

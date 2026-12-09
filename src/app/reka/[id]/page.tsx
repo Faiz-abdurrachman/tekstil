@@ -1,7 +1,6 @@
 import React from "react";
-import { notFound } from "next/navigation";
 import { getFabricById } from "@/lib/storage";
-import { RekaClient } from "@/features/reka/RekaClient";
+import { FabricRouteLoader } from "@/components/FabricRouteLoader";
 
 export const dynamic = "force-dynamic";
 
@@ -12,8 +11,5 @@ export default async function RekaPage({
 }) {
   const { id } = await params;
   const fabric = getFabricById(id);
-  if (!fabric) {
-    notFound();
-  }
-  return <RekaClient fabric={fabric} />;
+  return <FabricRouteLoader fabricId={id} initialFabric={fabric} mode="reka" />;
 }

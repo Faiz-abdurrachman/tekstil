@@ -2,8 +2,9 @@
 node_modules/
 .pnpm-store/
 
-# Next.js build & cache
+# Next.js & Vercel build/deploy metadata
 .next/
+.vercel/
 out/
 build/
 dist/

@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { calculateFabricCutting } from "@/core/cutting-engine";
+import type { FabricItem } from "@/core/types";
 import { formatTailorWaMessage } from "@/core/wa-formatter";
 import { SAMPLE_TAILORS } from "@/data/sample-partners";
+import { getAppBaseUrl } from "@/lib/app-url";
 import { FABRIC_ID_REGEX, HEX_COLOR_REGEX, isSafeImageDataUrl } from "@/lib/security";
 import { getFabricById } from "@/lib/storage";
 import {
@@ -12,8 +14,24 @@ import {
   tgSendPhotoBuffer,
 } from "@/telegram/telegram-api";
 
+export const runtime = "nodejs";
+export const maxDuration = 30;
+
 const SendTechPackSchema = z.object({
   fabric_id: z.string().regex(FABRIC_ID_REGEX),
+  fabric_meta: z
+    .object({
+      code: z.string().max(48),
+      motif_name: z.string().max(120),
+      length_cm: z.number().min(120).max(400),
+      width_cm: z.number().min(80).max(160),
+      price_idr: z.number().min(50000).max(25000000),
+      group_name: z.string().max(120),
+      dusun: z.string().max(80),
+      dye_type: z.enum(["alam", "sintetis"]).optional().default("alam"),
+      process_label: z.string().max(120).optional().default("Batik tulis tangan"),
+    })
+    .optional(),
   tailor_id: z.string().max(48).default("tlr_wkr_01"),
   model_type: z.enum(["kemeja_panjang", "kemeja_pendek", "outer_modern", "tunik_dress"]),
   fit_style: z.enum(["slim", "regular", "relaxed"]).optional().default("regular"),
@@ -50,7 +68,43 @@ export async function POST(req: Request) {
     }
 
     const d = parsed.data;
-    const fabric = getFabricById(d.fabric_id);
+    const storedFabric = getFabricById(d.fabric_id);
+    const fabric: FabricItem | null =
+      storedFabric ??
+      (d.fabric_meta
+        ? {
+            id: d.fabric_id,
+            code: d.fabric_meta.code,
+            group_id: "grp_karang_kulon_a",
+            group_name: d.fabric_meta.group_name,
+            dusun: d.fabric_meta.dusun,
+            motif_name: d.fabric_meta.motif_name,
+            motif_status: "confirmed",
+            ai_motif_confidence: 1,
+            length_cm: d.fabric_meta.length_cm,
+            width_cm: d.fabric_meta.width_cm,
+            price_idr: d.fabric_meta.price_idr,
+            dye_type: d.fabric_meta.dye_type,
+            process_label: d.fabric_meta.process_label,
+            original_image_url: "",
+            texture_image_url: "",
+            corners_norm: [
+              [0.05, 0.05],
+              [0.95, 0.05],
+              [0.95, 0.95],
+              [0.05, 0.95],
+            ],
+            palette_hex: ["#4A2E1B"],
+            story_id: "",
+            story_en: "",
+            recommended_models: ["kemeja_panjang"],
+            publish_status: "published",
+            scan_count: 1,
+            created_at: new Date().toISOString(),
+            approved_at: new Date().toISOString(),
+          }
+        : null);
+
     if (!fabric) {
       return NextResponse.json({ ok: false, message_id: "Kain tidak ditemukan." }, { status: 404 });
     }
@@ -93,10 +147,7 @@ export async function POST(req: Request) {
       language: d.wa_language,
     });
 
-    const appUrl = (process.env.NEXT_PUBLIC_APP_URL?.trim() || "http://localhost:3000").replace(
-      /\/$/,
-      ""
-    );
+    const appUrl = getAppBaseUrl(req);
     const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(
       `${appUrl}/reka/${fabric.id}`
     )}&text=${encodeURIComponent(message)}`;

@@ -3,6 +3,9 @@ import { z } from "zod";
 import { runEphemeralTryOn } from "@/ai/try-on";
 import { FABRIC_ID_REGEX, HEX_COLOR_REGEX, isSafeImageDataUrl } from "@/lib/security";
 
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
 const SafeRasterImage = z.string().refine(isSafeImageDataUrl, {
   message: "Format gambar harus JPEG, PNG, atau WebP (maks. ~5 MB).",
 });

@@ -105,9 +105,11 @@ export function SystemAlertCard({
         setHealth(data);
       }
     } catch {
+      const originLabel =
+        typeof window !== "undefined" ? window.location.origin : "server backend";
       setHealth({
         ok: false,
-        error: "Server backend (http://localhost:3000) tidak merespons. Pastikan `pnpm dev` berjalan dan koneksi internet aktif.",
+        error: `Server backend (${originLabel}) tidak merespons. Pastikan server aktif dan koneksi internet stabil.`,
       });
     } finally {
       setCheckingHealth(false);

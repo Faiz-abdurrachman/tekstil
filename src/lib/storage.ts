@@ -1,9 +1,12 @@
 import fs from "fs";
+import os from "os";
 import path from "path";
 import type { FabricItem } from "@/core/types";
 import { SAMPLE_FABRICS } from "@/data/sample-fabrics";
 
-const DATA_DIR = path.join(process.cwd(), "data");
+const DATA_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), "sanggit-data")
+  : path.join(process.cwd(), "data");
 const RUNTIME_FILE = path.join(DATA_DIR, "runtime-fabrics.json");
 
 // In-memory cache fallback for read-only serverless filesystems (e.g. Vercel)

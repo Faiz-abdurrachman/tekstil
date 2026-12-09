@@ -27,6 +27,7 @@ import { SystemAlertCard } from "@/components/ui/SystemAlertCard";
 import { dewarpFabricImageInBrowser } from "@/core/perspective-dewarp";
 import type { DyeType, FabricAnalysisResponse, FabricItem } from "@/core/types";
 import { SAMPLE_ARTISAN_GROUPS } from "@/data/sample-partners";
+import { saveClientFabric } from "@/lib/client-fabric-cache";
 import { classifyClientError, type SystemErrorCode } from "@/lib/error-guide";
 import { compressImageFileToDataUrl } from "@/lib/image-resize";
 import { JELLY_SPRING, jellyPillProps } from "@/lib/jelly";
@@ -272,6 +273,7 @@ export default function UnggahPage() {
         color: { dark: "#1E1510", light: "#FFFFFF" },
       });
 
+      saveClientFabric(data.fabric);
       setPublishedFabric(data.fabric);
       setShareUrl(liveShareUrl);
       setQrDataUrl(qr);

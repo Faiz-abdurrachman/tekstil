@@ -3,6 +3,9 @@ import { timingSafeSecretMatch } from "@/lib/security";
 import { handleTelegramUpdate } from "@/telegram/bot-handler";
 import { isTelegramConfigured, type TelegramUpdate } from "@/telegram/telegram-api";
 
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
 export async function POST(req: Request) {
   if (!isTelegramConfigured()) {
     return NextResponse.json(

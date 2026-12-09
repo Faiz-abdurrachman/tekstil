@@ -1,4 +1,5 @@
 import fs from "fs";
+import os from "os";
 import path from "path";
 import { NextResponse } from "next/server";
 import { getVisionModel, hasGeminiApiKey } from "@/ai/gemini-client";
@@ -12,7 +13,9 @@ export const dynamic = "force-dynamic";
  * Gemini API key, Neural VTON token, storage, or Telegram Bot needs attention.
  */
 export async function GET() {
-  const dataDir = path.join(process.cwd(), "data");
+  const dataDir = process.env.VERCEL
+    ? path.join(os.tmpdir(), "sanggit-data")
+    : path.join(process.cwd(), "data");
   let storageWritable = false;
   try {
     if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });

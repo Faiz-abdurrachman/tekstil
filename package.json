@@ -2,6 +2,10 @@
   "name": "sanggit",
   "version": "1.0.0",
   "private": true,
+  "packageManager": "pnpm@10.29.3",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "description": "SANGGIT — Reka Baju 3D 360°, Try-On Fotorealistik & Kalkulator Potong Batik Tulis Desa Wukirsari",
   "scripts": {
     "dev": "next dev",

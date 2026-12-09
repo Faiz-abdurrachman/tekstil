@@ -339,6 +339,17 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           fabric_id: fabric.id,
+          fabric_meta: {
+            code: fabric.code,
+            motif_name: fabric.motif_name,
+            length_cm: fabric.length_cm,
+            width_cm: fabric.width_cm,
+            price_idr: fabric.price_idr,
+            group_name: fabric.group_name,
+            dusun: fabric.dusun,
+            dye_type: fabric.dye_type,
+            process_label: fabric.process_label,
+          },
           tailor_id: tailorId,
           model_type: reka.model_type,
           fit_style: reka.fit_style ?? "regular",

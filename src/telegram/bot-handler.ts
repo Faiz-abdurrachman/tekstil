@@ -5,6 +5,7 @@ import { analyzeFabricWithGemini } from "@/ai/analyze-fabric";
 import { calculateFabricCutting, MODEL_LABELS } from "@/core/cutting-engine";
 import type { FabricItem } from "@/core/types";
 import { SAMPLE_ARTISAN_GROUPS } from "@/data/sample-partners";
+import { getAppBaseUrl } from "@/lib/app-url";
 import { FABRIC_ID_REGEX, generateSafeId } from "@/lib/security";
 import { listAllFabrics, saveFabric } from "@/lib/storage";
 import { parseCekCommand, parseEditReply, parseFabricCaption } from "./caption-parser";
@@ -25,10 +26,6 @@ import {
   type TelegramInlineButton,
   type TelegramUpdate,
 } from "./telegram-api";
-
-function getAppBaseUrl(): string {
-  return (process.env.NEXT_PUBLIC_APP_URL?.trim() || "http://localhost:3000").replace(/\/$/, "");
-}
 
 function formatRp(n: number): string {
   return `Rp ${n.toLocaleString("id-ID")}`;

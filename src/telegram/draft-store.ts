@@ -1,4 +1,5 @@
 import fs from "fs";
+import os from "os";
 import path from "path";
 import type { CornerPoint, DyeType, GarmentModelType, MotifStatus } from "@/core/types";
 
@@ -25,7 +26,9 @@ export interface TelegramFabricDraft {
 }
 
 const TTL_MS = 30 * 60 * 1000; // 30 minutes
-const DATA_DIR = path.join(process.cwd(), "data");
+const DATA_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), "sanggit-data")
+  : path.join(process.cwd(), "data");
 const DRAFT_FILE = path.join(DATA_DIR, "runtime-tg-drafts.json");
 
 let memDrafts: TelegramFabricDraft[] = [];
