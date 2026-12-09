@@ -18,6 +18,7 @@ import {
   Users,
 } from "lucide-react";
 import { TopNav } from "@/components/TopNav";
+import { WaOutreachTemplates } from "@/components/WaOutreachTemplates";
 
 export const metadata = {
   title: "Studi Kasus Wukirsari & Giriloyo — SANGGIT",
@@ -293,6 +294,12 @@ export default function StudiKasusPage() {
                 4. Kamus Istilah Batik
               </a>
               <a
+                href="#template-wa"
+                className="jelly-btn-sogan inline-flex min-h-[38px] items-center rounded-full px-4 text-xs font-semibold"
+              >
+                Salin Template Chat WA
+              </a>
+              <a
                 href="#data-primer"
                 className="jelly-btn-primary inline-flex min-h-[38px] items-center rounded-full px-4 text-xs font-semibold"
               >
@@ -301,6 +308,9 @@ export default function StudiKasusPage() {
             </div>
           </div>
         </section>
+
+        {/* INTERACTIVE WA OUTREACH TEMPLATES (1-CLICK COPY) */}
+        <WaOutreachTemplates />
 
         {/* SECTION 1: PROFIL DESA & SEJARAH */}
         <section id="profil-desa" className="scroll-mt-20 space-y-5">
