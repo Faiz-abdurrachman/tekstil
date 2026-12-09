@@ -254,6 +254,44 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
     if (!buyerPhoto) return;
     setTryOnLoading(true);
     setTryOnResult(null);
+
+    const runLocalTryOnFallback = async (
+      snapFallback: string | undefined,
+      warningCode: SystemErrorCode
+    ): Promise<boolean> => {
+      const freshSnap =
+        tryOnCanvasRef.current?.captureCurrent() ||
+        canvasRef.current?.captureCurrent() ||
+        snapFallback ||
+        last3DSnap;
+      if (!freshSnap) return false;
+      const localComposite = await compositeGarmentOnBody({
+        buyerPhotoUrl: buyerPhoto,
+        transparentGarmentPng: freshSnap,
+        landmarks: {
+          person_detected: true,
+          detected_angle: "front",
+          neck_base: [0.5, 0.24],
+          shoulder_left: [0.35, 0.27],
+          shoulder_right: [0.65, 0.27],
+          hip_left: [0.38, 0.56],
+          hip_right: [0.62, 0.56],
+          torso_tilt_deg: 0,
+          ambient_tint_hex: "#FFF8EE",
+          styling_advice_id: "",
+          fit_note_id: "",
+        },
+        modelType: config.model_type,
+        fitStyle,
+      });
+      setTryOnResult({
+        image: localComposite,
+        mode: "browser_local_fallback",
+        warningCode,
+      });
+      return true;
+    };
+
     try {
       await new Promise<void>((resolve) =>
         requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
@@ -288,9 +326,26 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
           buyer_photo_base64: buyerPhoto,
         }),
       });
-      const data = await resp.json();
 
-      let finalImage: string | undefined = data.result_image_data_url;
+      const rawText = await resp.text();
+      let data: Record<string, unknown> | null = null;
+      try {
+        data = JSON.parse(rawText) as Record<string, unknown>;
+      } catch {
+        data = null;
+      }
+
+      if (!data) {
+        if (await runLocalTryOnFallback(transparentSnap, "AI_OVERLOADED")) return;
+        setTryOnResult({
+          errorCode: classifyClientError(null, resp.status),
+          error: "Server AI sedang padat atau timeout. Klik Coba Lagi atau lihat di Baju 3D.",
+        });
+        return;
+      }
+
+      let finalImage: string | undefined =
+        typeof data.result_image_data_url === "string" ? data.result_image_data_url : undefined;
 
       if (data.ok && data.mode === "vision_pose_3d_fitting" && data.landmarks) {
         const freshSnap =
@@ -299,7 +354,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
           finalImage = await compositeGarmentOnBody({
             buyerPhotoUrl: buyerPhoto,
             transparentGarmentPng: freshSnap,
-            landmarks: data.landmarks,
+            landmarks: data.landmarks as Parameters<typeof compositeGarmentOnBody>[0]["landmarks"],
             modelType: config.model_type,
             fitStyle,
           });
@@ -308,22 +363,34 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
 
       setTryOnResult({
         image: finalImage,
-        mode: data.mode,
-        notice: data.ephemeral_notice,
-        badge: data.transparency_badge,
-        modelUsed: data.model_used,
-        latencyMs: data.latency_ms,
-        warningCode: data.warning_code,
+        mode: typeof data.mode === "string" ? data.mode : undefined,
+        notice: typeof data.ephemeral_notice === "string" ? data.ephemeral_notice : undefined,
+        badge: typeof data.transparency_badge === "string" ? data.transparency_badge : undefined,
+        modelUsed: typeof data.model_used === "string" ? data.model_used : undefined,
+        latencyMs: typeof data.latency_ms === "number" ? data.latency_ms : undefined,
+        warningCode:
+          typeof data.warning_code === "string"
+            ? (data.warning_code as SystemErrorCode)
+            : undefined,
         errorCode: data.ok
           ? undefined
-          : data.error_code || classifyClientError(null, resp.status),
+          : ((typeof data.error_code === "string"
+              ? data.error_code
+              : classifyClientError(null, resp.status)) as SystemErrorCode),
         error: data.ok
           ? finalImage
             ? undefined
             : "Model 3D belum selesai dimuat. Tunggu sebentar lalu klik Coba Lagi."
-          : data.error_message,
+          : typeof data.error_message === "string"
+            ? data.error_message
+            : "Try-On gagal diproses.",
       });
     } catch (err) {
+      try {
+        if (await runLocalTryOnFallback(undefined, classifyClientError(err))) return;
+      } catch {
+        // fall through to explicit error card
+      }
       setTryOnResult({
         errorCode: classifyClientError(err),
         error: "Gagal menghubungi server Try-On. Pastikan koneksi internet aktif.",

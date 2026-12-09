@@ -178,6 +178,49 @@ export default function UnggahPage() {
     setMotifHint(hint);
   };
 
+  const proceedWithManualFallback = async () => {
+    if (!rawImageUrl) return;
+    const defaultCorners: [
+      [number, number],
+      [number, number],
+      [number, number],
+      [number, number],
+    ] = [
+      [0.05, 0.05],
+      [0.95, 0.05],
+      [0.95, 0.95],
+      [0.05, 0.95],
+    ];
+    const flatTex = await dewarpFabricImageInBrowser(rawImageUrl, defaultCorners, 768);
+    const dyeLabel = dyeType === "alam" ? "pewarna alam" : "pewarna sintetis";
+    const dyeLabelEn = dyeType === "alam" ? "natural dye" : "synthetic dye";
+    const manualResp: FabricAnalysisResponse = {
+      ok: true,
+      prompt_version: "v2",
+      used_fallback: true,
+      geometry: { corners_norm: defaultCorners, recommended_tile_scale: 1.15 },
+      curation: {
+        detected_style: "batik_tulis_tradisional",
+        suggested_motif_name: motifHint.trim() || null,
+        motif_confidence: motifHint.trim() ? 0.9 : 0.6,
+        motif_status: motifHint.trim() ? "confirmed" : "needs_artisan_confirmation",
+        confirmation_notice_id: motifHint.trim()
+          ? null
+          : "Mohon isi atau konfirmasi nama motif asli bersama pengrajin.",
+        palette_hex: ["#4A2E1B", "#D9C3A3", "#1E3A5F"],
+        recommended_models: ["kemeja_panjang", "outer_modern"],
+        story_id: `Kain batik tulis tangan berukuran ${lengthCm}×${widthCm} cm (${dyeLabel}). Siap dicoba dalam tampilan baju 3D 360° sebelum dipotong.`,
+        story_en: `Hand-drawn batik tulis measuring ${lengthCm}×${widthCm} cm (${dyeLabelEn}). Ready for 360° 3D garment preview before cutting.`,
+      },
+    };
+    setAnalysis(manualResp);
+    setDewarpedUrl(flatTex);
+    setVerifiedMotifName(motifHint.trim() || "Batik Tulis Giriloyo");
+    setVerifiedStoryId(manualResp.curation!.story_id);
+    setVerifiedStoryEn(manualResp.curation!.story_en);
+    setStep("review");
+  };
+
   const runAnalysis = async () => {
     if (!rawImageUrl) return;
     setIsAnalyzing(true);
@@ -196,7 +239,21 @@ export default function UnggahPage() {
           prompt_version: "v2",
         }),
       });
-      const data: FabricAnalysisResponse = await resp.json();
+      const rawText = await resp.text();
+      let data: FabricAnalysisResponse;
+      try {
+        data = JSON.parse(rawText) as FabricAnalysisResponse;
+      } catch {
+        setAnalysis({
+          ok: false,
+          prompt_version: "v2",
+          error_code: resp.status === 429 ? "AI_QUOTA_EXCEEDED" : "AI_OVERLOADED",
+          message_id:
+            "Server AI sedang padat atau timeout. Klik 'Lanjutkan Foto Ini (Tanpa AI Vision)' agar tetap bisa terbit!",
+        });
+        setStep("rejected");
+        return;
+      }
       setAnalysis(data);
 
       if (!data.ok || !data.geometry || !data.curation) {
@@ -226,7 +283,7 @@ export default function UnggahPage() {
         message_id:
           code === "BACKEND_UNREACHABLE"
             ? "Tidak bisa terhubung ke server saat memeriksa foto."
-            : "Koneksi gagal saat memeriksa foto. Silakan klik Coba Lagi.",
+            : "Koneksi gagal saat memeriksa foto. Klik Coba Lagi atau Lanjutkan Foto Ini.",
       });
       setStep("rejected");
     } finally {
@@ -639,6 +696,17 @@ export default function UnggahPage() {
                   onClick: () => runAnalysis(),
                   disabled: isAnalyzing,
                 },
+                ...(analysis.error_code &&
+                !["BLURRY_IMAGE", "TOO_DARK", "NOT_A_FABRIC", "INVALID_PAYLOAD"].includes(
+                  analysis.error_code
+                )
+                  ? [
+                      {
+                        label: "Lanjutkan Foto Ini (Tanpa AI)",
+                        onClick: () => void proceedWithManualFallback(),
+                      },
+                    ]
+                  : []),
                 {
                   label: "Ganti Foto Kain",
                   onClick: () => setStep("input"),

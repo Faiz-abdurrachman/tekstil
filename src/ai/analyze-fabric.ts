@@ -154,26 +154,28 @@ export async function analyzeFabricWithGemini(
   const { mimeType, base64 } = parseDataUrl(input.image_base64);
   const ai = getGeminiClient();
 
-  // Resilient multi-model fallback chain with circuit-breaker cooldown (verified live models)
+  // Resilient multi-model fallback chain bounded well inside Vercel's 60s limit
   const allCandidates = Array.from(
     new Set([
       getVisionModel(),
       "gemini-2.5-flash",
-      "gemini-3-flash-preview",
-      "gemini-3.5-flash",
-      "gemini-3.1-flash-lite",
-      "gemini-3.5-flash-lite",
+      "gemini-2.0-flash",
       "gemini-2.5-pro",
     ])
   );
+  const overallDeadline = Date.now() + 38_000;
   let lastErr: unknown;
 
   for (let pass = 0; pass < 2; pass++) {
     const now = Date.now();
+    if (now >= overallDeadline) break;
     const healthy = allCandidates.filter((m) => (visionModelCooldown[m] ?? 0) <= now);
     const modelsToTry = healthy.length > 0 ? healthy : allCandidates;
 
     for (const model of modelsToTry) {
+      const remaining = overallDeadline - Date.now();
+      if (remaining < 4_000) break;
+
       try {
         const response = await withTimeout(
           ai.models.generateContent({
@@ -198,7 +200,7 @@ export async function analyzeFabricWithGemini(
               responseSchema: FABRIC_RESPONSE_SCHEMA,
             },
           }),
-          18000,
+          Math.min(14_000, remaining - 1_000),
           model
         );
 
@@ -226,8 +228,8 @@ export async function analyzeFabricWithGemini(
       }
     }
 
-    if (pass === 0) {
-      await new Promise((r) => setTimeout(r, 2500));
+    if (pass === 0 && overallDeadline - Date.now() > 6_000) {
+      await new Promise((r) => setTimeout(r, 1200));
     }
   }
 

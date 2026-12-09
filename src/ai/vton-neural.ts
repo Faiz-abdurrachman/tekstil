@@ -149,14 +149,17 @@ function buildGarmentDescription(req: NeuralVtonRequest): string {
 
 async function callIdmVton(
   req: NeuralVtonRequest,
-  hfToken?: `hf_${string}`
+  hfToken?: `hf_${string}`,
+  deadlineMs?: number
 ): Promise<{ imageDataUrl: string; engineUsed: string }> {
+  const remConnect = deadlineMs ? Math.max(3_000, deadlineMs - Date.now()) : 20_000;
   const client = await withTimeout(
     Client.connect("yisol/IDM-VTON", hfToken ? { token: hfToken } : undefined),
-    20_000,
+    Math.min(12_000, remConnect),
     "idmvton_connect"
   );
 
+  const remPredict = deadlineMs ? Math.max(6_000, deadlineMs - Date.now()) : 95_000;
   const pred = await withTimeout(
     client.predict("/tryon", {
       dict: {
@@ -168,10 +171,10 @@ async function callIdmVton(
       garment_des: buildGarmentDescription(req),
       is_checked: true,
       is_checked_crop: false,
-      denoise_steps: 25,
+      denoise_steps: 20,
       seed: req.fitStyle === "slim" ? 41 : req.fitStyle === "relaxed" ? 43 : 42,
     }),
-    95_000,
+    remPredict,
     "idmvton_predict"
   );
 
@@ -186,30 +189,33 @@ async function callIdmVton(
 
 async function callLeffa(
   req: NeuralVtonRequest,
-  hfToken?: `hf_${string}`
+  hfToken?: `hf_${string}`,
+  deadlineMs?: number
 ): Promise<{ imageDataUrl: string; engineUsed: string }> {
+  const remConnect = deadlineMs ? Math.max(3_000, deadlineMs - Date.now()) : 18_000;
   const client = await withTimeout(
     Client.connect("franciszzj/Leffa", hfToken ? { token: hfToken } : undefined),
-    18_000,
+    Math.min(12_000, remConnect),
     "leffa_connect"
   );
 
   const isDress = req.modelType === "tunik_dress";
   const seed = req.fitStyle === "slim" ? 41 : req.fitStyle === "relaxed" ? 43 : 42;
+  const remPredict = deadlineMs ? Math.max(6_000, deadlineMs - Date.now()) : 85_000;
 
   const pred = await withTimeout(
     client.predict("/leffa_predict_vt", {
       src_image_path: base64ToBlob(req.buyerBase64, req.buyerMimeType),
       ref_image_path: base64ToBlob(req.garmentBase64, req.garmentMimeType),
       ref_acceleration: true,
-      step: 30,
+      step: 25,
       scale: 2.5,
       seed,
       vt_model_type: isDress ? "dress_code" : "viton_hd",
       vt_garment_type: isDress ? "dresses" : "upper_body",
       vt_repaint: false,
     }),
-    85_000,
+    remPredict,
     "leffa_predict"
   );
 
@@ -224,16 +230,19 @@ async function callLeffa(
 
 async function callOotDiffusion(
   req: NeuralVtonRequest,
-  hfToken?: `hf_${string}`
+  hfToken?: `hf_${string}`,
+  deadlineMs?: number
 ): Promise<{ imageDataUrl: string; engineUsed: string }> {
+  const remConnect = deadlineMs ? Math.max(3_000, deadlineMs - Date.now()) : 18_000;
   const client = await withTimeout(
     Client.connect("levihsu/OOTDiffusion", hfToken ? { token: hfToken } : undefined),
-    18_000,
+    Math.min(12_000, remConnect),
     "ootd_connect"
   );
 
   const isDress = req.modelType === "tunik_dress";
   const seed = req.fitStyle === "slim" ? 41 : req.fitStyle === "relaxed" ? 43 : 42;
+  const remPredict = deadlineMs ? Math.max(6_000, deadlineMs - Date.now()) : 85_000;
 
   const pred = await withTimeout(
     isDress
@@ -254,7 +263,7 @@ async function callOotDiffusion(
           image_scale: 2.0,
           seed,
         }),
-    85_000,
+    remPredict,
     "ootd_predict"
   );
 
@@ -355,6 +364,8 @@ async function callFalKolors(
  */
 export async function runNeuralVton(req: NeuralVtonRequest): Promise<NeuralVtonResponse> {
   const started = Date.now();
+  // Always finish under Vercel's 60s hard ceiling leaving >= 15s for graceful Tier-2 fallback
+  const deadlineMs = started + (process.env.VERCEL ? 44_000 : 75_000);
   const falKey = getFalKey();
   const hfToken = getHfToken();
   const pref = req.preferredEngine ?? "auto";
@@ -386,12 +397,16 @@ export async function runNeuralVton(req: NeuralVtonRequest): Promise<NeuralVtonR
   const invokeEngine = (engine: EngineId) => {
     if (engine === "fal_fashn" && falKey) return callFalFashnV16(req, falKey);
     if (engine === "fal_kolors" && falKey) return callFalKolors(req, falKey);
-    if (engine === "leffa") return callLeffa(req, hfToken);
-    if (engine === "ootd") return callOotDiffusion(req, hfToken);
-    return callIdmVton(req, hfToken);
+    if (engine === "leffa") return callLeffa(req, hfToken, deadlineMs);
+    if (engine === "ootd") return callOotDiffusion(req, hfToken, deadlineMs);
+    return callIdmVton(req, hfToken, deadlineMs);
   };
 
   for (const engine of enginesToTry) {
+    if (deadlineMs - Date.now() < 10_000) {
+      if (!lastMsg) lastMsg = "TIME_BUDGET_REACHED";
+      break;
+    }
     try {
       const out = await invokeEngine(engine);
       return {
@@ -404,10 +419,11 @@ export async function runNeuralVton(req: NeuralVtonRequest): Promise<NeuralVtonR
       const msg = extractErrorText(err);
       lastMsg = `${engine}: ${msg}`;
 
-      // One fast retry for primary engines on transient network/socket drop (not quota/auth)
+      // One fast retry for primary engines on transient socket drop ONLY if plenty of time remains
       if (
         (engine === "fal_fashn" || engine === "idm_vton") &&
-        !/ZeroGPU|quota|exceeded|limit|429|401|402|403|exhausted/i.test(msg)
+        deadlineMs - Date.now() > 24_000 &&
+        !/ZeroGPU|quota|exceeded|limit|429|401|402|403|exhausted|TIMEOUT/i.test(msg)
       ) {
         try {
           const retryOut = await invokeEngine(engine);

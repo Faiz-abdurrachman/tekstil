@@ -221,25 +221,23 @@ async function runVisionPoseFitting(
     }
 
     const allVisionModels = Array.from(
-      new Set([
-        getVisionModel(),
-        "gemini-2.5-flash",
-        "gemini-3-flash-preview",
-        "gemini-3.5-flash",
-        "gemini-3.1-flash-lite",
-        "gemini-3.5-flash-lite",
-        "gemini-2.5-pro",
-      ])
+      new Set([getVisionModel(), "gemini-2.5-flash", "gemini-2.0-flash"])
     );
     const now = Date.now();
     const healthyModels = allVisionModels.filter((m) => (poseModelCooldown[m] ?? 0) <= now);
     const visionModels = healthyModels.length > 0 ? healthyModels : allVisionModels;
+    const poseDeadline = Date.now() + 11_000;
 
     for (const vm of visionModels) {
+      const rem = poseDeadline - Date.now();
+      if (rem < 3_000) break;
       try {
         const resp = await new Promise<Awaited<ReturnType<typeof ai.models.generateContent>>>(
           (resolve, reject) => {
-            const t = setTimeout(() => reject(new Error(`TIMEOUT_503:${vm}`)), 14000);
+            const t = setTimeout(
+              () => reject(new Error(`TIMEOUT_503:${vm}`)),
+              Math.min(8_500, rem)
+            );
             ai.models
               .generateContent({
                 model: vm,
@@ -438,8 +436,12 @@ export async function runEphemeralTryOn(input: TryOnInput): Promise<TryOnResult>
     neuralErrorDetail = vtonRes.errorDetail;
   }
 
-  // TIER 1B: Gemini Native Image Generation (when billed API key has image quota)
-  if (hasGeminiApiKey() && Date.now() > imageGenQuotaCooldownUntil) {
+  // TIER 1B: Gemini Native Image Generation (when billed API key has image quota and >= 18s budget remains)
+  if (
+    hasGeminiApiKey() &&
+    Date.now() > imageGenQuotaCooldownUntil &&
+    Date.now() - started < 38_000
+  ) {
     const sanggitGuidance = input.sanggit_enabled
       ? "Align the batik pattern cleanly and symmetrically across the center front button placket (Sanggit tailoring)."
       : "Standard non-sanggit cutting.";
@@ -473,21 +475,36 @@ export async function runEphemeralTryOn(input: TryOnInput): Promise<TryOnResult>
     }
 
     const ai = getGeminiClient();
-    const imageModels = Array.from(
-      new Set([getTryOnModel(), "gemini-2.5-flash-image", "gemini-3.1-flash-lite-image"])
-    );
+    const imageModels = Array.from(new Set([getTryOnModel(), "gemini-2.5-flash-image"]));
 
     for (const modelName of imageModels) {
+      if (Date.now() - started > 44_000) break;
       try {
-        const response = await ai.models.generateContent({
-          model: modelName,
-          contents: [{ role: "user", parts: neuralParts }],
-          config: {
-            responseModalities: ["TEXT", "IMAGE"],
-            temperature: 0.35,
-            imageConfig: { aspectRatio: "3:4" },
-          },
-        });
+        const response = await new Promise<Awaited<ReturnType<typeof ai.models.generateContent>>>(
+          (resolve, reject) => {
+            const t = setTimeout(() => reject(new Error("TIMEOUT_IMAGE_GEN")), 11_000);
+            ai.models
+              .generateContent({
+                model: modelName,
+                contents: [{ role: "user", parts: neuralParts }],
+                config: {
+                  responseModalities: ["TEXT", "IMAGE"],
+                  temperature: 0.35,
+                  imageConfig: { aspectRatio: "3:4" },
+                },
+              })
+              .then(
+                (v) => {
+                  clearTimeout(t);
+                  resolve(v);
+                },
+                (e) => {
+                  clearTimeout(t);
+                  reject(e);
+                }
+              );
+          }
+        );
         const outParts = response.candidates?.[0]?.content?.parts ?? [];
         for (const part of outParts) {
           if (part.inlineData?.data && part.inlineData?.mimeType) {
