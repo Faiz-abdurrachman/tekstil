@@ -584,6 +584,15 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
                   <p className="font-mono-num mt-2 text-xs font-semibold text-[#1E1510]">
                     Butuh {cutting.required_cm} cm · Kain tersedia {cutting.available_cm} cm (
                     {orderSheets} lembar)
+                    {orderSheets === 2 && (
+                      <button
+                        type="button"
+                        onClick={() => setOrderSheets(1)}
+                        className="ml-2 font-sans text-xs font-semibold text-[#9C5525] underline"
+                      >
+                        Kembali ke 1 lembar
+                      </button>
+                    )}
                   </p>
                 </div>
               </div>
