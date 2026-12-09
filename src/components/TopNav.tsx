@@ -8,7 +8,6 @@ import {
   Activity,
   AlertCircle,
   AlertTriangle,
-  BookOpen,
   Camera,
   CheckCircle2,
   Grid,
@@ -23,6 +22,7 @@ interface HealthPayload {
   ok: boolean;
   backend_ok?: boolean;
   storage_writable?: boolean;
+  blob_storage_ready?: boolean;
   services?: {
     gemini_vision: { ready: boolean; primary_model: string };
     neural_vton: { ready: boolean; fal_key_set?: boolean; hf_token_set: boolean; engines: string[] };
@@ -52,9 +52,7 @@ export function TopNav() {
       }
     } catch {
       setHealth(null);
-      setOfflineError(
-        "Frontend tidak dapat menjangkau server backend (/api/health). Pastikan `pnpm dev` berjalan di port 3000 dan internet aktif."
-      );
+      setOfflineError("Koneksi ke server sedang terputus. Pastikan internet aktif.");
     } finally {
       setChecking(false);
     }
@@ -66,17 +64,13 @@ export function TopNav() {
 
   const isBackendDown = Boolean(offlineError);
   const isGeminiMissing = health ? !health.services?.gemini_vision.ready : false;
-  const dotColor = isBackendDown
-    ? "bg-[#B42318]"
-    : isGeminiMissing
-      ? "bg-[#B4690E]"
-      : "bg-[#1F7A4C]";
+  const hasRealIssue = isBackendDown || isGeminiMissing;
 
   return (
     <>
       <header className="liquid-nav sticky top-0 z-30">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-2.5 sm:px-6">
-          <Link href="/" className="group flex min-w-0 items-center gap-2 sm:gap-2.5">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
+          <Link href="/" className="group flex min-w-0 items-center gap-2.5">
             <motion.div
               whileHover={jellyPillProps.whileHover}
               whileTap={jellyPillProps.whileTap}
@@ -90,73 +84,55 @@ export function TopNav() {
               />
             </motion.div>
             <div className="min-w-0 leading-tight">
-              <span className="font-editorial block whitespace-nowrap text-base font-semibold tracking-[0.04em] text-[#1E1510] sm:text-lg sm:tracking-[0.06em]">
+              <span className="font-editorial block whitespace-nowrap text-base font-semibold tracking-[0.05em] text-[#1E1510] sm:text-lg">
                 SANGGIT
               </span>
-              <span className="block truncate text-[10px] font-medium tracking-wide text-[#5A4A3F] sm:text-[11px]">
-                Wukirsari · Giriloyo
+              <span className="block truncate text-[10px] font-medium text-[#5A4A3F] sm:text-[11px]">
+                Batik Tulis Giriloyo
               </span>
             </div>
           </Link>
 
-          <nav className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setStatusModalOpen(true);
-                fetchHealth();
-              }}
-              title="Cek status koneksi Backend, AI & Bot"
-              className={`jelly-btn-glass jelly-interactive inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full text-xs font-semibold sm:h-10 sm:w-auto sm:px-3 ${
-                isBackendDown
-                  ? "text-[#B42318]"
-                  : isGeminiMissing
-                    ? "text-[#B4690E]"
-                    : "text-[#1E1510]"
-              }`}
-            >
-              <span className={`h-2 w-2 shrink-0 rounded-full ${dotColor}`} />
-              <span className="hidden md:inline">
-                {isBackendDown ? "Backend Putus" : isGeminiMissing ? "Cek API Key" : "Sistem"}
-              </span>
-            </button>
+          <nav className="flex shrink-0 items-center gap-2">
+            {/* Only surface diagnostic alert button if a real backend/API problem occurs */}
+            {hasRealIssue && (
+              <button
+                type="button"
+                onClick={() => {
+                  setStatusModalOpen(true);
+                  fetchHealth();
+                }}
+                title="Ada kendala koneksi sistem"
+                className="jelly-btn-glass jelly-interactive inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-[#B42318]"
+              >
+                <span className="h-2 w-2 rounded-full bg-[#B42318]" />
+                <span className="hidden sm:inline">
+                  {isBackendDown ? "Offline" : "Cek API"}
+                </span>
+              </button>
+            )}
 
             <Link
               href="/"
-              title="Galeri Kain Wukirsari"
-              className={`jelly-interactive inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full text-sm font-medium transition-colors sm:h-10 sm:w-auto sm:px-3.5 ${
+              className={`jelly-interactive inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition-colors sm:h-10 sm:px-4 sm:text-sm ${
                 pathname === "/"
                   ? "jelly-btn-glass text-[#1E1510]"
                   : "text-[#5A4A3F] hover:bg-white/60 hover:text-[#1E1510]"
               }`}
             >
-              <Grid className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline">Galeri</span>
-            </Link>
-
-            <Link
-              href="/studi-kasus"
-              title="Studi Kasus Wukirsari, Alur Jual & Data Primer"
-              className={`jelly-interactive inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full text-sm font-medium transition-colors sm:h-10 sm:w-auto sm:px-3.5 ${
-                pathname === "/studi-kasus"
-                  ? "jelly-btn-glass text-[#1E1510]"
-                  : "text-[#5A4A3F] hover:bg-white/60 hover:text-[#1E1510]"
-              }`}
-            >
-              <BookOpen className="h-4 w-4 shrink-0" />
-              <span className="hidden md:inline">Studi Kasus</span>
+              <Grid className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+              <span>Galeri</span>
             </Link>
 
             <Link
               href="/unggah"
-              className={`jelly-interactive inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold sm:h-10 sm:px-4 sm:text-sm ${
+              className={`jelly-interactive inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold sm:h-10 sm:px-4 sm:text-sm ${
                 pathname === "/unggah" ? "jelly-btn-sogan" : "jelly-btn-primary"
               }`}
             >
               <span className="relative z-10 inline-flex items-center gap-1.5">
                 <Camera className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-                <span className="sm:hidden">Unggah</span>
-                <span className="hidden sm:inline">Unggah Kain</span>
+                <span>Unggah Kain</span>
               </span>
             </Link>
           </nav>
@@ -174,7 +150,7 @@ export function TopNav() {
             <div className="flex items-center gap-2">
               <Activity className="h-4.5 w-4.5 text-[#1E3A5F]" />
               <h2 className="font-editorial text-lg font-semibold text-[#1E1510]">
-                Diagnostik Sistem SANGGIT
+                Status Sistem SANGGIT
               </h2>
             </div>
             <button
@@ -189,30 +165,20 @@ export function TopNav() {
 
           {offlineError ? (
             <div className="rounded-2xl border border-[#B42318]/35 bg-[#FEF3F2] p-3.5 text-xs text-[#7A271A]">
-              <p className="font-bold">Koneksi Backend Terputus</p>
+              <p className="font-bold">Koneksi Server Terputus</p>
               <p className="mt-1 leading-relaxed">{offlineError}</p>
-              <ol className="mt-2 list-decimal space-y-1 pl-4">
-                <li>Pastikan koneksi Wi-Fi / internet perangkat menyala.</li>
-                <li>Jalankan ulang server lokal di terminal: `pnpm dev`.</li>
-                <li>Klik tombol Tes Koneksi Ulang di bawah.</li>
-              </ol>
             </div>
           ) : health?.services ? (
             <div className="space-y-2.5 text-xs">
               <div className="liquid-subcard flex items-center justify-between p-3">
-                <span className="font-semibold text-[#1E1510]">Backend & Penyimpanan Lokal</span>
+                <span className="font-semibold text-[#1E1510]">Cloud &amp; QR Lintas HP</span>
                 <span className="inline-flex items-center gap-1 font-semibold text-[#1F7A4C]">
-                  <CheckCircle2 className="h-3.5 w-3.5" /> Aktif
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  {health.blob_storage_ready ? "Vercel Blob Aktif" : "Lokal"}
                 </span>
               </div>
               <div className="liquid-subcard flex items-center justify-between p-3">
-                <span className="font-semibold text-[#1E1510]">3D 360° & Kalkulator Kain (0% AI)</span>
-                <span className="inline-flex items-center gap-1 font-semibold text-[#1F7A4C]">
-                  <CheckCircle2 className="h-3.5 w-3.5" /> Siap Offline
-                </span>
-              </div>
-              <div className="liquid-subcard flex items-center justify-between p-3">
-                <span className="font-semibold text-[#1E1510]">Gemini Vision (Cek Foto & Cerita)</span>
+                <span className="font-semibold text-[#1E1510]">Gemini Vision (Analisis Foto)</span>
                 {health.services.gemini_vision.ready ? (
                   <span className="inline-flex items-center gap-1 font-semibold text-[#1F7A4C]">
                     <CheckCircle2 className="h-3.5 w-3.5" /> Siap
@@ -224,18 +190,7 @@ export function TopNav() {
                 )}
               </div>
               <div className="liquid-subcard flex items-center justify-between p-3">
-                <span className="font-semibold text-[#1E1510]">Neural Try-On Fotorealistik</span>
-                <span className="inline-flex items-center gap-1 font-semibold text-[#1F7A4C]">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  {health.services.neural_vton.fal_key_set
-                    ? "FASHN v1.6 (fal.ai)"
-                    : health.services.neural_vton.hf_token_set
-                      ? "HF Token Aktif"
-                      : "Mode Gratis Publik"}
-                </span>
-              </div>
-              <div className="liquid-subcard flex items-center justify-between p-3">
-                <span className="font-semibold text-[#1E1510]">Bot Telegram Galeri & Penjahit</span>
+                <span className="font-semibold text-[#1E1510]">Bot Telegram</span>
                 {health.services.telegram_bot.ready ? (
                   <span className="inline-flex items-center gap-1 font-semibold text-[#1F7A4C]">
                     <CheckCircle2 className="h-3.5 w-3.5" /> Aktif
@@ -246,20 +201,6 @@ export function TopNav() {
                   </span>
                 )}
               </div>
-
-              {health.issues && health.issues.length > 0 && (
-                <div className="rounded-2xl border border-[#B4690E]/30 bg-[#FEF9EC] p-3 text-[#713F12]">
-                  <p className="font-bold">Catatan & Saran Optimalisasi:</p>
-                  <ul className="mt-1.5 space-y-1.5">
-                    {health.issues.map((it) => (
-                      <li key={it.code} className="leading-relaxed">
-                        <span className="font-semibold">{it.component}:</span> {it.message_id}{" "}
-                        <span className="block text-[11px] opacity-90">Solusi: {it.fix_hint}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
             </div>
           ) : (
             <div className="flex items-center justify-center py-6 text-xs text-[#5A4A3F]">
@@ -267,7 +208,7 @@ export function TopNav() {
             </div>
           )}
 
-          <div className="flex justify-end gap-2 pt-1">
+          <div className="flex justify-end pt-1">
             <button
               type="button"
               disabled={checking}
@@ -279,7 +220,7 @@ export function TopNav() {
               ) : (
                 <RefreshCw className="h-3.5 w-3.5" />
               )}
-              <span>Tes Koneksi Ulang</span>
+              <span>Cek Ulang</span>
             </button>
           </div>
         </div>

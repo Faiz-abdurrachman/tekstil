@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import QRCode from "qrcode";
 import {
   AlertTriangle,
@@ -11,12 +10,12 @@ import {
   Camera,
   Check,
   CheckCircle2,
+  ChevronDown,
   Copy,
+  Download,
   Loader2,
-  QrCode,
   RefreshCw,
   Send,
-  ShieldAlert,
   Sparkles,
   Trash2,
   Upload,
@@ -30,14 +29,8 @@ import { SAMPLE_ARTISAN_GROUPS } from "@/data/sample-partners";
 import { saveClientFabric } from "@/lib/client-fabric-cache";
 import { classifyClientError, type SystemErrorCode } from "@/lib/error-guide";
 import { compressImageFileToDataUrl } from "@/lib/image-resize";
-import { JELLY_SPRING, jellyPillProps } from "@/lib/jelly";
 
-const DIMENSION_PRESETS = [
-  { label: "225 × 115 cm (Standar)", length: 225, width: 115 },
-  { label: "250 × 115 cm (Panjang)", length: 250, width: 115 },
-  { label: "200 × 110 cm (Kain Pendek)", length: 200, width: 110 },
-];
-
+type SizePreset = "225" | "250" | "custom";
 type Step = "input" | "rejected" | "review" | "published";
 
 export default function UnggahPage() {
@@ -49,12 +42,18 @@ export default function UnggahPage() {
   const [isDragging, setIsDragging] = useState(false);
   const [dropError, setDropError] = useState<string | null>(null);
   const [dewarpedUrl, setDewarpedUrl] = useState<string>("");
-  const [groupId, setGroupId] = useState<string>(SAMPLE_ARTISAN_GROUPS[0].id);
+
+  const [sizePreset, setSizePreset] = useState<SizePreset>("225");
   const [lengthCm, setLengthCm] = useState<number>(225);
   const [widthCm, setWidthCm] = useState<number>(115);
   const [priceIdr, setPriceIdr] = useState<number>(750000);
   const [dyeType, setDyeType] = useState<DyeType>("alam");
+
+  // Advanced / optional fields folded cleanly behind disclosure
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [groupId, setGroupId] = useState<string>(SAMPLE_ARTISAN_GROUPS[0].id);
   const [motifHint, setMotifHint] = useState<string>("");
+  const [tgBotReady, setTgBotReady] = useState<boolean>(false);
 
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
@@ -64,17 +63,17 @@ export default function UnggahPage() {
   } | null>(null);
   const [analysis, setAnalysis] = useState<FabricAnalysisResponse | null>(null);
 
-  // Editable human-verified fields (Step 04 Thomas Tatag)
+  // Human-in-the-loop editable fields (Rule 04 & anti-hallucination pakem)
   const [verifiedMotifName, setVerifiedMotifName] = useState<string>("");
   const [verifiedStoryId, setVerifiedStoryId] = useState<string>("");
   const [verifiedStoryEn, setVerifiedStoryEn] = useState<string>("");
+  const [showStoryEditor, setShowStoryEditor] = useState(false);
 
   // Published result
   const [publishedFabric, setPublishedFabric] = useState<FabricItem | null>(null);
   const [shareUrl, setShareUrl] = useState<string>("");
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
   const [copied, setCopied] = useState(false);
-  const [tgBotReady, setTgBotReady] = useState<boolean>(false);
 
   useEffect(() => {
     fetch("/api/telegram/status")
@@ -82,6 +81,17 @@ export default function UnggahPage() {
       .then((d) => setTgBotReady(Boolean(d.configured)))
       .catch(() => setTgBotReady(false));
   }, []);
+
+  const handleSizePresetChange = (preset: SizePreset) => {
+    setSizePreset(preset);
+    if (preset === "225") {
+      setLengthCm(225);
+      setWidthCm(115);
+    } else if (preset === "250") {
+      setLengthCm(250);
+      setWidthCm(115);
+    }
+  };
 
   const processFabricFile = async (file: File) => {
     setDropError(null);
@@ -94,7 +104,7 @@ export default function UnggahPage() {
       setRawImageUrl(compressed);
       setRawFileName(file.name || "Foto kain batik");
     } catch {
-      setDropError("Gambar tidak dapat dibaca. Coba pilih atau seret foto lain.");
+      setDropError("Gambar tidak dapat dibaca. Coba pilih foto lain.");
     }
   };
 
@@ -164,7 +174,7 @@ export default function UnggahPage() {
       r.readAsDataURL(blob);
     });
     setRawImageUrl(dataUrl);
-    setRawFileName(hint ? `Sampel ${hint}` : "Sampel Batik Sogan");
+    setRawFileName(hint ? `Sampel ${hint}` : "Sampel Batik");
     setMotifHint(hint);
   };
 
@@ -194,7 +204,6 @@ export default function UnggahPage() {
         return;
       }
 
-      // Perform client-side 4-corner homography dewarp into clean 768x768 fabric texture
       const flatTex = await dewarpFabricImageInBrowser(
         rawImageUrl,
         data.geometry.corners_norm,
@@ -203,7 +212,7 @@ export default function UnggahPage() {
       setDewarpedUrl(flatTex);
       setVerifiedMotifName(
         data.curation.suggested_motif_name ||
-          (motifHint.trim() ? motifHint.trim() : "Batik Tulis Wukirsari (Mohon Isi Nama Motif)")
+          (motifHint.trim() ? motifHint.trim() : "Batik Tulis Giriloyo")
       );
       setVerifiedStoryId(data.curation.story_id);
       setVerifiedStoryEn(data.curation.story_en);
@@ -216,8 +225,8 @@ export default function UnggahPage() {
         error_code: code === "BACKEND_UNREACHABLE" ? "BACKEND_UNREACHABLE" : "AI_OVERLOADED",
         message_id:
           code === "BACKEND_UNREACHABLE"
-            ? "Browser tidak bisa terhubung ke server backend saat menganalisis foto."
-            : "Koneksi gagal saat menganalisis foto. Silakan klik Coba Lagi.",
+            ? "Tidak bisa terhubung ke server saat memeriksa foto."
+            : "Koneksi gagal saat memeriksa foto. Silakan klik Coba Lagi.",
       });
       setStep("rejected");
     } finally {
@@ -240,7 +249,7 @@ export default function UnggahPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           group_id: groupId,
-          motif_name: verifiedMotifName.trim() || "Batik Tulis Wukirsari",
+          motif_name: verifiedMotifName.trim() || "Batik Tulis Giriloyo",
           motif_status: "confirmed",
           ai_motif_confidence: analysis.curation.motif_confidence,
           length_cm: lengthCm,
@@ -268,7 +277,7 @@ export default function UnggahPage() {
       const origin = typeof window !== "undefined" ? window.location.origin : "";
       const liveShareUrl = `${origin}/reka/${data.fabric.id}`;
       const qr = await QRCode.toDataURL(`${liveShareUrl}?src=qr_gallery`, {
-        width: 320,
+        width: 340,
         margin: 2,
         color: { dark: "#1E1510", light: "#FFFFFF" },
       });
@@ -281,7 +290,7 @@ export default function UnggahPage() {
     } catch (err) {
       setPublishError({
         code: classifyClientError(err),
-        message: "Koneksi ke server backend terputus saat menerbitkan kain.",
+        message: "Koneksi ke server terputus saat menerbitkan kain.",
       });
     } finally {
       setIsPublishing(false);
@@ -294,75 +303,50 @@ export default function UnggahPage() {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const handleDownloadQr = () => {
+    if (!qrDataUrl || !publishedFabric) return;
+    const a = document.createElement("a");
+    a.href = qrDataUrl;
+    a.download = `QR-SANGGIT-${publishedFabric.code}.png`;
+    a.click();
+  };
+
   return (
     <div className="relative min-h-screen">
       <TopNav />
 
-      <main className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+      <main className="mx-auto max-w-2xl px-4 py-6 sm:px-6 sm:py-9">
+        <div className="mb-5 flex items-center justify-between gap-2">
           <Link
             href="/"
             className="jelly-btn-glass jelly-interactive inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-[#1E1510]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Kembali ke Galeri
+            Galeri
           </Link>
-          <span className="jelly-badge-sogan rounded-full px-3.5 py-1 text-xs font-semibold">
-            {step === "input" && "Langkah 1 dari 2 · Foto Kain"}
-            {step === "rejected" && "Perlu Foto Ulang"}
-            {step === "review" && "Langkah 2 dari 2 · Pemeriksaan Warga"}
-            {step === "published" && "Kain Terbit · Siap Cetak QR"}
+          <span className="text-xs font-semibold text-[#9C5525]">
+            {step === "input" && "Langkah 1 dari 2"}
+            {step === "rejected" && "Foto Perlu Diulang"}
+            {step === "review" && "Langkah 2 dari 2 · Konfirmasi"}
+            {step === "published" && "Selesai · Siap Scan"}
           </span>
         </div>
 
-        {/* STATE 1A: FAST STUDIO UPLOAD */}
+        {/* STEP 1: ULTRA-SIMPLE PHOTO + 3 CORE INPUTS */}
         {step === "input" && (
-          <form onSubmit={handleAnalyze} className="liquid-glass p-5 sm:p-7">
-            <div className="relative z-10 space-y-6">
+          <form onSubmit={handleAnalyze} className="liquid-glass space-y-5 p-5 sm:p-7">
+            <div className="relative z-10 space-y-5">
               <div>
-                <h1 className="font-editorial text-2xl font-semibold text-[#1E1510] sm:text-[28px]">
-                  Studio 10 Detik Galeri PBTG
+                <h1 className="font-editorial text-2xl font-semibold text-[#1E1510] sm:text-3xl">
+                  Unggah Foto Kain Batik
                 </h1>
-                <p className="mt-1 text-sm text-[#5A4A3F]">
-                  Unggah 1 foto kain batik dari HP. AI membantu memeriksa buram, meluruskan sudut
-                  kain, dan menyusun kartu cerita bilingual.
+                <p className="mt-1 text-xs leading-relaxed text-[#5A4A3F] sm:text-sm">
+                  Cukup 1 foto kain — langsung jadi baju 3D, link WA, dan QR untuk rak galeri.
                 </p>
               </div>
 
-              {/* Compact Telegram Bot Channel Strip */}
-              <div className="liquid-subcard flex flex-wrap items-center justify-between gap-2.5 px-4 py-3 text-xs">
-                <div className="flex items-start gap-2.5">
-                  <div className="jelly-badge-indigo mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full">
-                    <Send className="h-3.5 w-3.5" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-[#1E1510]">
-                      Atau Unggah Langsung dari Chat Bot Telegram Galeri
-                    </p>
-                    <p className="mt-0.5 text-[#5A4A3F]">
-                      Kirim 1 foto kain (caption opsional:{" "}
-                      <code className="font-mono-num rounded-md bg-white/85 px-1.5 py-0.5 text-[11px] text-[#1E1510]">
-                        250x115 850rb alam Sido Mukti
-                      </code>
-                      ) → klik Setujui → terima QR & link 3D otomatis.
-                    </p>
-                  </div>
-                </div>
-                <span
-                  className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold ${
-                    tgBotReady ? "jelly-badge-mint" : "jelly-btn-glass text-[#5A4A3F]"
-                  }`}
-                >
-                  {tgBotReady ? "Bot Telegram Aktif" : "Siap via .env.local"}
-                </span>
-              </div>
-
-              {/* Photo Dropzone (Drag & Drop + Paste Ctrl+V + Browse + Cancel) */}
-              <div
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-                onDrop={handleDrop}
-              >
+              {/* Photo Dropzone */}
+              <div>
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -370,166 +354,177 @@ export default function UnggahPage() {
                   onChange={handleFileChange}
                   className="hidden"
                 />
+
                 {rawImageUrl ? (
                   <div
-                    className={`overflow-hidden rounded-[22px] border-2 bg-[#EEE5D8] transition-all ${
+                    onDragOver={handleDragOver}
+                    onDragLeave={handleDragLeave}
+                    onDrop={handleDrop}
+                    className={`overflow-hidden rounded-[20px] border-2 bg-white/80 transition-all ${
                       isDragging
                         ? "border-dashed border-[#1E3A5F] ring-4 ring-[#1E3A5F]/15"
-                        : "border-white/85 shadow-sm"
+                        : "border-white/90 shadow-sm"
                     }`}
                   >
-                    <div className="relative flex min-h-[210px] items-center justify-center bg-[#EEE5D8]">
+                    <div className="relative flex max-h-[280px] w-full items-center justify-center bg-[#EEE5D8]">
                       <img
                         src={rawImageUrl}
-                        alt="Preview kain batik"
-                        className="max-h-72 w-full object-contain"
+                        alt="Pratinjau foto kain"
+                        className="max-h-[280px] w-full object-contain"
                       />
-                      {isDragging && (
-                        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#1E3A5F]/75 p-4 text-center text-white backdrop-blur-xs">
-                          <Upload className="h-7 w-7" />
-                          <p className="text-sm font-semibold">
-                            Lepaskan foto untuk mengganti kain batik
-                          </p>
-                        </div>
-                      )}
                     </div>
-
-                    {/* Non-overlapping frosted preview footer bar — safe on all screens */}
-                    <div className="flex flex-col gap-2.5 border-t border-white/85 bg-white/82 px-3.5 py-3 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
-                      <div className="flex min-w-0 items-center gap-2">
-                        <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#ECFDF3] text-[#1F7A4C]">
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                        </span>
-                        <div className="min-w-0">
-                          <p className="truncate text-xs font-semibold text-[#1E1510]">
-                            {rawFileName || "Foto kain batik siap diproses"}
-                          </p>
-                          <p className="text-[11px] text-[#5A4A3F]">
-                            Seret foto baru ke sini atau tempel (Ctrl+V) untuk mengganti
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0 sm:items-center">
+                    <div className="flex items-center justify-between gap-2 border-t border-white/85 bg-white/85 px-3.5 py-2.5">
+                      <span className="truncate text-xs font-medium text-[#5A4A3F]">
+                        {rawFileName || "Foto siap diproses"}
+                      </span>
+                      <div className="flex shrink-0 gap-2">
                         <JellyButton
                           variant="glass"
                           onClick={() => fileInputRef.current?.click()}
-                          className="h-9 w-full whitespace-nowrap px-2.5 text-[11px] sm:w-auto sm:px-3.5 sm:text-xs"
+                          className="h-8 px-3 text-xs"
                         >
-                          <RefreshCw className="h-3.5 w-3.5 shrink-0" />
-                          <span>Ganti Foto</span>
+                          <Upload className="h-3.5 w-3.5" />
+                          <span>Ganti</span>
                         </JellyButton>
                         <JellyButton
                           variant="glass"
                           onClick={handleClearPhoto}
-                          className="h-9 w-full whitespace-nowrap px-2.5 text-[11px] text-[#B42318] sm:w-auto sm:px-3.5 sm:text-xs"
+                          className="h-8 px-3 text-xs text-[#B42318]"
                         >
-                          <Trash2 className="h-3.5 w-3.5 shrink-0" />
-                          <span>Batalkan Foto</span>
+                          <Trash2 className="h-3.5 w-3.5" />
+                          <span>Batalkan</span>
                         </JellyButton>
                       </div>
                     </div>
                   </div>
                 ) : (
-                  <motion.button
-                    type="button"
-                    whileHover={{ scale: 1.005, y: -1 }}
-                    whileTap={{ scaleX: 1.012, scaleY: 0.988 }}
-                    transition={JELLY_SPRING}
+                  <div
+                    role="button"
+                    tabIndex={0}
                     onClick={() => fileInputRef.current?.click()}
-                    className={`liquid-subcard flex w-full cursor-pointer flex-col items-center justify-center gap-3 border-2 border-dashed px-5 py-9 text-center transition-all sm:px-6 sm:py-10 ${
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        fileInputRef.current?.click();
+                      }
+                    }}
+                    onDragOver={handleDragOver}
+                    onDragLeave={handleDragLeave}
+                    onDrop={handleDrop}
+                    className={`flex min-h-[190px] w-full cursor-pointer flex-col items-center justify-center gap-2.5 rounded-[20px] border-2 border-dashed p-5 text-center transition-all ${
                       isDragging
-                        ? "border-[#1E3A5F] bg-[#EEF4FB]/90 ring-4 ring-[#1E3A5F]/15"
-                        : "border-[#C7B6A2] hover:border-[#1E3A5F]"
+                        ? "border-[#1E3A5F] bg-[#EEF4FB]/90"
+                        : "border-[#C7B6A2] bg-white/60 hover:border-[#1E3A5F] hover:bg-white/85"
                     }`}
                   >
-                    <div className="jelly-btn-primary flex h-13 w-13 items-center justify-center rounded-full text-white">
-                      {isDragging ? (
-                        <Upload className="relative z-10 h-6 w-6" />
-                      ) : (
-                        <Camera className="relative z-10 h-6 w-6" />
-                      )}
+                    <div className="jelly-btn-primary flex h-12 w-12 items-center justify-center rounded-full text-white">
+                      <Camera className="relative z-10 h-5 w-5" />
                     </div>
-                    <div className="space-y-1">
+                    <div>
                       <p className="text-sm font-semibold text-[#1E1510]">
-                        {isDragging
-                          ? "Lepaskan Foto Kain Batik di Sini"
-                          : "Seret & Lepas Foto Kain, atau Ketuk untuk Pilih"}
+                        {isDragging ? "Lepaskan Foto di Sini" : "Ambil / Pilih Foto Kain"}
                       </p>
-                      <p className="mx-auto max-w-sm text-xs leading-relaxed text-[#5A4A3F]">
-                        Mendukung JPG, PNG, WebP · Bisa juga tempel langsung (Ctrl+V). Foto agak
-                        miring di meja tidak masalah—AI membantu meluruskan bidang kainnya.
+                      <p className="mt-0.5 text-xs text-[#5A4A3F]">
+                        Atau seret foto ke kotak ini · JPG/PNG/WebP
                       </p>
                     </div>
-                    <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5 text-[11px] font-semibold text-[#1E3A5F]">
-                      <span className="rounded-full border border-white/90 bg-white/80 px-3 py-1">
-                        Tarik & Lepas (Drag & Drop)
-                      </span>
-                      <span className="rounded-full border border-white/90 bg-white/80 px-3 py-1">
-                        Pilih File / Kamera
-                      </span>
-                    </div>
-                  </motion.button>
+                  </div>
                 )}
 
                 {dropError && (
-                  <p
-                    role="alert"
-                    className="mt-2.5 flex items-center gap-2 rounded-2xl border border-[#B42318]/25 bg-[#FEF3F2]/90 px-3.5 py-2 text-xs font-medium text-[#7A271A]"
-                  >
-                    <AlertTriangle className="h-4 w-4 shrink-0 text-[#B42318]" />
-                    <span>{dropError}</span>
-                  </p>
+                  <p className="mt-2 text-xs font-semibold text-[#B42318]">{dropError}</p>
                 )}
 
-                {/* Quick sample buttons for rapid live demo */}
-                <div className="mt-3 flex flex-col gap-2 rounded-2xl border border-white/75 bg-white/50 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
-                  <span className="text-xs font-medium text-[#5A4A3F]">
-                    Atau uji cepat pakai sampel lokal:
-                  </span>
-                  <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
-                    <JellyButton
-                      variant="glass"
-                      onClick={() => handleUseDemoSample("/samples/wahyu-tumurun.jpg", "")}
-                      className="h-9 w-full px-3.5 text-xs sm:w-auto"
+                {!rawImageUrl && (
+                  <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2 text-xs text-[#5A4A3F]">
+                    <span>Belum ada foto? Uji cepat:</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleUseDemoSample("/samples/sido-mukti-sogan.png", "Sido Mukti")
+                      }
+                      className="font-semibold text-[#9C5525] hover:underline"
                     >
                       Sampel Sogan
-                    </JellyButton>
-                    <JellyButton
-                      variant="glass"
+                    </button>
+                    <span>·</span>
+                    <button
+                      type="button"
                       onClick={() =>
-                        handleUseDemoSample("/samples/sido-mukti-indigo.jpg", "Sido Mukti Indigo")
+                        handleUseDemoSample("/samples/truntum-indigo.png", "Truntum Indigo")
                       }
-                      className="h-9 w-full px-3.5 text-xs sm:w-auto"
+                      className="font-semibold text-[#1E3A5F] hover:underline"
                     >
                       Sampel Indigo
-                    </JellyButton>
+                    </button>
                   </div>
-                </div>
+                )}
               </div>
 
-              {/* Group & Dimensions */}
+              {/* CORE INPUT 1: Ukuran Kain (Quick Presets) */}
+              <div>
+                <label className="block text-xs font-semibold text-[#5A4A3F]">
+                  1. Ukuran Kain
+                </label>
+                <div className="mt-2">
+                  <LiquidTabBar
+                    layoutId="unggahSizePreset"
+                    fullWidth
+                    activeId={sizePreset}
+                    onChange={handleSizePresetChange}
+                    tabs={[
+                      { id: "225", label: "225 × 115 cm", mobileLabel: "225 cm" },
+                      { id: "250", label: "250 × 115 cm", mobileLabel: "250 cm" },
+                      { id: "custom", label: "Ukuran Lain", mobileLabel: "Lainnya" },
+                    ]}
+                  />
+                </div>
+                {sizePreset === "custom" && (
+                  <div className="mt-2.5 grid grid-cols-2 gap-3">
+                    <div>
+                      <span className="text-[11px] text-[#5A4A3F]">Panjang (cm)</span>
+                      <input
+                        type="number"
+                        min={120}
+                        max={400}
+                        value={lengthCm}
+                        onChange={(e) => setLengthCm(Number(e.target.value) || 225)}
+                        className="font-mono-num mt-1 h-11 w-full rounded-2xl border border-white/90 bg-white/80 px-3 text-sm font-semibold text-[#1E1510] focus:border-[#1E3A5F] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <span className="text-[11px] text-[#5A4A3F]">Lebar (cm)</span>
+                      <input
+                        type="number"
+                        min={80}
+                        max={160}
+                        value={widthCm}
+                        onChange={(e) => setWidthCm(Number(e.target.value) || 115)}
+                        className="font-mono-num mt-1 h-11 w-full rounded-2xl border border-white/90 bg-white/80 px-3 text-sm font-semibold text-[#1E1510] focus:border-[#1E3A5F] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* CORE INPUT 2 & 3: Harga + Pewarna */}
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-semibold tracking-wide text-[#5A4A3F]">
-                    Kelompok Galeri (Sampel)
+                  <label className="block text-xs font-semibold text-[#5A4A3F]">
+                    2. Harga Kain (Rp)
                   </label>
-                  <select
-                    value={groupId}
-                    onChange={(e) => setGroupId(e.target.value)}
-                    className="mt-1.5 h-12 w-full rounded-2xl border border-white/90 bg-white/75 px-3.5 text-sm font-medium text-[#1E1510] shadow-inner backdrop-blur-md focus:border-[#1E3A5F] focus:outline-none"
-                  >
-                    {SAMPLE_ARTISAN_GROUPS.map((g) => (
-                      <option key={g.id} value={g.id}>
-                        {g.display_name} ({g.dusun})
-                      </option>
-                    ))}
-                  </select>
+                  <input
+                    type="number"
+                    step={25000}
+                    min={50000}
+                    value={priceIdr}
+                    onChange={(e) => setPriceIdr(Number(e.target.value) || 500000)}
+                    className="font-mono-num mt-1.5 h-11 w-full rounded-2xl border border-white/90 bg-white/80 px-3.5 text-sm font-semibold text-[#1E1510] focus:border-[#1E3A5F] focus:outline-none"
+                  />
                 </div>
-
                 <div>
-                  <label className="block text-xs font-semibold tracking-wide text-[#5A4A3F]">
-                    Jenis Pewarna
+                  <label className="block text-xs font-semibold text-[#5A4A3F]">
+                    3. Jenis Pewarna
                   </label>
                   <div className="mt-1.5">
                     <LiquidTabBar
@@ -538,87 +533,92 @@ export default function UnggahPage() {
                       activeId={dyeType}
                       onChange={setDyeType}
                       tabs={[
-                        { id: "alam", label: "Pewarna Alam" },
-                        { id: "sintetis", label: "Pewarna Sintetis" },
+                        { id: "alam", label: "Alam" },
+                        { id: "sintetis", label: "Sintetis" },
                       ]}
                     />
                   </div>
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold tracking-wide text-[#5A4A3F]">
-                  Ukuran Kain Lembaran (Preset Cepat)
-                </label>
-                <div className="mt-1.5 grid gap-2.5 sm:grid-cols-3">
-                  {DIMENSION_PRESETS.map((p) => {
-                    const active = lengthCm === p.length && widthCm === p.width;
-                    return (
-                      <motion.button
-                        key={p.label}
-                        type="button"
-                        whileHover={jellyPillProps.whileHover}
-                        whileTap={jellyPillProps.whileTap}
-                        transition={JELLY_SPRING}
-                        onClick={() => {
-                          setLengthCm(p.length);
-                          setWidthCm(p.width);
-                        }}
-                        className={`font-mono-num h-11 rounded-full px-3 text-xs font-semibold ${
-                          active ? "jelly-btn-sogan" : "jelly-btn-glass text-[#1E1510]"
+              {/* Collapsible Optional Settings */}
+              <div className="border-t border-[#E3D8CA]/75 pt-3">
+                <button
+                  type="button"
+                  onClick={() => setShowAdvanced((v) => !v)}
+                  className="flex w-full items-center justify-between text-xs font-semibold text-[#5A4A3F] hover:text-[#1E1510]"
+                >
+                  <span>Opsi Tambahan (Nama Motif, Kelompok &amp; Bot Telegram)</span>
+                  <ChevronDown
+                    className={`h-4 w-4 transition-transform ${showAdvanced ? "rotate-180" : ""}`}
+                  />
+                </button>
+
+                {showAdvanced && (
+                  <div className="mt-3 space-y-3">
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <label className="block text-[11px] font-semibold text-[#5A4A3F]">
+                          Nama Motif (Opsional)
+                        </label>
+                        <input
+                          type="text"
+                          value={motifHint}
+                          onChange={(e) => setMotifHint(e.target.value)}
+                          placeholder="Misal: Sido Mukti Sogan"
+                          className="mt-1 h-10 w-full rounded-xl border border-white/90 bg-white/80 px-3 text-xs text-[#1E1510] focus:border-[#1E3A5F] focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-[#5A4A3F]">
+                          Kelompok Galeri
+                        </label>
+                        <select
+                          value={groupId}
+                          onChange={(e) => setGroupId(e.target.value)}
+                          className="mt-1 h-10 w-full rounded-xl border border-white/90 bg-white/80 px-3 text-xs text-[#1E1510] focus:border-[#1E3A5F] focus:outline-none"
+                        >
+                          {SAMPLE_ARTISAN_GROUPS.map((g) => (
+                            <option key={g.id} value={g.id}>
+                              {g.display_name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="liquid-subcard flex items-center justify-between gap-2 px-3 py-2 text-[11px] text-[#5A4A3F]">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Send className="h-3.5 w-3.5 text-[#1E3A5F]" />
+                        Jalur alternatif: kirim foto kain langsung ke Bot Telegram Galeri.
+                      </span>
+                      <span
+                        className={`shrink-0 rounded-full px-2 py-0.5 font-semibold ${
+                          tgBotReady ? "jelly-badge-mint" : "jelly-badge-sogan"
                         }`}
                       >
-                        <span className="relative z-10">{p.label}</span>
-                      </motion.button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-semibold tracking-wide text-[#5A4A3F]">
-                    Harga Kain (Rp)
-                  </label>
-                  <input
-                    type="number"
-                    min={50000}
-                    step={25000}
-                    value={priceIdr}
-                    onChange={(e) => setPriceIdr(Number(e.target.value) || 0)}
-                    className="font-mono-num mt-1.5 h-12 w-full rounded-2xl border border-white/90 bg-white/75 px-3.5 text-sm font-semibold text-[#1E1510] shadow-inner backdrop-blur-md focus:border-[#1E3A5F] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold tracking-wide text-[#5A4A3F]">
-                    Nama Motif (Opsional — isi jika tahu pakem)
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Kosongkan bila ingin konfirmasi nanti"
-                    value={motifHint}
-                    onChange={(e) => setMotifHint(e.target.value)}
-                    className="mt-1.5 h-12 w-full rounded-2xl border border-white/90 bg-white/75 px-3.5 text-sm text-[#1E1510] shadow-inner backdrop-blur-md focus:border-[#1E3A5F] focus:outline-none"
-                  />
-                </div>
+                        {tgBotReady ? "Aktif" : "Siap"}
+                      </span>
+                    </div>
+                  </div>
+                )}
               </div>
 
               <JellyButton
                 type="submit"
                 variant="primary"
                 disabled={!rawImageUrl || isAnalyzing}
-                className="min-h-[52px] w-full py-3 text-sm"
+                className="min-h-[48px] w-full text-sm"
               >
                 {isAnalyzing ? (
                   <>
-                    <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
-                    <span>AI Sedang Memeriksa &amp; Meluruskan Kain...</span>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Memeriksa &amp; Merapikan Foto...</span>
                   </>
                 ) : (
                   <>
-                    <Sparkles className="h-4 w-4 shrink-0" />
-                    <span>Proses Foto &amp; Lanjut ke Layar Pemeriksaan</span>
+                    <Sparkles className="h-4 w-4" />
+                    <span>Periksa Foto &amp; Lanjut</span>
                   </>
                 )}
               </JellyButton>
@@ -626,153 +626,129 @@ export default function UnggahPage() {
           </form>
         )}
 
-        {/* STATE 1B: ACTIONABLE QUALITY REJECTION / API DIAGNOSTIC */}
+        {/* REJECTED PHOTO GUARDRAIL */}
         {step === "rejected" && analysis && (
-          <SystemAlertCard
-            code={
-              analysis.error_code === "AI_RATE_LIMITED"
-                ? "AI_QUOTA_EXCEEDED"
-                : analysis.error_code || "INVALID_PAYLOAD"
-            }
-            customExplanation={analysis.message_id}
-            customTips={analysis.tips_id}
-            actions={[
-              {
-                label: "Unggah / Foto Ulang Sekarang",
-                variant: "primary",
-                onClick: () => setStep("input"),
-              },
-              {
-                label: "Coba Analisis Ulang",
-                onClick: () => {
-                  setStep("input");
-                  setTimeout(() => runAnalysis(), 50);
+          <div className="space-y-4">
+            <SystemAlertCard
+              code={analysis.error_code ?? "INVALID_PAYLOAD"}
+              customExplanation={analysis.message_id}
+              actions={[
+                {
+                  label: "Coba Lagi",
+                  variant: "primary",
+                  onClick: () => runAnalysis(),
+                  disabled: isAnalyzing,
                 },
-                disabled: !rawImageUrl || isAnalyzing,
-              },
-              {
-                label: "Pakai Sampel Sogan (Uji Cepat)",
-                onClick: async () => {
-                  await handleUseDemoSample("/samples/wahyu-tumurun.jpg", "");
-                  setStep("input");
+                {
+                  label: "Ganti Foto Kain",
+                  onClick: () => setStep("input"),
                 },
-              },
-            ]}
-          />
+                {
+                  label: "Pakai Sampel Sogan",
+                  onClick: async () => {
+                    await handleUseDemoSample("/samples/sido-mukti-sogan.png", "Sido Mukti");
+                    setStep("input");
+                  },
+                },
+              ]}
+            />
+          </div>
         )}
 
-        {/* STATE 1C: MANDATORY HUMAN-IN-THE-LOOP REVIEW (Step 04 Thomas Tatag) */}
-        {step === "review" && analysis?.geometry && analysis?.curation && (
-          <div className="liquid-glass p-5 sm:p-7">
-            <div className="relative z-10 space-y-6">
+        {/* STEP 2: SIMPLE HUMAN APPROVAL (ANTI-HALLUCINATION PAKEM) */}
+        {step === "review" && analysis?.curation && (
+          <div className="liquid-glass space-y-5 p-5 sm:p-7">
+            <div className="relative z-10 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 className="font-editorial text-2xl font-semibold text-[#1E1510]">
-                    Pemeriksaan & Kesepakatan Galeri
-                  </h2>
-                  <p className="mt-0.5 text-sm text-[#5A4A3F]">
-                    Periksa hasil potongan tekstur dan nama motif sebelum QR diterbitkan ke pembeli.
-                  </p>
-                </div>
-                {analysis.used_fallback && (
-                  <span className="jelly-badge-amber rounded-full px-3 py-1 text-xs font-semibold">
-                    Mode Sampel Lokal (GEMINI_API_KEY belum diisi)
-                  </span>
-                )}
+                <h2 className="font-editorial text-2xl font-semibold text-[#1E1510]">
+                  Periksa Sebelum Terbit
+                </h2>
+                <span className="jelly-badge-mint inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold">
+                  <CheckCircle2 className="h-3.5 w-3.5" /> Foto Siap 3D
+                </span>
               </div>
 
-              {/* Side-by-Side Comparison: Raw with 4 corners vs Dewarped clean texture */}
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="liquid-subcard p-3">
-                  <p className="mb-2 text-xs font-semibold text-[#5A4A3F]">
-                    Foto Asli + 4 Sudut Deteksi AI
-                  </p>
-                  <div className="relative aspect-square overflow-hidden rounded-2xl border border-white/80 bg-white">
-                    <img
-                      src={rawImageUrl}
-                      alt="Foto asli"
-                      className="h-full w-full object-contain"
-                    />
-                    <svg
-                      viewBox="0 0 100 100"
-                      preserveAspectRatio="none"
-                      className="pointer-events-none absolute inset-0 h-full w-full"
-                    >
-                      <polygon
-                        points={analysis.geometry.corners_norm
-                          .map(([x, y]) => `${x * 100},${y * 100}`)
-                          .join(" ")}
-                        fill="rgba(31, 122, 76, 0.14)"
-                        stroke="#1F7A4C"
-                        strokeWidth="1.5"
-                      />
-                    </svg>
-                  </div>
-                </div>
-
-                <div className="liquid-subcard p-3">
-                  <p className="mb-2 text-xs font-semibold text-[#1F7A4C]">
-                    Tekstur Lurus Siap Pasang ke Baju 3D
-                  </p>
-                  <div className="aspect-square overflow-hidden rounded-2xl border border-white/80 bg-white">
-                    <img
-                      src={dewarpedUrl}
-                      alt="Tekstur hasil dewarp"
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Anti-Hallucination Pakem Confirmation Notice */}
-              {analysis.curation.confirmation_notice_id && (
-                <div className="jelly-badge-amber flex items-start gap-3 rounded-2xl p-4">
-                  <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#B4690E]" />
-                  <div className="text-xs leading-relaxed">
-                    <p className="font-bold">Guardrail Anti-Halusinasi Pakem Batik</p>
-                    <p className="mt-0.5">{analysis.curation.confirmation_notice_id}</p>
-                  </div>
-                </div>
-              )}
-
-              {/* Editable Fields */}
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold tracking-wide text-[#5A4A3F]">
-                    Nama Motif (Diverifikasi Pembatik / Admin)
-                  </label>
-                  <input
-                    type="text"
-                    value={verifiedMotifName}
-                    onChange={(e) => setVerifiedMotifName(e.target.value)}
-                    className="mt-1.5 h-12 w-full rounded-2xl border border-white/90 bg-white/80 px-3.5 text-sm font-semibold text-[#1E1510] shadow-inner backdrop-blur-md focus:border-[#1E3A5F] focus:outline-none"
+              {/* Clean Preview */}
+              <div className="grid grid-cols-2 gap-3">
+                <div className="liquid-subcard p-2">
+                  <p className="mb-1 text-[11px] font-medium text-[#5A4A3F]">Foto Asli</p>
+                  <img
+                    src={rawImageUrl}
+                    alt="Foto asli"
+                    className="aspect-square w-full rounded-xl object-cover"
                   />
                 </div>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="block text-xs font-semibold tracking-wide text-[#5A4A3F]">
-                      Kartu Cerita (Bahasa Indonesia)
-                    </label>
-                    <textarea
-                      rows={4}
-                      value={verifiedStoryId}
-                      onChange={(e) => setVerifiedStoryId(e.target.value)}
-                      className="mt-1.5 w-full rounded-2xl border border-white/90 bg-white/80 p-3 text-xs leading-relaxed text-[#1E1510] shadow-inner backdrop-blur-md focus:border-[#1E3A5F] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold tracking-wide text-[#5A4A3F]">
-                      Story Card (English — untuk Wisatawan)
-                    </label>
-                    <textarea
-                      rows={4}
-                      value={verifiedStoryEn}
-                      onChange={(e) => setVerifiedStoryEn(e.target.value)}
-                      className="mt-1.5 w-full rounded-2xl border border-white/90 bg-white/80 p-3 text-xs leading-relaxed text-[#1E1510] shadow-inner backdrop-blur-md focus:border-[#1E3A5F] focus:outline-none"
-                    />
-                  </div>
+                <div className="liquid-subcard p-2">
+                  <p className="mb-1 text-[11px] font-semibold text-[#1F7A4C]">
+                    Tekstur 3D Rapi
+                  </p>
+                  <img
+                    src={dewarpedUrl || rawImageUrl}
+                    alt="Tekstur 3D"
+                    className="aspect-square w-full rounded-xl object-cover"
+                  />
                 </div>
+              </div>
+
+              {/* Motif Name Confirmation (Guardrail) */}
+              <div>
+                <label className="block text-xs font-semibold text-[#5A4A3F]">
+                  Nama Motif (Konfirmasi Pengrajin)
+                </label>
+                {analysis.curation.motif_status === "needs_artisan_confirmation" && (
+                  <p className="mt-1 flex items-center gap-1.5 text-xs text-[#9C5525]">
+                    <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                    AI tidak menebak nama pakem keraton — silakan isi/koreksi nama motif aslinya.
+                  </p>
+                )}
+                <input
+                  type="text"
+                  value={verifiedMotifName}
+                  onChange={(e) => setVerifiedMotifName(e.target.value)}
+                  className="mt-1.5 h-11 w-full rounded-2xl border border-white/90 bg-white/85 px-3.5 text-sm font-semibold text-[#1E1510] focus:border-[#1E3A5F] focus:outline-none"
+                />
+              </div>
+
+              {/* Collapsible Story Editor (Auto-filled ID & EN) */}
+              <div className="liquid-subcard p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-semibold text-[#1E1510]">
+                    Kartu Cerita Otomatis (Indonesia &amp; English)
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setShowStoryEditor((v) => !v)}
+                    className="text-xs font-semibold text-[#1E3A5F] hover:underline"
+                  >
+                    {showStoryEditor ? "Sembunyikan" : "Ubah Teks"}
+                  </button>
+                </div>
+                {!showStoryEditor ? (
+                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#5A4A3F]">
+                    {verifiedStoryId}
+                  </p>
+                ) : (
+                  <div className="mt-3 space-y-2.5">
+                    <div>
+                      <span className="text-[11px] font-semibold text-[#5A4A3F]">Indonesia</span>
+                      <textarea
+                        rows={3}
+                        value={verifiedStoryId}
+                        onChange={(e) => setVerifiedStoryId(e.target.value)}
+                        className="mt-1 w-full rounded-xl border border-white/90 bg-white/85 p-2.5 text-xs text-[#1E1510] focus:border-[#1E3A5F] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <span className="text-[11px] font-semibold text-[#5A4A3F]">English</span>
+                      <textarea
+                        rows={3}
+                        value={verifiedStoryEn}
+                        onChange={(e) => setVerifiedStoryEn(e.target.value)}
+                        className="mt-1 w-full rounded-xl border border-white/90 bg-white/85 p-2.5 text-xs text-[#1E1510] focus:border-[#1E3A5F] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
 
               {publishError && (
@@ -785,94 +761,102 @@ export default function UnggahPage() {
                       label: "Coba Terbitkan Ulang",
                       variant: "primary",
                       onClick: handleApproveAndPublish,
-                      disabled: isPublishing,
                     },
                   ]}
                 />
               )}
 
-              <div className="grid gap-2.5 sm:flex sm:items-center sm:gap-3">
+              <div className="flex flex-col-reverse gap-2.5 sm:flex-row">
                 <JellyButton
                   variant="glass"
                   onClick={() => setStep("input")}
-                  className="min-h-[48px] w-full px-5 py-2.5 text-sm sm:w-auto"
+                  className="min-h-[46px] sm:w-auto"
                 >
-                  Kembali Ubah Foto
+                  <RefreshCw className="h-4 w-4" />
+                  <span>Ganti Foto</span>
                 </JellyButton>
                 <JellyButton
                   variant="primary"
                   disabled={isPublishing}
                   onClick={handleApproveAndPublish}
-                  className="min-h-[48px] w-full py-2.5 text-sm sm:flex-1"
+                  className="min-h-[46px] flex-1 text-sm"
                 >
                   {isPublishing ? (
-                    <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>Menyimpan &amp; Membuat QR...</span>
+                    </>
                   ) : (
-                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                    <>
+                      <Check className="h-4 w-4" />
+                      <span>Setujui &amp; Buat QR 3D</span>
+                    </>
                   )}
-                  <span>Benar, Setujui &amp; Terbitkan QR + Link WA</span>
                 </JellyButton>
               </div>
             </div>
           </div>
         )}
 
-        {/* STATE 1D: PUBLISHED + PRINTABLE GALLERY QR TAG */}
+        {/* STEP 3: PUBLISHED QR & SHARE LINK */}
         {step === "published" && publishedFabric && (
-          <div className="liquid-glass p-6 text-center sm:p-8">
-            <div className="relative z-10 space-y-6">
-              <div className="jelly-badge-mint mx-auto flex h-13 w-13 items-center justify-center rounded-full">
-                <QrCode className="h-6 w-6" />
+          <div className="liquid-glass space-y-5 p-6 text-center sm:p-8">
+            <div className="relative z-10 space-y-5">
+              <div className="mx-auto inline-flex items-center gap-1.5 rounded-full bg-[#ECFDF3] px-3.5 py-1 text-xs font-semibold text-[#1F7A4C]">
+                <CheckCircle2 className="h-4 w-4" />
+                Kain Siap Dicoba di HP Mana Pun
               </div>
+
               <div>
-                <p className="font-mono-num text-xs font-bold tracking-wide text-[#1F7A4C]">
-                  Kain Berhasil Diterbitkan · {publishedFabric.code}
-                </p>
-                <h2 className="font-editorial mt-1 text-2xl font-semibold text-[#1E1510]">
+                <h2 className="font-editorial text-2xl font-semibold text-[#1E1510]">
                   {publishedFabric.motif_name}
                 </h2>
-                <p className="mt-1 text-sm text-[#5A4A3F]">
-                  Tempelkan QR ini di gantungan kain galeri atau kirim tautannya lewat WhatsApp.
+                <p className="font-mono-num mt-1 text-xs text-[#5A4A3F]">
+                  {publishedFabric.length_cm}×{publishedFabric.width_cm} cm · {publishedFabric.code}
                 </p>
               </div>
 
               {qrDataUrl && (
-                <div className="liquid-subcard mx-auto inline-flex flex-col items-center p-5">
+                <div className="mx-auto inline-block rounded-3xl border border-white bg-white p-3.5 shadow-sm">
                   <img
                     src={qrDataUrl}
                     alt="QR Code Kain"
-                    className="h-48 w-48 rounded-2xl bg-white p-2 shadow-sm"
+                    className="h-52 w-52 sm:h-56 sm:w-56"
                   />
-                  <p className="mt-2.5 text-xs font-bold text-[#1E1510]">
-                    SCAN UNTUK COBA BAJU 3D
-                  </p>
-                  <p className="font-mono-num text-[11px] text-[#5A4A3F]">
-                    {publishedFabric.length_cm}×{publishedFabric.width_cm} cm ·{" "}
-                    {publishedFabric.group_name}
-                  </p>
                 </div>
               )}
 
-              <div className="grid gap-2.5 sm:grid-cols-2 sm:gap-3">
+              <p className="mx-auto max-w-sm text-xs leading-relaxed text-[#5A4A3F]">
+                Tempel QR ini di rak Gazebo untuk tamu offline, atau kirim tautannya ke pembeli WA.
+              </p>
+
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                <JellyButton
+                  variant="glass"
+                  onClick={handleDownloadQr}
+                  className="min-h-[44px] w-full text-xs"
+                >
+                  <Download className="h-4 w-4" />
+                  <span>Unduh Gambar QR</span>
+                </JellyButton>
                 <JellyButton
                   variant="glass"
                   onClick={handleCopyLink}
-                  className="min-h-[48px] w-full py-2.5 text-sm"
+                  className="min-h-[44px] w-full text-xs"
                 >
-                  {copied ? (
-                    <Check className="h-4 w-4 shrink-0 text-[#1F7A4C]" />
-                  ) : (
-                    <Copy className="h-4 w-4 shrink-0" />
-                  )}
-                  <span>{copied ? "Link Disalin!" : "Salin Link untuk WhatsApp"}</span>
+                  {copied ? <Check className="h-4 w-4 text-[#1F7A4C]" /> : <Copy className="h-4 w-4" />}
+                  <span>{copied ? "Link Tersalin!" : "Salin Link untuk WA"}</span>
                 </JellyButton>
+              </div>
+
+              <div className="flex flex-col gap-2.5 pt-1 sm:flex-row">
                 <Link
                   href={`/reka/${publishedFabric.id}`}
-                  className="jelly-btn-primary jelly-interactive inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-center text-sm font-semibold"
+                  className="jelly-btn-primary jelly-interactive inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold"
                 >
-                  <span className="relative z-10 inline-flex items-center justify-center gap-2">
+                  <span className="relative z-10 inline-flex items-center gap-2">
                     Buka Pratinjau Baju 3D
-                    <ArrowRight className="h-4 w-4 shrink-0" />
+                    <ArrowRight className="h-4 w-4" />
                   </span>
                 </Link>
               </div>
