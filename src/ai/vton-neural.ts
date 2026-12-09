@@ -378,7 +378,7 @@ export async function runNeuralVton(req: NeuralVtonRequest): Promise<NeuralVtonR
         ? ["ootd", "idm_vton", "leffa"]
         : pref === "idm_vton"
           ? ["idm_vton", "leffa", "ootd"]
-          : req.modelType === "tunik_dress" && hfToken
+          : req.modelType === "tunik_dress"
             ? ["leffa", "ootd", "idm_vton"]
             : ["idm_vton", "leffa", "ootd"];
 

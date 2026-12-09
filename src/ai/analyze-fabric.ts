@@ -2,7 +2,12 @@ import fs from "fs";
 import path from "path";
 import { Type } from "@google/genai";
 import type { DyeType, FabricAnalysisResponse } from "@/core/types";
-import { getGeminiClient, getVisionModel, hasGeminiApiKey } from "./gemini-client";
+import {
+  getGeminiClient,
+  getVisionModelFallbackChain,
+  hasGeminiApiKey,
+  supportsLegacySamplingParams,
+} from "./gemini-client";
 import { applyFabricGuardrails, type RawGeminiFabricPayload } from "./guardrails";
 
 export interface AnalyzeFabricInput {
@@ -155,14 +160,7 @@ export async function analyzeFabricWithGemini(
   const ai = getGeminiClient();
 
   // Resilient multi-model fallback chain bounded well inside Vercel's 60s limit
-  const allCandidates = Array.from(
-    new Set([
-      getVisionModel(),
-      "gemini-2.5-flash",
-      "gemini-2.0-flash",
-      "gemini-2.5-pro",
-    ])
-  );
+  const allCandidates = getVisionModelFallbackChain();
   const overallDeadline = Date.now() + 38_000;
   let lastErr: unknown;
 
@@ -177,6 +175,18 @@ export async function analyzeFabricWithGemini(
       if (remaining < 4_000) break;
 
       try {
+        const config: {
+          responseMimeType: string;
+          responseSchema: typeof FABRIC_RESPONSE_SCHEMA;
+          temperature?: number;
+        } = {
+          responseMimeType: "application/json",
+          responseSchema: FABRIC_RESPONSE_SCHEMA,
+        };
+        if (supportsLegacySamplingParams(model)) {
+          config.temperature = version === "v2" ? 0.15 : 0.6;
+        }
+
         const response = await withTimeout(
           ai.models.generateContent({
             model,
@@ -194,11 +204,7 @@ export async function analyzeFabricWithGemini(
                 ],
               },
             ],
-            config: {
-              temperature: version === "v2" ? 0.15 : 0.6,
-              responseMimeType: "application/json",
-              responseSchema: FABRIC_RESPONSE_SCHEMA,
-            },
+            config,
           }),
           Math.min(14_000, remaining - 1_000),
           model

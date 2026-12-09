@@ -818,7 +818,20 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                         </span>
                       )}
                     </span>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
+                      <JellyButton
+                        variant="glass"
+                        disabled={tryOnLoading}
+                        onClick={() =>
+                          handleRunTryOn(
+                            /leffa/i.test(tryOnResult.modelUsed || "") ? "idm_vton" : "leffa"
+                          )
+                        }
+                        className="h-8 px-3 text-xs"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" />
+                        <span>Coba Engine Lain</span>
+                      </JellyButton>
                       <JellyButton
                         variant="glass"
                         onClick={() => tryOnInputRef.current?.click()}

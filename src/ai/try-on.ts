@@ -9,8 +9,9 @@ import { getFabricById } from "@/lib/storage";
 import {
   getGeminiClient,
   getTryOnModel,
-  getVisionModel,
+  getVisionModelFallbackChain,
   hasGeminiApiKey,
+  supportsLegacySamplingParams,
 } from "./gemini-client";
 import { runNeuralVton, type NeuralVtonEnginePreference } from "./vton-neural";
 
@@ -220,9 +221,7 @@ async function runVisionPoseFitting(
       parts.push({ inlineData: { mimeType: fabricTex.mimeType, data: fabricTex.base64 } });
     }
 
-    const allVisionModels = Array.from(
-      new Set([getVisionModel(), "gemini-2.5-flash", "gemini-2.0-flash"])
-    );
+    const allVisionModels = getVisionModelFallbackChain();
     const now = Date.now();
     const healthyModels = allVisionModels.filter((m) => (poseModelCooldown[m] ?? 0) <= now);
     const visionModels = healthyModels.length > 0 ? healthyModels : allVisionModels;
@@ -232,6 +231,18 @@ async function runVisionPoseFitting(
       const rem = poseDeadline - Date.now();
       if (rem < 3_000) break;
       try {
+        const poseConfig: {
+          responseMimeType: string;
+          responseSchema: typeof POSE_LANDMARK_SCHEMA;
+          temperature?: number;
+        } = {
+          responseMimeType: "application/json",
+          responseSchema: POSE_LANDMARK_SCHEMA,
+        };
+        if (supportsLegacySamplingParams(vm)) {
+          poseConfig.temperature = 0.15;
+        }
+
         const resp = await new Promise<Awaited<ReturnType<typeof ai.models.generateContent>>>(
           (resolve, reject) => {
             const t = setTimeout(
@@ -242,11 +253,7 @@ async function runVisionPoseFitting(
               .generateContent({
                 model: vm,
                 contents: [{ role: "user", parts }],
-                config: {
-                  temperature: 0.15,
-                  responseMimeType: "application/json",
-                  responseSchema: POSE_LANDMARK_SCHEMA,
-                },
+                config: poseConfig,
               })
               .then(
                 (v) => {
@@ -475,11 +482,23 @@ export async function runEphemeralTryOn(input: TryOnInput): Promise<TryOnResult>
     }
 
     const ai = getGeminiClient();
-    const imageModels = Array.from(new Set([getTryOnModel(), "gemini-2.5-flash-image"]));
+    const imageModels = Array.from(new Set([getTryOnModel(), "gemini-3.1-flash-image"]));
 
     for (const modelName of imageModels) {
       if (Date.now() - started > 44_000) break;
       try {
+        const imgConfig: {
+          responseModalities: string[];
+          imageConfig: { aspectRatio: string };
+          temperature?: number;
+        } = {
+          responseModalities: ["TEXT", "IMAGE"],
+          imageConfig: { aspectRatio: "3:4" },
+        };
+        if (supportsLegacySamplingParams(modelName)) {
+          imgConfig.temperature = 0.35;
+        }
+
         const response = await new Promise<Awaited<ReturnType<typeof ai.models.generateContent>>>(
           (resolve, reject) => {
             const t = setTimeout(() => reject(new Error("TIMEOUT_IMAGE_GEN")), 11_000);
@@ -487,11 +506,7 @@ export async function runEphemeralTryOn(input: TryOnInput): Promise<TryOnResult>
               .generateContent({
                 model: modelName,
                 contents: [{ role: "user", parts: neuralParts }],
-                config: {
-                  responseModalities: ["TEXT", "IMAGE"],
-                  temperature: 0.35,
-                  imageConfig: { aspectRatio: "3:4" },
-                },
+                config: imgConfig,
               })
               .then(
                 (v) => {
