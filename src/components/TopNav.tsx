@@ -8,6 +8,7 @@ import {
   Activity,
   AlertCircle,
   AlertTriangle,
+  BookOpen,
   Camera,
   CheckCircle2,
   Grid,
@@ -122,6 +123,7 @@ export function TopNav() {
 
             <Link
               href="/"
+              title="Galeri Kain Wukirsari"
               className={`jelly-interactive inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full text-sm font-medium transition-colors sm:h-10 sm:w-auto sm:px-3.5 ${
                 pathname === "/"
                   ? "jelly-btn-glass text-[#1E1510]"
@@ -130,6 +132,19 @@ export function TopNav() {
             >
               <Grid className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">Galeri</span>
+            </Link>
+
+            <Link
+              href="/studi-kasus"
+              title="Studi Kasus Wukirsari, Alur Jual & Data Primer"
+              className={`jelly-interactive inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full text-sm font-medium transition-colors sm:h-10 sm:w-auto sm:px-3.5 ${
+                pathname === "/studi-kasus"
+                  ? "jelly-btn-glass text-[#1E1510]"
+                  : "text-[#5A4A3F] hover:bg-white/60 hover:text-[#1E1510]"
+              }`}
+            >
+              <BookOpen className="h-4 w-4 shrink-0" />
+              <span className="hidden md:inline">Studi Kasus</span>
             </Link>
 
             <Link

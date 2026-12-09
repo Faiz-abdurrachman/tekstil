@@ -26,10 +26,13 @@ export default function HomePage() {
         <section className="liquid-glass p-6 sm:p-8">
           <div className="relative z-10 grid gap-7 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-8">
-              <p className="jelly-badge-sogan inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-semibold tracking-wide">
+              <Link
+                href="/studi-kasus"
+                className="jelly-badge-sogan jelly-interactive inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-semibold tracking-wide"
+              >
                 <Sparkles className="h-3.5 w-3.5 shrink-0" />
-                Studi Kasus Kalurahan Wukirsari · Kampung Batik Giriloyo, Bantul
-              </p>
+                Studi Kasus Kalurahan Wukirsari · Kampung Batik Giriloyo, Bantul →
+              </Link>
               <h1 className="font-editorial mt-4 text-3xl font-semibold leading-[1.15] tracking-tight text-[#1E1510] sm:text-5xl">
                 Coba kain batik tulis jadi baju 3D sebelum dipotong dan dibeli.
               </h1>
