@@ -8,7 +8,9 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Compass,
+  ExternalLink,
   Landmark,
+  MapPin,
   MessageSquare,
   Ruler,
   Scissors,
@@ -294,6 +296,13 @@ export default function StudiKasusPage() {
                 4. Kamus Istilah Batik
               </a>
               <a
+                href="#lokasi-maps"
+                className="jelly-btn-glass inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-[#1E3A5F]"
+              >
+                <MapPin className="h-3.5 w-3.5" />
+                Google Maps Lokasi
+              </a>
+              <a
                 href="#template-wa"
                 className="jelly-btn-sogan inline-flex min-h-[38px] items-center rounded-full px-4 text-xs font-semibold"
               >
@@ -306,6 +315,113 @@ export default function StudiKasusPage() {
                 5. Matriks Data Primer &amp; Pertanyaan Wajib
               </a>
             </div>
+          </div>
+        </section>
+
+        {/* PUBLIC GOOGLE MAPS LOCATIONS (RULE 04 SAFE — PUBLIC LANDMARKS ONLY) */}
+        <section id="lokasi-maps" className="scroll-mt-20 space-y-4">
+          <div className="flex items-center gap-2.5">
+            <div className="jelly-badge-indigo flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl">
+              <MapPin className="h-4.5 w-4.5" />
+            </div>
+            <div>
+              <h2 className="font-editorial text-2xl font-semibold text-[#1E1510]">
+                Peta Lokasi Lapangan (Google Maps)
+              </h2>
+              <p className="text-xs text-[#5A4A3F]">
+                ±13 km selatan Kota Yogyakarta (~30–40 menit) · Jam buka Gazebo Wisata 08.00–16.00 WIB
+              </p>
+            </div>
+          </div>
+
+          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=Kampung+Batik+Tulis+Giriloyo+Karang+Kulon+Wukirsari+Bantul"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="liquid-glass jelly-card-hover flex flex-col justify-between p-4"
+            >
+              <div>
+                <span className="jelly-badge-indigo inline-flex rounded-full px-2.5 py-0.5 text-[10.5px] font-bold">
+                  Titik 1 · Wajib
+                </span>
+                <h3 className="font-editorial mt-2 text-base font-semibold text-[#1E1510]">
+                  Gazebo &amp; Galeri Giriloyo
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-[#5A4A3F]">
+                  Jl. Imogiri Timur KM 14, Dusun Karang Kulon, Wukirsari, Bantul (08.00–16.00 WIB).
+                </p>
+              </div>
+              <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3A5F]">
+                Buka Google Maps <ExternalLink className="h-3.5 w-3.5" />
+              </span>
+            </a>
+
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=Penjahit+Wukirsari+Imogiri+Bantul"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="liquid-glass jelly-card-hover flex flex-col justify-between p-4"
+            >
+              <div>
+                <span className="jelly-badge-sogan inline-flex rounded-full px-2.5 py-0.5 text-[10.5px] font-bold">
+                  Titik 2 · Wajib
+                </span>
+                <h3 className="font-editorial mt-2 text-base font-semibold text-[#1E1510]">
+                  Penjahit Lokal Wukirsari
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-[#5A4A3F]">
+                  Cari sekitar Karang Kulon / Imogiri atau minta rekomendasi langsung dari ibu galeri.
+                </p>
+              </div>
+              <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#9C5525]">
+                Cari di Google Maps <ExternalLink className="h-3.5 w-3.5" />
+              </span>
+            </a>
+
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=Kantor+Kalurahan+Wukirsari+Imogiri+Bantul"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="liquid-glass jelly-card-hover flex flex-col justify-between p-4"
+            >
+              <div>
+                <span className="jelly-badge-mint inline-flex rounded-full px-2.5 py-0.5 text-[10.5px] font-bold">
+                  Titik 3 · Opsional
+                </span>
+                <h3 className="font-editorial mt-2 text-base font-semibold text-[#1E1510]">
+                  Kantor Kalurahan Wukirsari
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-[#5A4A3F]">
+                  Dusun Nogosari I, Wukirsari (±5 menit dari Karang Kulon, hari kerja 08.30–14.00).
+                </p>
+              </div>
+              <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1F7A4C]">
+                Buka Google Maps <ExternalLink className="h-3.5 w-3.5" />
+              </span>
+            </a>
+
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=BUMDes+Wukir+Raya+Wukirsari+Bantul"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="liquid-glass jelly-card-hover flex flex-col justify-between p-4"
+            >
+              <div>
+                <span className="jelly-badge-mint inline-flex rounded-full px-2.5 py-0.5 text-[10.5px] font-bold">
+                  Titik 3b · Opsional
+                </span>
+                <h3 className="font-editorial mt-2 text-base font-semibold text-[#1E1510]">
+                  BUMDes Wukir Raya
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-[#5A4A3F]">
+                  Nogosari I, Wukirsari (3 unit usaha desa · potensi mitra pilot berkelanjutan).
+                </p>
+              </div>
+              <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1F7A4C]">
+                Buka Google Maps <ExternalLink className="h-3.5 w-3.5" />
+              </span>
+            </a>
           </div>
         </section>
 
