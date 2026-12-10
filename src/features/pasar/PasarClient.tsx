@@ -4,6 +4,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { ArrowLeft, Check, Copy, Download, Sparkles } from "lucide-react";
+import { TopNav } from "@/components/TopNav";
+import { KawungCornerWatermark } from "@/components/ui/BatikOrnaments";
 import type { FabricItem } from "@/core/types";
 import { buildMarketingKit, formatRupiah, motifDisplayName } from "@/core/marketing-templates";
 
@@ -296,28 +298,46 @@ export function PasarClient({ fabric }: { fabric: FabricItem }) {
   ];
 
   return (
-    <div className="min-h-screen">
-      <main className="mx-auto max-w-3xl px-4 py-8">
+    <div className="relative min-h-screen">
+      <TopNav />
+      <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
         <Link
           href={`/reka/${fabric.id}`}
-          className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-[#5A4A3F]"
+          className="mb-5 inline-flex items-center gap-2 text-xs font-semibold text-[#5C4E44] transition-colors hover:text-[#1D1612]"
         >
-          <ArrowLeft className="h-4 w-4" /> Kembali ke pratinjau 3D
+          <ArrowLeft className="h-4 w-4" /> Kembali ke Studio 3D
         </Link>
 
-        <header className="liquid-glass mb-6 p-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#A97C50]">
-            Asisten Jualan · {fabric.code}
-          </p>
-          <h1 className="font-editorial mt-2 text-2xl font-semibold text-[#1E1510]">{motif}</h1>
-          <p className="mt-1 text-sm text-[#5A4A3F]">
-            {dims} · {dye} · {price}
-          </p>
+        <header className="liquid-glass relative mb-6 overflow-hidden p-6 sm:p-7">
+          <KawungCornerWatermark
+            className="absolute -right-6 -bottom-6 h-44 w-44"
+            opacity={0.11}
+          />
+          <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-mono-num text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#8B4A1E]">
+                Asisten Jualan · {fabric.code}
+              </p>
+              <h1 className="font-editorial mt-1.5 text-3xl font-semibold text-[#1D1612] sm:text-4xl">
+                {motif}
+              </h1>
+              <p className="font-mono-num mt-1 text-xs text-[#5C4E44]">
+                {dims} · {dye} · <strong className="text-[#1D1612]">{price}</strong>
+              </p>
+            </div>
+            <img
+              src={fabric.texture_image_url}
+              alt={motif}
+              className="h-16 w-16 shrink-0 rounded-2xl border border-[#C5A059]/45 object-cover shadow-xs"
+            />
+          </div>
         </header>
 
         <section className="liquid-glass mb-6 p-6">
-          <h2 className="font-editorial text-lg font-semibold text-[#1E1510]">Kartu Gambar Siap-Post</h2>
-          <p className="mt-1 text-sm text-[#5A4A3F]">
+          <h2 className="font-editorial text-2xl font-semibold text-[#1D1612]">
+            Kartu Gambar Siap-Post
+          </h2>
+          <p className="mt-1 text-sm text-[#5C4E44]">
             Motif 100% dari foto asli kain. Unduh, lalu posting langsung ke Instagram/Shopee/WhatsApp.
           </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">

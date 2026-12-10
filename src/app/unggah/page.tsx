@@ -21,6 +21,7 @@ import {
   Upload,
 } from "lucide-react";
 import { TopNav } from "@/components/TopNav";
+import { KawungCornerWatermark } from "@/components/ui/BatikOrnaments";
 import { JellyButton, LiquidTabBar } from "@/components/ui/LiquidPrimitives";
 import { SystemAlertCard } from "@/components/ui/SystemAlertCard";
 import { dewarpFabricImageInBrowser } from "@/core/perspective-dewarp";
@@ -395,14 +396,21 @@ export default function UnggahPage() {
 
         {/* STEP 1: ULTRA-SIMPLE PHOTO + 3 CORE INPUTS */}
         {step === "input" && (
-          <form onSubmit={handleAnalyze} className="liquid-glass space-y-5 p-5 sm:p-7">
+          <form onSubmit={handleAnalyze} className="liquid-glass relative space-y-5 overflow-hidden p-5 sm:p-7">
+            <KawungCornerWatermark
+              className="absolute -right-8 -top-8 h-48 w-48"
+              opacity={0.09}
+            />
             <div className="relative z-10 space-y-5">
               <div>
-                <h1 className="font-editorial text-2xl font-semibold text-[#1E1510] sm:text-3xl">
-                  Unggah Foto Kain Batik
+                <p className="font-mono-num text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#8B4A1E]">
+                  Atelier Intake · Giriloyo
+                </p>
+                <h1 className="font-editorial mt-1 text-3xl font-semibold text-[#1D1612] sm:text-4xl">
+                  Unggah Foto <em className="font-medium italic text-[#8B4A1E]">Kain Batik</em>
                 </h1>
-                <p className="mt-1 text-xs leading-relaxed text-[#5A4A3F] sm:text-sm">
-                  Cukup 1 foto kain — langsung jadi baju 3D, link WA, dan QR untuk rak galeri.
+                <p className="mt-1 text-xs leading-relaxed text-[#5C4E44] sm:text-sm">
+                  Cukup 1 foto kain — langsung jadi baju 3D, Kit Jualan, link WA, dan QR untuk rak galeri.
                 </p>
               </div>
 
@@ -421,21 +429,21 @@ export default function UnggahPage() {
                     onDragOver={handleDragOver}
                     onDragLeave={handleDragLeave}
                     onDrop={handleDrop}
-                    className={`overflow-hidden rounded-[20px] border-2 bg-white/80 transition-all ${
+                    className={`overflow-hidden rounded-[20px] border bg-[#FFFDF9] transition-all ${
                       isDragging
-                        ? "border-dashed border-[#1E3A5F] ring-4 ring-[#1E3A5F]/15"
-                        : "border-white/90 shadow-sm"
+                        ? "border-dashed border-[#1B3654] ring-4 ring-[#1B3654]/15"
+                        : "border-[#C5A059]/45 shadow-xs"
                     }`}
                   >
-                    <div className="relative flex max-h-[280px] w-full items-center justify-center bg-[#EEE5D8]">
+                    <div className="relative flex max-h-[280px] w-full items-center justify-center bg-[#EFE6D8]">
                       <img
                         src={rawImageUrl}
                         alt="Pratinjau foto kain"
                         className="max-h-[280px] w-full object-contain"
                       />
                     </div>
-                    <div className="flex items-center justify-between gap-2 border-t border-white/85 bg-white/85 px-3.5 py-2.5">
-                      <span className="truncate text-xs font-medium text-[#5A4A3F]">
+                    <div className="flex items-center justify-between gap-2 border-t border-[#C5A059]/30 bg-[#FFFDF9] px-3.5 py-2.5">
+                      <span className="truncate text-xs font-medium text-[#5C4E44]">
                         {rawFileName || "Foto siap diproses"}
                       </span>
                       <div className="flex shrink-0 gap-2">
@@ -450,7 +458,7 @@ export default function UnggahPage() {
                         <JellyButton
                           variant="glass"
                           onClick={handleClearPhoto}
-                          className="h-8 px-3 text-xs text-[#B42318]"
+                          className="h-8 px-3 text-xs text-[#A9281D]"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                           <span>Batalkan</span>
@@ -472,20 +480,20 @@ export default function UnggahPage() {
                     onDragOver={handleDragOver}
                     onDragLeave={handleDragLeave}
                     onDrop={handleDrop}
-                    className={`flex min-h-[190px] w-full cursor-pointer flex-col items-center justify-center gap-2.5 rounded-[20px] border-2 border-dashed p-5 text-center transition-all ${
+                    className={`flex min-h-[195px] w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-[20px] border border-dashed p-5 text-center transition-all ${
                       isDragging
-                        ? "border-[#1E3A5F] bg-[#EEF4FB]/90"
-                        : "border-[#C7B6A2] bg-white/60 hover:border-[#1E3A5F] hover:bg-white/85"
+                        ? "border-[#1B3654] bg-[#EEF3F8]/80"
+                        : "border-[#C5A059]/70 bg-[#FAF6F0]/80 hover:border-[#8B4A1E] hover:bg-[#FFFDF9]"
                     }`}
                   >
                     <div className="jelly-btn-primary flex h-12 w-12 items-center justify-center rounded-full text-white">
                       <Camera className="relative z-10 h-5 w-5" />
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-[#1E1510]">
+                      <p className="text-sm font-semibold text-[#1D1612]">
                         {isDragging ? "Lepaskan Foto di Sini" : "Ambil / Pilih Foto Kain"}
                       </p>
-                      <p className="mt-0.5 text-xs text-[#5A4A3F]">
+                      <p className="mt-0.5 text-xs text-[#5C4E44]">
                         Atau seret foto ke kotak ini · JPG/PNG/WebP
                       </p>
                     </div>
@@ -493,18 +501,18 @@ export default function UnggahPage() {
                 )}
 
                 {dropError && (
-                  <p className="mt-2 text-xs font-semibold text-[#B42318]">{dropError}</p>
+                  <p className="mt-2 text-xs font-semibold text-[#A9281D]">{dropError}</p>
                 )}
 
                 {!rawImageUrl && (
-                  <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2 text-xs text-[#5A4A3F]">
+                  <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2 text-xs text-[#5C4E44]">
                     <span>Belum ada foto? Uji cepat:</span>
                     <button
                       type="button"
                       onClick={() =>
                         handleUseDemoSample("/samples/wahyu-tumurun.jpg", "Wahyu Tumurun")
                       }
-                      className="font-semibold text-[#9C5525] hover:underline"
+                      className="font-semibold text-[#8B4A1E] hover:underline"
                     >
                       Sampel Sogan
                     </button>
@@ -514,7 +522,7 @@ export default function UnggahPage() {
                       onClick={() =>
                         handleUseDemoSample("/samples/sido-mukti-indigo.jpg", "Sido Mukti Indigo")
                       }
-                      className="font-semibold text-[#1E3A5F] hover:underline"
+                      className="font-semibold text-[#1B3654] hover:underline"
                     >
                       Sampel Indigo
                     </button>
@@ -524,7 +532,7 @@ export default function UnggahPage() {
 
               {/* CORE INPUT 1: Ukuran Kain (Quick Presets) */}
               <div>
-                <label className="block text-xs font-semibold text-[#5A4A3F]">
+                <label className="block text-xs font-semibold text-[#5C4E44]">
                   1. Ukuran Kain
                 </label>
                 <div className="mt-2">
@@ -534,8 +542,8 @@ export default function UnggahPage() {
                     activeId={sizePreset}
                     onChange={handleSizePresetChange}
                     tabs={[
-                      { id: "225", label: "225 × 115 cm", mobileLabel: "225 cm" },
-                      { id: "250", label: "250 × 115 cm", mobileLabel: "250 cm" },
+                      { id: "225", label: "225 × 110 cm", mobileLabel: "225 cm" },
+                      { id: "250", label: "250 × 110 cm", mobileLabel: "250 cm" },
                       { id: "custom", label: "Ukuran Lain", mobileLabel: "Lainnya" },
                     ]}
                   />

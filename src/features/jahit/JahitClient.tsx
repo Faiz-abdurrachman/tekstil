@@ -385,35 +385,39 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
       <TopNav />
 
       <main className="mx-auto max-w-5xl space-y-5 px-4 py-5 sm:px-6">
-        {/* Compact Header */}
+        {/* Editorial Tailor Atelier Header */}
         <div className="flex items-center gap-3">
           <Link
             href={`/reka/${fabric.id}`}
-            className="jelly-btn-glass jelly-interactive flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#1E1510]"
+            className="jelly-btn-glass jelly-interactive flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#1D1612]"
             aria-label="Kembali ke Baju 3D"
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div className="min-w-0">
-            <h1 className="font-editorial truncate text-xl font-semibold text-[#1E1510] sm:text-2xl">
-              Cek Ukuran &amp; Pesan Jahit
+            <p className="font-mono-num text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8B4A1E]">
+              Lembar Ukur Penjahit · 0% AI
+            </p>
+            <h1 className="font-editorial truncate text-2xl font-semibold text-[#1D1612] sm:text-3xl">
+              Cek Ukuran &amp; <em className="font-medium italic text-[#8B4A1E]">Pesan Jahit</em>
             </h1>
-            <p className="font-mono-num truncate text-xs text-[#5A4A3F]">
+            <p className="font-mono-num truncate text-xs text-[#5C4E44]">
               {fabric.motif_name} · {fabric.length_cm * orderSheets}×{fabric.width_cm} cm
             </p>
           </div>
         </div>
 
         <div className="grid gap-5 lg:grid-cols-12">
-          {/* LEFT: Compact 3D Summary + Download PNG */}
+          {/* LEFT: Compact 3D Pedestal Summary + Download PNG */}
           <div className="space-y-3 lg:col-span-4">
-            <div className="liquid-glass p-2">
-              <div className="relative z-10 h-[270px] overflow-hidden rounded-[18px] sm:h-[310px]">
+            <div className="liquid-glass p-2.5">
+              <div className="atelier-pedestal relative z-10 h-[270px] overflow-hidden rounded-[18px] sm:h-[310px]">
                 <GarmentCanvas
                   ref={canvasRef}
                   textureUrl={fabric.texture_image_url}
                   config={reka}
                   autoRotate={false}
+                  className="!bg-transparent"
                 />
               </div>
             </div>

@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 import { TopNav } from "@/components/TopNav";
+import { ParangDiagonalWatermark } from "@/components/ui/BatikOrnaments";
 import { JellyButton, LiquidModal, LiquidTabBar } from "@/components/ui/LiquidPrimitives";
 import { SystemAlertCard } from "@/components/ui/SystemAlertCard";
 import { compositeGarmentOnBody } from "@/core/body-composite";
@@ -478,33 +479,55 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
           ]}
         />
 
-        {/* TAB 1: CLEAN 3D GARMENT PREVIEW + CRAFT STORY */}
+        {/* TAB 1: KONSEP C — MOTIONSITES 3D HERITAGE STUDIO + CRAFT STORY */}
         {activeTab === "3d" && (
           <div className="space-y-5">
             <div className="grid gap-5 lg:grid-cols-12">
-              {/* 3D Viewport */}
-              <div className="liquid-glass relative h-[400px] p-2 sm:h-[480px] lg:col-span-7">
-                <div className="relative z-10 h-full w-full overflow-hidden rounded-[20px]">
-                  <GarmentCanvas
-                    ref={canvasRef}
-                    textureUrl={fabric.texture_image_url}
-                    config={config}
-                    autoRotate={autoRotate}
+              {/* 3D Studio Pedestal Viewport (Konsep C) */}
+              <div className="liquid-glass relative flex flex-col gap-3 overflow-hidden p-3 sm:p-4 lg:col-span-7">
+                <div className="atelier-pedestal relative h-[380px] w-full overflow-hidden rounded-[20px] sm:h-[450px]">
+                  {/* Architectural Diagonal Parang Filigree Etching */}
+                  <ParangDiagonalWatermark
+                    className="absolute -right-10 -bottom-10 h-72 w-72"
+                    opacity={0.085}
                   />
-                  <div className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/88 px-3 py-1 text-[11px] font-semibold text-[#1E1510] shadow-xs backdrop-blur-md">
-                    Geser untuk putar 360°
+
+                  {/* Oversized Faint Archival Numeral (MotionSites / Konsep C) */}
+                  <span
+                    aria-hidden="true"
+                    className="font-editorial pointer-events-none absolute top-3 left-5 select-none text-[92px] font-semibold leading-none text-[#8B4A1E]/[0.09] sm:text-[118px]"
+                  >
+                    01
+                  </span>
+
+                  {/* Live 3D Garment Canvas */}
+                  <div className="relative z-[1] h-full w-full">
+                    <GarmentCanvas
+                      ref={canvasRef}
+                      textureUrl={fabric.texture_image_url}
+                      config={config}
+                      autoRotate={autoRotate}
+                      className="!bg-transparent"
+                    />
                   </div>
-                  <div className="absolute right-3 top-3 flex gap-1.5">
+
+                  {/* Top Studio Telemetry Badges */}
+                  <div className="pointer-events-none absolute top-3.5 left-3.5 z-10 inline-flex items-center gap-1.5 rounded-full border border-[#C5A059]/40 bg-[#FFFDF9]/92 px-3 py-1 font-mono-num text-[10px] font-semibold tracking-[0.08em] uppercase text-[#1D1612] backdrop-blur-md">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#1E6B47]" />
+                    Live 3D · 0% AI
+                  </div>
+
+                  <div className="absolute top-3.5 right-3.5 z-10 flex gap-1.5">
                     <button
                       type="button"
                       onClick={() => setAutoRotate((v) => !v)}
-                      className={`inline-flex h-8 items-center rounded-full px-3 text-[11px] font-semibold backdrop-blur-md transition-colors ${
+                      className={`inline-flex h-8 items-center rounded-full border px-3 text-[11px] font-semibold backdrop-blur-md transition-colors ${
                         autoRotate
-                          ? "bg-[#1E3A5F] text-white"
-                          : "bg-white/88 text-[#1E1510] hover:bg-white"
+                          ? "border-[#C5A059]/60 bg-[#1B3654] text-[#FAF6F0]"
+                          : "border-[#C5A059]/40 bg-[#FFFDF9]/92 text-[#1D1612] hover:bg-white"
                       }`}
                     >
-                      {autoRotate ? "Stop" : "Putar"}
+                      {autoRotate ? "Stop" : "Putar 360°"}
                     </button>
                     <button
                       type="button"
@@ -512,22 +535,68 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                         setAutoRotate(false);
                         canvasRef.current?.setPresetAngle("front");
                       }}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/88 text-[#1E1510] backdrop-blur-md hover:bg-white"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#C5A059]/40 bg-[#FFFDF9]/92 text-[#1D1612] backdrop-blur-md hover:bg-white"
                       title="Reset arah depan"
                       aria-label="Reset arah depan"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                     </button>
                   </div>
+
+                  {/* Subtle bottom drag cue */}
+                  <div className="pointer-events-none absolute right-3.5 bottom-3 z-10 rounded-full border border-[#C5A059]/30 bg-[#FFFDF9]/85 px-2.5 py-0.5 font-mono-num text-[10px] font-medium text-[#5C4E44] backdrop-blur-sm">
+                    Geser untuk putar
+                  </div>
+                </div>
+
+                {/* Floating Matte Garment Cut Dock directly under 3D Stage (Konsep C) */}
+                <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#C5A059]/28 bg-[#FAF6F0]/85 px-3 py-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {GARMENT_MODELS.map((m) => {
+                      const active = config.model_type === m.type;
+                      return (
+                        <button
+                          key={m.type}
+                          type="button"
+                          onClick={() =>
+                            setConfig((prev) => ({
+                              ...prev,
+                              model_type: m.type as GarmentModelType,
+                            }))
+                          }
+                          className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[11.5px] font-semibold transition-all ${
+                            active
+                              ? "bg-[#1D1612] text-[#FAF6F0] shadow-xs ring-1 ring-[#C5A059]/60"
+                              : "border border-[#C5A059]/30 bg-[#FFFDF9] text-[#5C4E44] hover:border-[#8B4A1E]/50 hover:text-[#1D1612]"
+                          }`}
+                        >
+                          <Shirt className="h-3 w-3 shrink-0" />
+                          <span>{m.shortLabel}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <span className="hidden font-mono-num text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8B4A1E] sm:inline">
+                    {fabric.code}
+                  </span>
                 </div>
               </div>
 
-              {/* Streamlined Control Card */}
-              <div className="liquid-glass flex flex-col justify-between p-5 lg:col-span-5">
+              {/* Streamlined Atelier Specification Card */}
+              <div className="liquid-glass flex flex-col justify-between p-5 sm:p-6 lg:col-span-5">
                 <div className="relative z-10 space-y-5">
+                  <div className="border-b border-[#C5A059]/28 pb-3">
+                    <p className="font-mono-num text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8B4A1E]">
+                      Spesifikasi Atelier · 0% AI
+                    </p>
+                    <h2 className="font-editorial mt-0.5 text-2xl font-semibold text-[#1D1612]">
+                      Atur Model &amp; <em className="font-medium italic text-[#8B4A1E]">Pola Jahit</em>
+                    </h2>
+                  </div>
+
                   {/* 1. Model Picker */}
                   <div>
-                    <p className="text-xs font-semibold text-[#5A4A3F]">1. Pilih Model Baju</p>
+                    <p className="text-xs font-semibold text-[#5C4E44]">1. Pilih Model Baju</p>
                     <div className="mt-2 grid grid-cols-2 gap-2">
                       {GARMENT_MODELS.map((m) => {
                         const active = config.model_type === m.type;
@@ -545,7 +614,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                               }))
                             }
                             className={`flex h-11 items-center gap-2 rounded-full px-3.5 text-left text-xs font-semibold ${
-                              active ? "jelly-btn-primary" : "jelly-btn-glass text-[#1E1510]"
+                              active ? "jelly-btn-primary" : "jelly-btn-glass text-[#1D1612]"
                             }`}
                           >
                             <span className="relative z-10 flex min-w-0 items-center gap-2">
@@ -750,24 +819,24 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
               </div>
             </div>
 
-            {/* Calm Craft Story Card right below 3D (No separate 3rd tab needed!) */}
-            <section className="liquid-glass p-5">
-              <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-start">
+            {/* Archival Provenance Craft Story Card */}
+            <section className="liquid-glass p-5 sm:p-6">
+              <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center">
                 <img
                   src={fabric.texture_image_url}
                   alt={fabric.motif_name}
-                  className="h-20 w-20 shrink-0 rounded-2xl border border-white/85 object-cover"
+                  className="h-20 w-20 shrink-0 rounded-2xl border border-[#C5A059]/45 object-cover shadow-xs"
                 />
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-semibold text-[#9C5525]">
-                      {lang === "id" ? "Cerita Kain Asli" : "Authentic Craft Story"}
+                    <span className="font-mono-num text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#8B4A1E]">
+                      {lang === "id" ? "Cerita Kain Asli · Provenance" : "Authentic Craft Story"}
                     </span>
-                    <span className="text-[11px] text-[#5A4A3F]">
+                    <span className="text-[11px] font-medium text-[#5C4E44]">
                       · {fabric.group_name} ({fabric.process_label})
                     </span>
                   </div>
-                  <p className="text-sm leading-relaxed text-[#1E1510]">
+                  <p className="text-sm leading-relaxed text-[#1D1612]">
                     {lang === "id" ? fabric.story_id : fabric.story_en}
                   </p>
                 </div>

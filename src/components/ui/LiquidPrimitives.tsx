@@ -24,22 +24,22 @@ export function LiquidBackdrop() {
       className="pointer-events-none fixed inset-0 -z-10 select-none overflow-hidden"
     >
       <div
-        className="orb-float-a absolute -left-24 -top-28 h-[500px] w-[500px] rounded-full blur-[95px]"
+        className="orb-float-a absolute -left-28 -top-32 h-[540px] w-[540px] rounded-full blur-[110px]"
         style={{
-          background: "radial-gradient(circle, var(--orb-1), transparent 70%)",
+          background: "radial-gradient(circle, var(--orb-1), transparent 72%)",
         }}
       />
       <div
-        className="orb-float-b absolute -right-24 top-16 h-[470px] w-[470px] rounded-full blur-[95px]"
+        className="orb-float-b absolute -right-24 top-12 h-[500px] w-[500px] rounded-full blur-[110px]"
         style={{
-          background: "radial-gradient(circle, var(--orb-2), transparent 70%)",
+          background: "radial-gradient(circle, var(--orb-2), transparent 72%)",
         }}
       />
       <div
-        className="orb-float-c absolute bottom-10 left-1/3 h-[440px] w-[540px] rounded-full blur-[105px]"
+        className="orb-float-c absolute bottom-4 left-1/3 h-[460px] w-[560px] rounded-full blur-[120px]"
         style={{
           background:
-            "radial-gradient(circle, var(--orb-3), var(--orb-3-secondary) 55%, transparent 75%)",
+            "radial-gradient(circle, var(--orb-3), var(--orb-3-secondary) 55%, transparent 76%)",
         }}
       />
     </div>
