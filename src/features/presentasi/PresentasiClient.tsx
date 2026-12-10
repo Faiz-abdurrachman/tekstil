@@ -20,11 +20,15 @@ import {
   SpeakerNotesDrawer,
 } from "./components/GlassPrimitives";
 import {
-  Slide1Paradox,
-  Slide2SolutionDemo,
-  Slide3HybridArchitecture,
-  Slide4ValidationDisclosure,
-  Slide5EconomicsPilot,
+  Slide1HeroHook,
+  Slide2ParadoxContrast,
+  Slide3FieldGapQuote,
+  Slide4ThreeStepFlow,
+  Slide5MagicTryOn,
+  Slide6SacredBoundary,
+  Slide7AiRigorProof,
+  Slide8VillageEconomics,
+  Slide9ScaleAndDemo,
 } from "./components/SlideViews";
 
 function subscribeCoarsePointer(onStoreChange: () => void): () => void {
@@ -227,13 +231,26 @@ export function PresentasiClient() {
   const currentSlide = SLIDES[slideState.index];
 
   const renderSlide = (idx: number) => {
-    if (idx === 0) {
-      return <Slide1Paradox onNext={goNext} />;
+    switch (idx) {
+      case 0:
+        return <Slide1HeroHook onNext={goNext} />;
+      case 1:
+        return <Slide2ParadoxContrast />;
+      case 2:
+        return <Slide3FieldGapQuote />;
+      case 3:
+        return <Slide4ThreeStepFlow />;
+      case 4:
+        return <Slide5MagicTryOn />;
+      case 5:
+        return <Slide6SacredBoundary />;
+      case 6:
+        return <Slide7AiRigorProof />;
+      case 7:
+        return <Slide8VillageEconomics />;
+      default:
+        return <Slide9ScaleAndDemo />;
     }
-    if (idx === 1) return <Slide2SolutionDemo />;
-    if (idx === 2) return <Slide3HybridArchitecture />;
-    if (idx === 3) return <Slide4ValidationDisclosure />;
-    return <Slide5EconomicsPilot />;
   };
 
   return (
@@ -277,7 +294,7 @@ export function PresentasiClient() {
       {/* Main Vertically Centered Stage (mobile-scrollable with bottom dock clearance) */}
       <main
         ref={stageScrollRef}
-        className="glass-scroll relative z-10 flex flex-1 flex-col overflow-x-hidden overflow-y-auto px-4 pt-2 pb-24 sm:px-6 sm:pb-28 lg:px-10"
+        className="glass-scroll relative z-10 flex flex-1 flex-col overflow-x-hidden overflow-y-auto px-4 pt-2 pb-22 sm:px-6 sm:pb-24 lg:px-10"
       >
         <div className="mx-auto my-auto w-full max-w-[1200px] py-2 sm:py-3">
           <AnimatePresence mode="wait" custom={slideState.direction} initial={false}>

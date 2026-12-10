@@ -1,7 +1,7 @@
 # STATUS.md — Status Quo SANGGIT
 
-> **Diperbarui**: 10 Desember 2026
-> **Commit acuan**: `main` @ `88b4217` (merge PR #1)
+> **Diperbarui**: 11 Desember 2026 (01:45 WIB)
+> **Ringkasan cepat lintas-tim (auto-read AI)**: lihat tabel TL;DR di bagian paling atas [`AGENTS.md`](./AGENTS.md)
 > **Dokumentasi alur**: [`docs/APP-FLOWS.md`](./docs/APP-FLOWS.md) · **Rencana kerja**: [`docs/EXECUTION-PLAN.md`](./docs/EXECUTION-PLAN.md)
 
 Dokumen ini menjawab satu pertanyaan: **apa yang benar-benar berjalan sekarang, apa yang bergantung konfigurasi, dan apa yang belum ada.** Setiap klaim “jalan” diberi titik rujukan kode. “Teruji” hanya dipakai bila ada bukti eksekusi.
@@ -12,10 +12,10 @@ Dokumen ini menjawab satu pertanyaan: **apa yang benar-benar berjalan sekarang, 
 
 | Aspek | Keadaan |
 |---|---|
-| Produk | Web app mobile-first: foto kain → AI analisis → pratinjau baju 3D → kalkulator kain/*sanggit* → tech pack WA; plus bot Telegram admin dan Asisten Jualan (caption + kartu + Foto Clean AI) |
-| Stack | Next.js 15 (App Router) · React 19 · Three.js/R3F · Gemini (`@google/genai`) · fal.ai / HuggingFace · Vercel Blob (opsional) · Vitest |
-| Branch kerja | `main` (PR #1 sudah merged) |
-| Deploy | Vercel Preview tercatat sukses pada PR #1 — **belum diverifikasi ulang** untuk alur end-to-end dengan semua key |
+| Produk | Web app mobile-first: foto kain → AI analisis → pratinjau baju 3D & Try-On → Kit Jualan `/pasar` (caption + 4 poster PNG) → kalkulator kain/*sanggit* → tech pack WA; plus bot Telegram admin & deck presentasi `/presentasi` |
+| Stack | Next.js 15 (App Router) · React 19 · Three.js/R3F · Gemini (`@google/genai`) · HuggingFace / fal.ai · Vercel Blob · Vitest + GitHub Actions CI |
+| Status PR | **PR #1** (Mas Faris, *merged*) · **PR #2** (Audit keamanan/tarif/CI, *merged*) · **PR #3** (Fix Hydration `#418`, focus trap slider, trace Vercel Blob lintas-Lambda, *merged & live*) · **PR #4** (Deck `/presentasi` V4 9 Slide Keynote, *siap merge*) |
+| Deploy & QA Live | Live di **`https://sanggit-wukirsari.vercel.app`** — sudah diverifikasi E2E penuh (Upload kain asli Giriloyo → QR lintas HP via Vercel Blob → Try-On Neural live → `/pasar` 0 console error → `/api/traces` `vercel_blob_and_memory`); **39/39 unit test** lulus |
 
 ---
 

@@ -1,11 +1,23 @@
 # AGENTS.md — Panduan Tim & Handoff Log SANGGIT (Faiz & Mas Faris)
 
-> **Terakhir diperbarui:** 10 Desember 2026 (23:45 WIB) — menuju **Demo Day 12 Desember 2026**
-> **Tujuan file ini:** Menjadi *Single Source of Truth* agar AI coding agent milik **Faiz** dan **Mas Faris** selalu memegang data lapangan yang sama, tahu apa yang sudah dikerjakan masing-masing, dan tidak saling menimpa file di `main`.
+> **Terakhir diperbarui:** 11 Desember 2026 (01:45 WIB) — menuju **Demo Day 12 Desember 2026**
+> **Auto-read AI:** File ini otomatis dibaca AI agent milik **Faiz** dan **Mas Faris**. Cukup baca **Tabel TL;DR** di bawah untuk sinkron dalam 10 detik tanpa baca panjang.
+
+## 0. TL;DR Cepat untuk AI Baru (Baca Ini Saja Dulu!)
+
+| Komponen | Kondisi Terkini |
+|---|---|
+| **Live Production** | `https://sanggit-wukirsari.vercel.app` (deploy via `npx vercel --prod --yes`; semua env key aktif) |
+| **Riwayat PR** | **PR #1** (Mas Faris: Kit Jualan `/pasar`, Bot `/kit`/`/stat`, Tracer, F1–F13 — *merged*) · **PR #2** (Faiz: Audit `G3/G4/G5/G8/G10`, redaksi secret, tarif Des 2026, CI — *merged*) · **PR #3** (Faiz: E2E QA, fix Hydration `#418`, fix focus trap slider, trace Blob lintas-Lambda — *merged & live*) · **PR #4** (Faiz: Deck `/presentasi` V4 **9 Slide Keynote**, 0 konflik area Mas Faris — *open, CI 3/3 hijau*) |
+| **Backup Rollback** | `backup/pre-faris-v3` (`2255be0`) · `backup/faris-v1-1` (`e7fb0dd`) · `backup/deck-5slide-v3` (deck 5-slide lama) |
+| **Kualitas & CI** | `pnpm test`: **39/39** lulus (9 file) · `pnpm build`: hijau · Eval: **20/20** (`0%` halusinasi) · CI aktif di `.github/workflows/ci.yml` |
+| **Data Lapangan Wajib** | Giriloyo 10 Des 2026 (W1 & W2): Kain tulis **Rp 800 rb–2,5 jt** (`2,5m × 1,05–1,10m`, 2–3 bln), jual **100–125 ptg/bln**, tamu **45.000/th**, jahit desa **Rp 250 rb** *(vs Rp 500–700 rb kota)*, **1/35** pengurus digital, izin uji pajang 1–2 kain ber-QR |
+| **Batasan Demo Day** | Akun Gemini masih **Free Tier** → **JANGAN klik Foto Clean AI** (kuota image-gen `0/0/0`). Upload, 3D Rp 0, Try-On HF Rp 0, Kit 4 Poster + Caption 0% AI, Jahit WA, dan `/api/traces` **100% jalan**. |
+| **Pembagian File** | **Faiz:** `/presentasi`, `/studi-kasus`, `CHECKPOINT*` · **Mas Faris:** `/pasar`, `/api/marketing`, `marketing-templates`, `telegram`, `observability`, `APP-FLOWS` · **Wajib:** Buat branch + PR, jangan push langsung ke `main`, dan tambah 1 baris di tabel TL;DR ini tiap selesai PR! |
 
 ---
 
-## 1. Handoff Log Terbaru (Baca Ini Dulu!)
+## 1. Detail Handoff Log (Baca Hanya Jika Butuh Rincian)
 
 ### Yang Sudah Dikerjakan Mas Faris (`PR #1` @ `5265794` → `88b4217` + `e7fb0dd`)
 - **Fitur Asisten Jualan:**
@@ -26,7 +38,8 @@
 - **Backup Checkpoint di GitHub (Anti-Risiko Rollback):**
   - `backup/pre-faris-v3` (`2255be0`) — snapshot penuh versi Faiz sebelum PR #1.
   - `backup/faris-v1-1` (`e7fb0dd`) — snapshot penuh versi Mas Faris sebelum PR #2.
-- **Audit Keamanan & Sinkronisasi PR #2 (`sync/audit-demo-ready`):**
+  - `backup/deck-5slide-v3` (post-PR #3) — snapshot penuh deck 5-slide V3 kalau sewaktu-waktu butuh rollback ke versi 5 slide.
+- **Audit Keamanan & Sinkronisasi PR #2 (`sync/audit-demo-ready`, merged):**
   - **Fix `G8`** (`src/core/marketing-templates.ts` + test): deskripsi Shopee tidak lagi menyebut *"pewarnaan alami"* pada kain `dye_type: "sintetis"`.
   - **Fix `G10`** (`src/ai/pricing.ts`, `analyze-fabric.ts`, `try-on.ts`, `clean/route.ts`): update tarif simulasi ke tarif resmi Des 2026 (`gemini-3.5-flash-lite` `$0.30/$2.50` per 1M, `gemini-3.1-flash-lite-image` `$30/1M`, `gemini-3.1-flash-image` `$60/1M`, FASHN v1.6 `$0.075`, Kolors `$0.070`) + keterangan jelas Free Tier / HF publik = **Rp 0 aktual**.
   - **Fix `G4`** (`src/telegram/bot-handler.ts`): `/kit` dan `/stat` kini melewati gate `isAllowedAdminChat(chatId)`.
@@ -34,11 +47,14 @@
   - **Fix `G5`** (`src/app/api/traces/route.ts` & `src/ai/observability.ts`): tambah `sanitizeTraceError` (redaksi otomatis `AIza...` / `Bearer ...` / `?key=...` di error span) + dukungan env opsional `TRACES_ADMIN_TOKEN` (timing-safe) + `billing_note`.
   - **Label Jujur Foto Clean AI** (`src/features/pasar/PasarClient.tsx`): menandai Foto Clean AI sebagai *"Opsional · butuh Gemini Billing aktif"* agar tidak dikira bug di akun Free Tier (4 Kartu Komposit + Caption 0% AI tetap 100% gratis & aktif).
   - **Kebersihan Repo (`.gitignore`):** folder media mentah lokal (`rekaman suara/`, `foto batik/`) di-ignore.
-- **Full E2E QA & Polish PR #3 (`fix/e2e-demo-polish`):**
+- **Full E2E QA & Polish PR #3 (`fix/e2e-demo-polish`, merged & live di `sanggit-wukirsari.vercel.app`):**
   - **Fix React Hydration `#418`** di `src/features/pasar/PasarClient.tsx` (`baseUrl` via `useEffect` → 0 error console di seluruh 6 halaman).
-  - **Fix Focus Trap Slider Slide 2** di `src/features/presentasi/PresentasiClient.tsx` & `SlideViews.tsx` (tombol panah kanan/kiri tetap pindah slide mulus setelah menggeser slider Try-On).
+  - **Fix Focus Trap Slider** di `src/features/presentasi/PresentasiClient.tsx` & `SlideViews.tsx` (tombol panah kanan/kiri tetap pindah slide mulus setelah menggeser slider Try-On).
   - **Persistensi Trace Lintas-Lambda** di `src/ai/observability.ts` & `/api/traces`: saat `BLOB_READ_WRITE_TOKEN` aktif di Vercel, tiap trace otomatis flush ke `traces/runs/` (bounded timeout 1,8 dtk, silent-fail) sehingga `GET /api/traces` menampilkan span live lintas-route (`storage_mode: "vercel_blob_and_memory"`).
-  - **Default Form `/unggah` & Angka Slide:** default ukuran/harga diselaraskan ke data Giriloyo (`250×110 cm`, `Rp 1.200.000`), dan Slide 3/5 diperbarui ke `39 / 39` tes otomatis.
+  - **Default Form `/unggah`:** default ukuran/harga diselaraskan ke data Giriloyo (`250×110 cm`, `Rp 1.200.000`).
+- **Investor Pitch Deck V4 — 9 Slide Keynote Minimalis (`PR #4` @ `feat/investor-deck-9-slides`):**
+  - Upgrade `/presentasi` dari 5 slide padat menjadi **9 slide gaya Steve Jobs / Apple Keynote** (1 pernyataan tajam + 1 visual besar per slide, rotasi layout archetype di setiap slide, naskah bicara & Q&A juri lengkap di `SpeakerNotesDrawer` tombol `N`).
+  - Seluruh data primer Giriloyo (10 Des 2026), bukti rekayasa AI (`20/20` eval, `39/39` tes + CI, `/api/traces`), dan integrasi fitur Mas Faris (Kit Jualan `/pasar`, Bot Telegram `/kit`, Tracer) terangkum rapi tanpa menyentuh file area Mas Faris.
 
 ---
 
