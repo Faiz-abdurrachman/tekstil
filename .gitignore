@@ -20,6 +20,7 @@ next-env.d.ts
 
 # Runtime & Temp data
 data/runtime-*.json
+data/runtime-*.jsonl
 public/uploads/tg_*
 evals/reports/*.local.json
 .playwright-mcp/

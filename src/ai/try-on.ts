@@ -1,5 +1,4 @@
 import fs from "fs";
-import path from "path";
 import { Type } from "@google/genai";
 import { FIT_LABELS, MODEL_LABELS } from "@/core/cutting-engine";
 import type { FitStyle, GarmentModelType, PoseAngle } from "@/core/types";
@@ -14,6 +13,9 @@ import {
   supportsLegacySamplingParams,
 } from "./gemini-client";
 import { runNeuralVton, type NeuralVtonEnginePreference } from "./vton-neural";
+import { recordSpan } from "./observability";
+import { estimateGeminiCostIdr } from "./pricing";
+import { loadTryOnGarmentPrompt } from "./prompt-fallbacks";
 
 export type TryOnFitStyle = FitStyle;
 
@@ -121,7 +123,7 @@ function parseDataUrl(dataUrl: string): { mimeType: string; base64: string } {
   return { mimeType: "image/jpeg", base64: dataUrl };
 }
 
-async function resolveFabricTextureBase64(
+export async function resolveFabricTextureBase64(
   fabricId?: string,
   explicitBase64?: string
 ): Promise<{ mimeType: string; base64: string } | null> {
@@ -225,11 +227,14 @@ async function runVisionPoseFitting(
     const now = Date.now();
     const healthyModels = allVisionModels.filter((m) => (poseModelCooldown[m] ?? 0) <= now);
     const visionModels = healthyModels.length > 0 ? healthyModels : allVisionModels;
-    const poseDeadline = Date.now() + 11_000;
+    // Hand off the remaining route budget: never let pose fitting push the
+    // whole request past Vercel's 60s ceiling (started = route start).
+    const poseDeadline = Math.min(Date.now() + 11_000, started + 53_000);
 
     for (const vm of visionModels) {
       const rem = poseDeadline - Date.now();
       if (rem < 3_000) break;
+      const poseStartedAt = Date.now();
       try {
         const poseConfig: {
           responseMimeType: string;
@@ -269,7 +274,10 @@ async function runVisionPoseFitting(
         );
 
         const text = resp.text;
-        if (!text) continue;
+        if (!text) {
+          recordSpan("gemini.pose_fit", poseStartedAt, "error", { model: vm }, "EMPTY_RESPONSE");
+          continue;
+        }
         const parsed = JSON.parse(text) as Partial<BodyPoseLandmarks>;
 
         if (parsed.person_detected === false) {
@@ -318,6 +326,15 @@ async function runVisionPoseFitting(
           fit_note_id: parsed.fit_note_id || defaultAdvice.fit_note_id,
         };
 
+        const poseTokensIn = resp.usageMetadata?.promptTokenCount ?? 0;
+        const poseTokensOut = resp.usageMetadata?.candidatesTokenCount ?? 0;
+        recordSpan("gemini.pose_fit", poseStartedAt, "ok", {
+          model: vm,
+          tokens_in: poseTokensIn,
+          tokens_out: poseTokensOut,
+          est_cost_idr: estimateGeminiCostIdr(poseTokensIn, poseTokensOut),
+        });
+
         return {
           ok: true,
           mode: "vision_pose_3d_fitting",
@@ -335,6 +352,7 @@ async function runVisionPoseFitting(
         };
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
+        recordSpan("gemini.pose_fit", poseStartedAt, "error", { model: vm }, msg.slice(0, 200));
         if (/503|UNAVAILABLE|429|RESOURCE_EXHAUSTED|404|NOT_FOUND|TIMEOUT_503/i.test(msg)) {
           poseModelCooldown[vm] = Date.now() + 3 * 60_000;
           continue;
@@ -456,9 +474,7 @@ export async function runEphemeralTryOn(input: TryOnInput): Promise<TryOnResult>
       ? `Use matching solid matte cotton fabric (${input.combo_color_hex || "#1C1917"}) on the sleeves, collar/lapel, and cuffs while keeping the main torso in the authentic batik fabric.`
       : "Use full batik fabric across torso, sleeves, and collar.";
 
-    const promptPath = path.join(process.cwd(), "prompts", "v2", "try-on-garment.txt");
-    const promptText = fs
-      .readFileSync(promptPath, "utf-8")
+    const promptText = loadTryOnGarmentPrompt()
       .replaceAll("{{model_label}}", `${MODEL_LABELS[input.model_type].en} (${poseAngle} view)`)
       .replaceAll("{{model_cut_guidance}}", CUT_GUIDANCE[input.model_type])
       .replaceAll("{{fit_label}}", FIT_GUIDANCE[fitStyle])
@@ -485,7 +501,9 @@ export async function runEphemeralTryOn(input: TryOnInput): Promise<TryOnResult>
     const imageModels = Array.from(new Set([getTryOnModel(), "gemini-3.1-flash-image"]));
 
     for (const modelName of imageModels) {
-      if (Date.now() - started > 44_000) break;
+      if (Date.now() - started > 40_000) break;
+      const imgStartedAt = Date.now();
+      const imgAttrs = { model: modelName, tier: "1b_gemini_image" };
       try {
         const imgConfig: {
           responseModalities: string[];
@@ -523,6 +541,14 @@ export async function runEphemeralTryOn(input: TryOnInput): Promise<TryOnResult>
         const outParts = response.candidates?.[0]?.content?.parts ?? [];
         for (const part of outParts) {
           if (part.inlineData?.data && part.inlineData?.mimeType) {
+            const imgTokensIn = response.usageMetadata?.promptTokenCount ?? 0;
+            const imgTokensOut = response.usageMetadata?.candidatesTokenCount ?? 0;
+            recordSpan("gemini.image_gen", imgStartedAt, "ok", {
+              ...imgAttrs,
+              tokens_in: imgTokensIn,
+              tokens_out: imgTokensOut,
+              est_cost_idr: estimateGeminiCostIdr(imgTokensIn, imgTokensOut),
+            });
             return {
               ok: true,
               mode: "neural_image",
@@ -540,6 +566,7 @@ export async function runEphemeralTryOn(input: TryOnInput): Promise<TryOnResult>
         }
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
+        recordSpan("gemini.image_gen", imgStartedAt, "error", imgAttrs, msg.slice(0, 200));
         if (/429|quota|RESOURCE_EXHAUSTED/i.test(msg)) {
           imageGenQuotaCooldownUntil = Date.now() + 5 * 60_000;
           break;

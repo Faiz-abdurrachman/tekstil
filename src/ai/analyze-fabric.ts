@@ -1,5 +1,3 @@
-import fs from "fs";
-import path from "path";
 import { Type } from "@google/genai";
 import type { DyeType, FabricAnalysisResponse } from "@/core/types";
 import {
@@ -9,6 +7,9 @@ import {
   supportsLegacySamplingParams,
 } from "./gemini-client";
 import { applyFabricGuardrails, type RawGeminiFabricPayload } from "./guardrails";
+import { recordSpan } from "./observability";
+import { estimateGeminiCostIdr } from "./pricing";
+import { loadFabricPrompt } from "./prompt-fallbacks";
 
 export interface AnalyzeFabricInput {
   image_base64: string;
@@ -21,8 +22,7 @@ export interface AnalyzeFabricInput {
 }
 
 function loadPromptTemplate(version: "v1" | "v2"): string {
-  const filePath = path.join(process.cwd(), "prompts", version, "analyze-fabric.txt");
-  return fs.readFileSync(filePath, "utf-8");
+  return loadFabricPrompt(version);
 }
 
 function parseDataUrl(dataUrl: string): { mimeType: string; base64: string } {
@@ -174,6 +174,7 @@ export async function analyzeFabricWithGemini(
       const remaining = overallDeadline - Date.now();
       if (remaining < 4_000) break;
 
+      const attemptStartedAt = Date.now();
       try {
         const config: {
           responseMimeType: string;
@@ -214,16 +215,27 @@ export async function analyzeFabricWithGemini(
         if (!text) throw new Error("Empty JSON response from Gemini Vision.");
 
         const parsed = JSON.parse(text) as RawGeminiFabricPayload;
-        return applyFabricGuardrails(parsed, {
+        const result = applyFabricGuardrails(parsed, {
           length_cm: input.length_cm,
           width_cm: input.width_cm,
           dye_type: input.dye_type,
           user_motif_hint: input.user_motif_hint,
           prompt_version: version,
         });
+        const tokensIn = response.usageMetadata?.promptTokenCount ?? 0;
+        const tokensOut = response.usageMetadata?.candidatesTokenCount ?? 0;
+        recordSpan("gemini.analyze_fabric", attemptStartedAt, "ok", {
+          model,
+          attempt: pass + 1,
+          tokens_in: tokensIn,
+          tokens_out: tokensOut,
+          est_cost_idr: estimateGeminiCostIdr(tokensIn, tokensOut),
+        });
+        return result;
       } catch (err) {
         lastErr = err;
         const msg = err instanceof Error ? err.message : String(err);
+        recordSpan("gemini.analyze_fabric", attemptStartedAt, "error", { model, attempt: pass + 1 }, msg.slice(0, 200));
         const retryNextModel =
           /503|UNAVAILABLE|429|RESOURCE_EXHAUSTED|404|NOT_FOUND|TIMEOUT_503|overloaded/i.test(msg);
         if (retryNextModel) {

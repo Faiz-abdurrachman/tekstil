@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { SAMPLE_ARTISAN_GROUPS } from "@/data/sample-partners";
 import { getAppBaseUrl } from "@/lib/app-url";
+import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 import { generateSafeId, HEX_COLOR_REGEX, isSafeStoredImageUrl } from "@/lib/security";
 import { listAllFabrics, saveFabric } from "@/lib/storage";
 import type { FabricItem } from "@/core/types";
@@ -55,6 +56,9 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const limit = checkRateLimit(req, { key: "fabrics-create", limit: 20 });
+  if (!limit.allowed) return rateLimitResponse(limit.retryAfterSeconds);
+
   try {
     const body = await req.json();
     const parsed = CreateFabricSchema.safeParse(body);

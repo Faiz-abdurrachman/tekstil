@@ -5,6 +5,7 @@ import type { FabricItem } from "@/core/types";
 import { formatTailorWaMessage } from "@/core/wa-formatter";
 import { SAMPLE_TAILORS } from "@/data/sample-partners";
 import { getAppBaseUrl } from "@/lib/app-url";
+import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 import { FABRIC_ID_REGEX, HEX_COLOR_REGEX, isSafeImageDataUrl } from "@/lib/security";
 import { getFabricById } from "@/lib/storage";
 import {
@@ -57,6 +58,9 @@ const SendTechPackSchema = z.object({
 });
 
 export async function POST(req: Request) {
+  const limit = checkRateLimit(req, { key: "send-tech-pack", limit: 10 });
+  if (!limit.allowed) return rateLimitResponse(limit.retryAfterSeconds);
+
   try {
     const body = await req.json();
     const parsed = SendTechPackSchema.safeParse(body);
@@ -127,7 +131,7 @@ export async function POST(req: Request) {
         ? `Meteran Kustom (LD ${d.measurements_cm.chest_cm}cm, PB ${d.measurements_cm.length_cm}cm, PL ${d.measurements_cm.sleeve_cm}cm → ${cutting.effective_size})`
         : `Standar ${d.size_code}`;
 
-    const orderCode = `ORD-${fabric.code.replace("WKR-", "")}-${String(Math.floor(10 + Math.random() * 89))}`;
+    const orderCode = `ORD-WKR-${String(Math.floor(1000 + Math.random() * 9000))}`;
     const { message } = formatTailorWaMessage({
       order_code: orderCode,
       fabric: { ...fabric, length_cm: fabric.length_cm * d.order_sheets },

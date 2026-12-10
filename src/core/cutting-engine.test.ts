@@ -123,4 +123,23 @@ describe("Deterministic Cutting & Sanggit Engine (0% AI)", () => {
     expect(relaxed.required_cm).toBe(230);
     expect(relaxed.status).toBe("kurang");
   });
+
+  it("order_two_sheets never claims 'cukup' when two sheets are still short", () => {
+    const short = calculateFabricCutting({
+      model_type: "kemeja_panjang",
+      fabric_length_cm: 130,
+      fabric_width_cm: 115,
+      size_mode: "custom",
+      size_code: "XXL",
+      custom_measurements: { chest_cm: 140, length_cm: 105, sleeve_cm: 75 },
+      sanggit_enabled: true,
+      combo_solid_enabled: false,
+    });
+    const two = short.suggestions.find((s) => s.id === "order_two_sheets");
+    expect(two).toBeDefined();
+    expect(two!.resulting_delta_cm).toBe(260 - short.required_cm);
+    const expectedStatus =
+      two!.resulting_delta_cm >= 15 ? "cukup" : two!.resulting_delta_cm >= 0 ? "pas" : "kurang";
+    expect(two!.resulting_status).toBe(expectedStatus);
+  });
 });

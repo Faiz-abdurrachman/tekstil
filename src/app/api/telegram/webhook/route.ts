@@ -34,7 +34,10 @@ export async function POST(req: Request) {
     await handleTelegramUpdate(update);
     return NextResponse.json({ ok: true });
   } catch (err) {
+    // Always ACK accepted updates: a 5xx makes Telegram redeliver the same
+    // update and re-trigger paid AI calls. Errors are logged, dedup already
+    // guarantees an update is processed at most once.
     console.error("[Telegram Webhook Error]", err instanceof Error ? err.message : "unknown");
-    return NextResponse.json({ ok: false }, { status: 500 });
+    return NextResponse.json({ ok: true });
   }
 }
