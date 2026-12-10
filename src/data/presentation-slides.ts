@@ -117,7 +117,7 @@ export const EXTERNAL_BENCHMARKS = [
 export const EVAL_VERIFIED_METRICS = {
   v1Score: "14 / 20",
   v2Score: "20 / 20",
-  unitTestsPassed: "16 / 16",
+  unitTestsPassed: "39 / 39",
   hallucinationRateV2: "0%",
 } as const;
 
@@ -212,12 +212,12 @@ export const SLIDES: SlideMeta[] = [
       storyBeat: {
         start: "Batik tulis dikerjakan 2-3 bulan (W2) dengan pakem khusus Keraton Mataram, jadi tidak boleh diacak-acak AI generatif.",
         turn: "Pisahkan tegas: AI hanya di pintu masuk (luruskan foto + narasi turis & filosofi), 3D Three.js dan kalkulator 0% AI.",
-        bridge: "Sebut angka bukti singkat di bawah: lulus 20/20 uji anti-halusinasi & 16/16 tes rumus, lalu masuk ke dampak ekonomi.",
+        bridge: "Sebut angka bukti singkat di bawah: lulus 20/20 uji anti-halusinasi & 39/39 tes rumus + keamanan, lalu masuk ke dampak ekonomi.",
       },
       keyNumbers: [
         "2-3 bulan lama buat 1 kain tulis (pewarnaan 2x, W2), jadi 0% toleransi salah motif/ukuran",
         "20 / 20 kasus lolos uji anti-halusinasi (naik dari 14/20 v1, evals/golden_dataset)",
-        "16 / 16 tes otomatis kalkulator potong & keamanan lolos (vitest)",
+        "39 / 39 tes otomatis kalkulator potong, template jualan, tracer & keamanan lolos (vitest + CI)",
         "5 model AI fallback otomatis (total kuota gratis 1.060 req/hari)",
       ],
       scriptQuote:
@@ -225,7 +225,7 @@ export const SLIDES: SlideMeta[] = [
       talkingPoints: [
         "Sebut temuan W2 bahwa tiap motif punya acara khusus (nikahan, lamaran, 7 bulanan), maka aturan wajib ACC pembatik melarang AI mengarang nama pakem.",
         "Tunjuk lensa perbesaran di kartu tengah sebagai bukti keaslian piksel canting.",
-        "Sebut 20/20 eval dan 16/16 test dengan ringkas dari bar paling bawah.",
+        "Sebut 20/20 eval dan 39/39 test dengan ringkas dari bar paling bawah.",
       ],
       stageTip:
         "Ini amunisi utama untuk menang kategori 'Pemanfaatan AI Paling Tepat Guna'.",
@@ -234,7 +234,7 @@ export const SLIDES: SlideMeta[] = [
           judge: "Risang & Shean (DF Labs)",
           question: "Apa bukti bahwa AI kalian tidak asal mengarang nama motif keraton atau meloloskan foto buram?",
           answer:
-            "Di golden dataset 20 skenario kami, versi awal sempat salah 6 kasus. Setelah menambah blur gate dan aturan wajib ACC pengrajin senior, akurasi naik dari 14/20 ke 20/20 dengan 0% halusinasi pakem, disertai 16/16 tes otomatis untuk rumus meteran dan keamanan.",
+            "Di golden dataset 20 skenario kami, versi awal sempat salah 6 kasus. Setelah menambah blur gate dan aturan wajib ACC pengrajin senior, akurasi naik dari 14/20 ke 20/20 dengan 0% halusinasi pakem, disertai 39/39 tes otomatis untuk rumus meteran, template jualan, observability, dan keamanan di GitHub CI.",
         },
       ],
     },
@@ -296,7 +296,7 @@ export const SLIDES: SlideMeta[] = [
         "Rp 0 biaya server per scan QR, putar 3D, dan hitung meteran di HP pembeli",
         "1x panggilan AI Vision saat daftar kain (kuota gratis 500/hari), berkelanjutan via kas Paguyuban / BUMDes Wukir Raya (3 unit)",
         "Cakupan replikasi langsung sesuai peta GSDI: DIY, Magelang, dan Klaten",
-        "Status jujur: sudah teruji live 16 tes + 20 eval, Try-On simulasi gaya, siap uji galeri 14 hari",
+        "Status jujur: sudah teruji live 39 tes + 20 eval, Try-On simulasi gaya, siap uji galeri 14 hari",
       ],
       scriptQuote:
         "Karena pemindaian QR, pemutaran 3D, dan kalkulator berjalan di HP pembeli dengan biaya nol rupiah, biayanya sangat ringan dikelola Paguyuban maupun BUMDes Wukir Raya. Setelah uji coba di 5 sampai 15 kain galeri minggu ini, arsitektur agnostik dimensi ini siap langsung dipakai sentra Lurik Klaten maupun Batik Kulon Progo.",

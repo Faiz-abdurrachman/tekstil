@@ -1,6 +1,9 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
-import { getRecentSpans, summarizeSpans } from "@/ai/observability";
+import {
+  getRecentSpansAcrossInstances,
+  summarizeSpansFromList,
+} from "@/ai/observability";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,12 +31,14 @@ export async function GET(req: Request) {
 
   const rawLimit = Number(url.searchParams.get("limit") ?? "100");
   const limit = Number.isFinite(rawLimit) ? rawLimit : 100;
+  const { spans, storage_mode } = await getRecentSpansAcrossInstances(limit);
 
   return NextResponse.json({
     ok: true,
+    storage_mode,
     billing_note:
       "Angka est_cost_idr adalah simulasi tarif Paid Tier resmi (ai.google.dev & fal.ai, Des 2026). Pada akun Free Tier Google AI Studio & HuggingFace publik, biaya aktual Rp 0.",
-    summary: summarizeSpans(),
-    spans: getRecentSpans(limit),
+    summary: summarizeSpansFromList(spans),
+    spans,
   });
 }

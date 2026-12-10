@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { ArrowLeft, Check, Copy, Download, Sparkles } from "lucide-react";
@@ -92,7 +92,10 @@ function wrapLines(
 }
 
 export function PasarClient({ fabric }: { fabric: FabricItem }) {
-  const baseUrl = typeof window !== "undefined" ? window.location.origin : "";
+  const [baseUrl, setBaseUrl] = useState<string>("");
+  useEffect(() => {
+    setBaseUrl(window.location.origin);
+  }, []);
   const kit = useMemo(() => buildMarketingKit(fabric, baseUrl), [fabric, baseUrl]);
   const [copied, setCopied] = useState<string | null>(null);
   const [busyCard, setBusyCard] = useState<CardKind | null>(null);

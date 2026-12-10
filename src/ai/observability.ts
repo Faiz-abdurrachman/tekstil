@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import fs from "fs";
 import os from "os";
 import path from "path";
+import { list, put } from "@vercel/blob";
 
 /**
  * Zero-dependency micro tracer for AI calls (Gemini / fal.ai / HuggingFace).
@@ -10,6 +11,9 @@ import path from "path";
  * One TraceContext per incoming unit of work (1 Telegram update, 1 web request).
  * Spans record latency, tokens and estimated cost so the demo can show
  * "every AI call is measured" without adding an external observability stack.
+ * When BLOB_READ_WRITE_TOKEN is configured (Vercel Serverless), each completed
+ * trace also flushes a tiny sanitized JSON file to Vercel Blob so /api/traces
+ * reads spans across separate Lambda instances.
  * All functions never throw: tracing must never break the product.
  */
 
@@ -21,6 +25,7 @@ export interface TraceContext {
   id: string;
   source: TraceSource;
   meta: Record<string, SpanAttrValue>;
+  spans: SpanRecord[];
 }
 
 export interface SpanRecord {
@@ -35,8 +40,16 @@ export interface SpanRecord {
 }
 
 const MAX_SPANS = 400;
+const BLOB_TRACES_PREFIX = "traces/runs/";
 const spanBuffer: SpanRecord[] = [];
 const als = new AsyncLocalStorage<TraceContext>();
+
+function isTraceBlobEnabled(): boolean {
+  if (process.env.NODE_ENV === "test" || process.env.VITEST) return false;
+  return Boolean(
+    process.env.BLOB_READ_WRITE_TOKEN && process.env.BLOB_READ_WRITE_TOKEN.trim().length > 10
+  );
+}
 
 function makeTraceId(source: TraceSource): string {
   try {
@@ -59,7 +72,28 @@ function persistSpan(span: SpanRecord): void {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.appendFileSync(file, `${JSON.stringify(span)}\n`, "utf-8");
   } catch {
-    // Ephemeral / read-only FS (Vercel) -- the in-memory buffer still works.
+    // Ephemeral / read-only FS (Vercel) -- the in-memory buffer & Blob flush still work.
+  }
+}
+
+async function flushTraceSpansToBlob(ctx: TraceContext): Promise<void> {
+  if (!isTraceBlobEnabled() || ctx.spans.length === 0) return;
+  try {
+    const firstTs = ctx.spans[0]?.started_at ?? Date.now();
+    const pathname = `${BLOB_TRACES_PREFIX}${firstTs}-${ctx.id}.json`;
+    const upload = put(pathname, JSON.stringify({ trace_id: ctx.id, spans: ctx.spans }), {
+      access: "public",
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      contentType: "application/json",
+    });
+    // Bounded wait so observability flush never stalls a user-facing response
+    await Promise.race([
+      upload,
+      new Promise<void>((resolve) => setTimeout(resolve, 1_800)),
+    ]);
+  } catch {
+    // Never break the caller if Blob trace upload fails
   }
 }
 
@@ -72,8 +106,14 @@ export async function runInTrace<T>(
   fn: () => Promise<T>,
   meta: Record<string, SpanAttrValue> = {}
 ): Promise<T> {
-  const ctx: TraceContext = { id: makeTraceId(source), source, meta };
-  return als.run(ctx, fn);
+  const ctx: TraceContext = { id: makeTraceId(source), source, meta, spans: [] };
+  return als.run(ctx, async () => {
+    try {
+      return await fn();
+    } finally {
+      await flushTraceSpansToBlob(ctx);
+    }
+  });
 }
 
 export function currentTrace(): TraceContext | undefined {
@@ -109,6 +149,7 @@ export function recordSpan(
       error: sanitizeTraceError(error),
       attrs: { ...ctx.meta, ...attrs },
     };
+    ctx.spans.push(span);
     spanBuffer.push(span);
     if (spanBuffer.length > MAX_SPANS) spanBuffer.splice(0, spanBuffer.length - MAX_SPANS);
     persistSpan(span);
@@ -157,9 +198,12 @@ export interface TraceSummary {
   }>;
 }
 
-export function summarizeSpans(windowMs = 24 * 60 * 60_000): TraceSummary {
+export function summarizeSpansFromList(
+  spans: SpanRecord[],
+  windowMs = 24 * 60 * 60_000
+): TraceSummary {
   const since = Date.now() - windowMs;
-  const recent = spanBuffer.filter((s) => s.started_at >= since);
+  const recent = spans.filter((s) => s.started_at >= since);
   const groups = new Map<string, { count: number; totalMs: number; cost: number }>();
   let errorSpans = 0;
   let totalCost = 0;
@@ -188,6 +232,62 @@ export function summarizeSpans(windowMs = 24 * 60 * 60_000): TraceSummary {
       }))
       .sort((a, b) => b.count - a.count),
   };
+}
+
+export function summarizeSpans(windowMs = 24 * 60 * 60_000): TraceSummary {
+  return summarizeSpansFromList(spanBuffer, windowMs);
+}
+
+/**
+ * Fetches recent spans merged across in-memory buffer + Vercel Blob trace runs
+ * (enables cross-Lambda visibility on Vercel Serverless without extra infra).
+ */
+export async function getRecentSpansAcrossInstances(limit = 100): Promise<{
+  spans: SpanRecord[];
+  storage_mode: "vercel_blob_and_memory" | "memory_only";
+}> {
+  const n = Math.max(1, Math.min(MAX_SPANS, limit));
+  if (!isTraceBlobEnabled()) {
+    return { spans: getRecentSpans(n), storage_mode: "memory_only" };
+  }
+
+  try {
+    const { blobs } = await list({ prefix: BLOB_TRACES_PREFIX, limit: 60 });
+    const recentBlobs = blobs
+      .filter((b) => b.pathname.endsWith(".json"))
+      .sort((a, b) => new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime())
+      .slice(0, 30);
+
+    const fetched = await Promise.allSettled(
+      recentBlobs.map(async (b) => {
+        const resp = await fetch(b.url, { cache: "no-store", signal: AbortSignal.timeout(2_500) });
+        if (!resp.ok) return [] as SpanRecord[];
+        const data = (await resp.json()) as { spans?: SpanRecord[] };
+        return Array.isArray(data.spans) ? data.spans : [];
+      })
+    );
+
+    const dedup = new Map<string, SpanRecord>();
+    for (const s of spanBuffer) {
+      dedup.set(`${s.trace_id}:${s.name}:${s.started_at}`, s);
+    }
+    for (const r of fetched) {
+      if (r.status === "fulfilled") {
+        for (const s of r.value) {
+          if (s && typeof s.trace_id === "string" && typeof s.name === "string") {
+            dedup.set(`${s.trace_id}:${s.name}:${s.started_at}`, s);
+          }
+        }
+      }
+    }
+
+    const merged = Array.from(dedup.values())
+      .sort((a, b) => b.started_at - a.started_at)
+      .slice(0, n);
+    return { spans: merged, storage_mode: "vercel_blob_and_memory" };
+  } catch {
+    return { spans: getRecentSpans(n), storage_mode: "memory_only" };
+  }
 }
 
 export function resetTraceBufferForTests(): void {
