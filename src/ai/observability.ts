@@ -80,6 +80,15 @@ export function currentTrace(): TraceContext | undefined {
   return als.getStore();
 }
 
+export function sanitizeTraceError(error?: string): string | undefined {
+  if (!error) return undefined;
+  return error
+    .replace(/AIza[0-9A-Za-z_-]{16,}/g, "[REDACTED_KEY]")
+    .replace(/(Bearer|Key)\s+[0-9A-Za-z._:-]{8,}/gi, "$1 [REDACTED]")
+    .replace(/([?&](?:api_?key|key|token)=)[^&\s]+/gi, "$1[REDACTED]")
+    .slice(0, 200);
+}
+
 export function recordSpan(
   name: string,
   startedAt: number,
@@ -97,7 +106,7 @@ export function recordSpan(
       started_at: startedAt,
       duration_ms: Math.max(0, Date.now() - startedAt),
       status,
-      error,
+      error: sanitizeTraceError(error),
       attrs: { ...ctx.meta, ...attrs },
     };
     spanBuffer.push(span);

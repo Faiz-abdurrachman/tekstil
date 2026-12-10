@@ -93,6 +93,11 @@ export function buildMarketingKit(fabric: FabricItem, appBaseUrl: string): Marke
     SHOPEE_TITLE_MAX
   );
 
+  const dyeNote =
+    fabric.dye_type === "alam"
+      ? "Catatan: warna dapat sedikit berbeda karena pencahayaan foto dan karakter alami pewarna alam."
+      : "Catatan: warna dapat sedikit berbeda karena pencahayaan foto dan kalibrasi layar perangkat.";
+
   const shopee_description = [
     `${motif}`,
     `Batik tulis tangan asli dari Kampung Batik Giriloyo, Kalurahan Wukirsari, Bantul, Yogyakarta.`,
@@ -112,7 +117,7 @@ export function buildMarketingKit(fabric: FabricItem, appBaseUrl: string): Marke
     `Cek pratinjau baju 3D & kecukupan kain sebelum memesan: ${rekaUrl}`,
     `Butuh dibuatkan baju? Bisa dijahit oleh penjahit mitra desa. Detail kit: ${kitUrl}`,
     ``,
-    `Catatan: warna dapat sedikit berbeda karena pencahayaan foto dan proses pewarnaan alami.`,
+    dyeNote,
     HASHTAGS,
   ].join("\n");
 

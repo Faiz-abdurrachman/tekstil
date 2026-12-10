@@ -7,7 +7,7 @@ import {
   supportsLegacySamplingParams,
 } from "@/ai/gemini-client";
 import { recordSpan, runInTrace } from "@/ai/observability";
-import { estimateGeminiCostIdr } from "@/ai/pricing";
+import { estimateGeminiImageCostIdr } from "@/ai/pricing";
 import { loadCleanScenePrompt } from "@/ai/prompt-fallbacks";
 import { resolveFabricTextureBase64 } from "@/ai/try-on";
 import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
@@ -138,7 +138,7 @@ export async function POST(req: Request) {
               scene: parsedBody.scene,
               tokens_in: tokensIn,
               tokens_out: tokensOut,
-              est_cost_idr: estimateGeminiCostIdr(tokensIn, tokensOut),
+              est_cost_idr: estimateGeminiImageCostIdr(tokensIn, tokensOut, model),
             });
 
             return {

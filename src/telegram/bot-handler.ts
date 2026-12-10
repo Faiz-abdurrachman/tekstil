@@ -196,6 +196,13 @@ async function sendKitMenu(chatId: number, fabric: FabricItem): Promise<void> {
 }
 
 async function handleKitCommand(chatId: number, text: string): Promise<void> {
+  if (!isAllowedAdminChat(chatId)) {
+    await tgSendMessage(
+      chatId,
+      "Mohon maaf, fitur Kit Jualan dibatasi untuk admin galeri terdaftar. Anda tetap dapat menggunakan /katalog dan /cek."
+    );
+    return;
+  }
   const arg = text.replace(/^\/kit(@\w+)?\s*/i, "").trim();
   if (!arg) {
     const list = (await listAllFabrics()).slice(0, 5);
@@ -249,9 +256,16 @@ async function sendKitSections(
 }
 
 async function handleStatCommand(chatId: number): Promise<void> {
+  if (!isAllowedAdminChat(chatId)) {
+    await tgSendMessage(
+      chatId,
+      "Mohon maaf, statistik AI (/stat) dibatasi untuk admin galeri terdaftar."
+    );
+    return;
+  }
   const s = summarizeSpans();
   const lines = [
-    `Statistik AI 24 jam terakhir: ${s.total_spans} span, ${s.error_spans} error, estimasi biaya Rp ${s.total_est_cost_idr.toLocaleString("id-ID")}.`,
+    `Statistik AI 24 jam terakhir: ${s.total_spans} span, ${s.error_spans} error, simulasi biaya Paid-Tier Rp ${s.total_est_cost_idr.toLocaleString("id-ID")} (Free Tier/HF publik = Rp 0 aktual).`,
   ];
   if (s.by_name.length === 0) {
     lines.push("Belum ada panggilan AI yang terekam.");
@@ -492,6 +506,14 @@ async function handleCallback(update: TelegramUpdate): Promise<void> {
     const savedImageUrl = persistUploadedImage(id, draft.image_data_url);
     const now = new Date().toISOString();
 
+    const isUnnamedMotif =
+      !draft.motif_name.trim() ||
+      /belum dinamai|menunggu konfirmasi/i.test(draft.motif_name);
+    const resolvedMotifStatus =
+      draft.motif_status === "confirmed" && !isUnnamedMotif
+        ? "confirmed"
+        : "needs_artisan_confirmation";
+
     // ZERO personal Telegram PII stored into public FabricItem (Rule 04)
     const item: FabricItem = {
       id,
@@ -500,7 +522,7 @@ async function handleCallback(update: TelegramUpdate): Promise<void> {
       group_name: grp.display_name,
       dusun: grp.dusun,
       motif_name: draft.motif_name,
-      motif_status: "confirmed",
+      motif_status: resolvedMotifStatus,
       ai_motif_confidence: draft.ai_motif_confidence,
       length_cm: draft.length_cm,
       width_cm: draft.width_cm,

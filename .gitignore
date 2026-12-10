@@ -36,3 +36,7 @@ Thumbs.db
 *.swp
 *.blend1
 .env*.local
+
+# Local raw field media (audio recordings & high-res batik photos)
+rekaman suara/
+foto batik/
