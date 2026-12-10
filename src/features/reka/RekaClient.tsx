@@ -549,87 +549,49 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                   </div>
                 </div>
 
-                {/* Floating Matte Garment Cut Dock directly under 3D Stage (Konsep C) */}
-                <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#C5A059]/28 bg-[#FAF6F0]/85 px-3 py-2">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {GARMENT_MODELS.map((m) => {
-                      const active = config.model_type === m.type;
-                      return (
-                        <button
-                          key={m.type}
-                          type="button"
-                          onClick={() =>
-                            setConfig((prev) => ({
-                              ...prev,
-                              model_type: m.type as GarmentModelType,
-                            }))
-                          }
-                          className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[11.5px] font-semibold transition-all ${
-                            active
-                              ? "bg-[#1D1612] text-[#FAF6F0] shadow-xs ring-1 ring-[#C5A059]/60"
-                              : "border border-[#C5A059]/30 bg-[#FFFDF9] text-[#5C4E44] hover:border-[#8B4A1E]/50 hover:text-[#1D1612]"
-                          }`}
-                        >
-                          <Shirt className="h-3 w-3 shrink-0" />
-                          <span>{m.shortLabel}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <span className="hidden font-mono-num text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8B4A1E] sm:inline">
-                    {fabric.code}
-                  </span>
+                {/* Canonical Garment Cut Dock directly under 3D Stage (Konsep C, zero duplication) */}
+                <div className="relative z-10 grid grid-cols-2 gap-1.5 rounded-2xl border border-[#C5A059]/28 bg-[#FAF6F0]/90 p-2 sm:grid-cols-4">
+                  {GARMENT_MODELS.map((m) => {
+                    const active = config.model_type === m.type;
+                    return (
+                      <button
+                        key={m.type}
+                        type="button"
+                        onClick={() =>
+                          setConfig((prev) => ({
+                            ...prev,
+                            model_type: m.type as GarmentModelType,
+                          }))
+                        }
+                        className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-2.5 text-xs font-semibold transition-all ${
+                          active
+                            ? "bg-[#1B3654] text-[#FAF6F0] shadow-xs ring-1 ring-[#C5A059]/60"
+                            : "border border-[#C5A059]/30 bg-[#FFFDF9] text-[#5C4E44] hover:border-[#8B4A1E]/55 hover:text-[#1D1612]"
+                        }`}
+                      >
+                        <Shirt className="h-3.5 w-3.5 shrink-0" />
+                        <span className="truncate">{m.shortLabel}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              {/* Streamlined Atelier Specification Card */}
+              {/* Streamlined Atelier Specification Card (Zero duplicate model buttons) */}
               <div className="liquid-glass flex flex-col justify-between p-5 sm:p-6 lg:col-span-5">
                 <div className="relative z-10 space-y-5">
                   <div className="border-b border-[#C5A059]/28 pb-3">
                     <p className="font-mono-num text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8B4A1E]">
-                      Spesifikasi Atelier · 0% AI
+                      Spesifikasi Atelier · {fabric.code}
                     </p>
                     <h2 className="font-editorial mt-0.5 text-2xl font-semibold text-[#1D1612]">
-                      Atur Model &amp; <em className="font-medium italic text-[#8B4A1E]">Pola Jahit</em>
+                      Gaya &amp; <em className="font-medium italic text-[#8B4A1E]">Pola Jahit</em>
                     </h2>
                   </div>
 
-                  {/* 1. Model Picker */}
-                  <div>
-                    <p className="text-xs font-semibold text-[#5C4E44]">1. Pilih Model Baju</p>
-                    <div className="mt-2 grid grid-cols-2 gap-2">
-                      {GARMENT_MODELS.map((m) => {
-                        const active = config.model_type === m.type;
-                        return (
-                          <motion.button
-                            key={m.type}
-                            type="button"
-                            whileHover={jellyPillProps.whileHover}
-                            whileTap={jellyPillProps.whileTap}
-                            transition={JELLY_SPRING}
-                            onClick={() =>
-                              setConfig((prev) => ({
-                                ...prev,
-                                model_type: m.type as GarmentModelType,
-                              }))
-                            }
-                            className={`flex h-11 items-center gap-2 rounded-full px-3.5 text-left text-xs font-semibold ${
-                              active ? "jelly-btn-primary" : "jelly-btn-glass text-[#1D1612]"
-                            }`}
-                          >
-                            <span className="relative z-10 flex min-w-0 items-center gap-2">
-                              <Shirt className="h-3.5 w-3.5 shrink-0" />
-                              <span className="truncate">{m.shortLabel}</span>
-                            </span>
-                          </motion.button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* 2. Core Tailoring Toggles */}
+                  {/* 1. Core Tailoring Toggles */}
                   <div className="space-y-2.5">
-                    <p className="text-xs font-semibold text-[#5A4A3F]">2. Gaya Jahit Batik</p>
+                    <p className="text-xs font-semibold text-[#5C4E44]">1. Gaya Jahit Batik</p>
 
                     <label className="liquid-subcard flex cursor-pointer items-center justify-between gap-3 px-3.5 py-3">
                       <div className="min-w-0">
@@ -698,18 +660,18 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                   </div>
 
                   {/* Collapsible Advanced Controls (Fit + Motif Position) */}
-                  <div className="border-t border-[#E3D8CA]/75 pt-3">
+                  <div className="border-t border-[#C5A059]/28 pt-2">
                     <button
                       type="button"
                       onClick={() => setShowAdvanced3D((v) => !v)}
-                      className="flex w-full items-center justify-between text-xs font-semibold text-[#5A4A3F] hover:text-[#1E1510]"
+                      className="flex min-h-[38px] w-full items-center justify-between py-2 text-xs font-semibold text-[#5C4E44] hover:text-[#1D1612]"
                     >
                       <span className="inline-flex items-center gap-1.5">
-                        <SlidersHorizontal className="h-3.5 w-3.5" />
-                        Atur Detail (Fit &amp; Geser Motif)
+                        <SlidersHorizontal className="h-3.5 w-3.5 text-[#8B4A1E]" />
+                        2. Atur Detail (Fit &amp; Geser Motif)
                       </span>
                       <ChevronDown
-                        className={`h-4 w-4 transition-transform ${
+                        className={`h-4 w-4 shrink-0 transition-transform ${
                           showAdvanced3D ? "rotate-180" : ""
                         }`}
                       />
@@ -1007,14 +969,14 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                       <span>Pilih Foto Badan</span>
                     </JellyButton>
 
-                    <div className="flex flex-wrap items-center justify-center gap-2 pt-1 text-xs text-[#5A4A3F]">
+                    <div className="flex flex-wrap items-center justify-center gap-2 pt-1 text-xs text-[#5C4E44]">
                       <span>Atau uji cepat:</span>
                       {DEMO_MODELS.map((dm) => (
                         <button
                           key={dm.id}
                           type="button"
                           onClick={() => handleLoadDemoModel(dm.path, dm.defaultModel)}
-                          className="font-semibold text-[#1E3A5F] hover:underline"
+                          className="rounded-full border border-[#C5A059]/45 bg-[#FFFDF9] px-3 py-1.5 text-xs font-semibold text-[#1B3654] transition-colors hover:border-[#1B3654]"
                         >
                           {dm.label}
                         </button>

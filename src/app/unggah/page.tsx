@@ -505,24 +505,23 @@ export default function UnggahPage() {
                 )}
 
                 {!rawImageUrl && (
-                  <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2 text-xs text-[#5C4E44]">
+                  <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs text-[#5C4E44]">
                     <span>Belum ada foto? Uji cepat:</span>
                     <button
                       type="button"
                       onClick={() =>
                         handleUseDemoSample("/samples/wahyu-tumurun.jpg", "Wahyu Tumurun")
                       }
-                      className="font-semibold text-[#8B4A1E] hover:underline"
+                      className="rounded-full border border-[#C5A059]/45 bg-[#FFFDF9] px-3 py-1.5 text-xs font-semibold text-[#8B4A1E] transition-colors hover:border-[#8B4A1E]"
                     >
                       Sampel Sogan
                     </button>
-                    <span>·</span>
                     <button
                       type="button"
                       onClick={() =>
                         handleUseDemoSample("/samples/sido-mukti-indigo.jpg", "Sido Mukti Indigo")
                       }
-                      className="font-semibold text-[#1B3654] hover:underline"
+                      className="rounded-full border border-[#C5A059]/45 bg-[#FFFDF9] px-3 py-1.5 text-xs font-semibold text-[#1B3654] transition-colors hover:border-[#1B3654]"
                     >
                       Sampel Indigo
                     </button>
@@ -551,25 +550,25 @@ export default function UnggahPage() {
                 {sizePreset === "custom" && (
                   <div className="mt-2.5 grid grid-cols-2 gap-3">
                     <div>
-                      <span className="text-[11px] text-[#5A4A3F]">Panjang (cm)</span>
+                      <span className="text-[11px] text-[#5C4E44]">Panjang (cm)</span>
                       <input
                         type="number"
                         min={120}
                         max={400}
                         value={lengthCm}
                         onChange={(e) => setLengthCm(Number(e.target.value) || 225)}
-                        className="font-mono-num mt-1 h-11 w-full rounded-2xl border border-white/90 bg-white/80 px-3 text-sm font-semibold text-[#1E1510] focus:border-[#1E3A5F] focus:outline-none"
+                        className="font-mono-num mt-1 h-11 w-full rounded-2xl border border-[#C5A059]/45 bg-[#FFFDF9] px-3 text-sm font-semibold text-[#1D1612] focus:border-[#1B3654] focus:outline-none"
                       />
                     </div>
                     <div>
-                      <span className="text-[11px] text-[#5A4A3F]">Lebar (cm)</span>
+                      <span className="text-[11px] text-[#5C4E44]">Lebar (cm)</span>
                       <input
                         type="number"
                         min={80}
                         max={160}
                         value={widthCm}
-                        onChange={(e) => setWidthCm(Number(e.target.value) || 115)}
-                        className="font-mono-num mt-1 h-11 w-full rounded-2xl border border-white/90 bg-white/80 px-3 text-sm font-semibold text-[#1E1510] focus:border-[#1E3A5F] focus:outline-none"
+                        onChange={(e) => setWidthCm(Number(e.target.value) || 110)}
+                        className="font-mono-num mt-1 h-11 w-full rounded-2xl border border-[#C5A059]/45 bg-[#FFFDF9] px-3 text-sm font-semibold text-[#1D1612] focus:border-[#1B3654] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -579,7 +578,7 @@ export default function UnggahPage() {
               {/* CORE INPUT 2 & 3: Harga + Pewarna */}
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-semibold text-[#5A4A3F]">
+                  <label className="block text-xs font-semibold text-[#5C4E44]">
                     2. Harga Kain (Rp)
                   </label>
                   <input
@@ -588,11 +587,11 @@ export default function UnggahPage() {
                     min={50000}
                     value={priceIdr}
                     onChange={(e) => setPriceIdr(Number(e.target.value) || 500000)}
-                    className="font-mono-num mt-1.5 h-11 w-full rounded-2xl border border-white/90 bg-white/80 px-3.5 text-sm font-semibold text-[#1E1510] focus:border-[#1E3A5F] focus:outline-none"
+                    className="font-mono-num mt-1.5 h-11 w-full rounded-2xl border border-[#C5A059]/45 bg-[#FFFDF9] px-3.5 text-sm font-semibold text-[#1D1612] focus:border-[#1B3654] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#5A4A3F]">
+                  <label className="block text-xs font-semibold text-[#5C4E44]">
                     3. Jenis Pewarna
                   </label>
                   <div className="mt-1.5">
@@ -611,15 +610,15 @@ export default function UnggahPage() {
               </div>
 
               {/* Collapsible Optional Settings */}
-              <div className="border-t border-[#E3D8CA]/75 pt-3">
+              <div className="border-t border-[#C5A059]/28 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowAdvanced((v) => !v)}
-                  className="flex w-full items-center justify-between text-xs font-semibold text-[#5A4A3F] hover:text-[#1E1510]"
+                  className="flex min-h-[38px] w-full items-center justify-between py-2 text-left text-xs font-semibold text-[#5C4E44] hover:text-[#1D1612]"
                 >
                   <span>Opsi Tambahan (Nama Motif, Kelompok &amp; Bot Telegram)</span>
                   <ChevronDown
-                    className={`h-4 w-4 transition-transform ${showAdvanced ? "rotate-180" : ""}`}
+                    className={`h-4 w-4 shrink-0 transition-transform ${showAdvanced ? "rotate-180" : ""}`}
                   />
                 </button>
 
