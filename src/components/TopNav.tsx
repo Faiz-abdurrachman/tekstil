@@ -14,6 +14,7 @@ import {
   RefreshCw,
   X,
 } from "lucide-react";
+import { BatikTumpalTrim } from "@/components/ui/BatikOrnaments";
 import { LiquidModal } from "@/components/ui/LiquidPrimitives";
 import { JELLY_SPRING } from "@/lib/jelly";
 
@@ -68,6 +69,7 @@ export function TopNav() {
   return (
     <>
       <header className="liquid-nav sticky top-0 z-30">
+        <BatikTumpalTrim height={7} />
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           {/* Editorial Keraton Brand Signature */}
           <Link href="/" className="group flex min-w-0 shrink items-center gap-2 overflow-hidden sm:gap-2.5">

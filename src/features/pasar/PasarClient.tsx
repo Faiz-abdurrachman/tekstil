@@ -5,7 +5,7 @@ import Link from "next/link";
 import QRCode from "qrcode";
 import { ArrowLeft, Check, Copy, Download, Sparkles } from "lucide-react";
 import { TopNav } from "@/components/TopNav";
-import { KawungCornerWatermark } from "@/components/ui/BatikOrnaments";
+import { BatikTumpalTrim, KawungCornerWatermark } from "@/components/ui/BatikOrnaments";
 import type { FabricItem } from "@/core/types";
 import { buildMarketingKit, formatRupiah, motifDisplayName } from "@/core/marketing-templates";
 
@@ -308,28 +308,31 @@ export function PasarClient({ fabric }: { fabric: FabricItem }) {
           <ArrowLeft className="h-3.5 w-3.5" /> Kembali ke Studio 3D
         </Link>
 
-        <header className="liquid-glass relative mb-6 overflow-hidden p-6 sm:p-7">
-          <KawungCornerWatermark
-            className="absolute -right-6 -bottom-6 h-44 w-44"
-            opacity={0.11}
-          />
-          <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="font-mono-num text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#8B4A1E]">
-                Asisten Jualan · {fabric.code}
-              </p>
-              <h1 className="font-editorial mt-1.5 text-3xl font-semibold text-[#1D1612] sm:text-4xl">
-                {motif}
-              </h1>
-              <p className="font-mono-num mt-1 text-xs text-[#5C4E44]">
-                {dims} · {dye} · <strong className="text-[#1D1612]">{price}</strong>
-              </p>
-            </div>
-            <img
-              src={fabric.texture_image_url}
-              alt={motif}
-              className="h-16 w-16 shrink-0 rounded-2xl border border-[#C5A059]/45 object-cover shadow-xs"
+        <header className="liquid-glass relative mb-6 overflow-hidden">
+          <BatikTumpalTrim height={6} />
+          <div className="relative p-6 sm:p-7">
+            <KawungCornerWatermark
+              className="absolute -right-6 -bottom-6 h-52 w-52"
+              opacity={0.2}
             />
+            <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="font-mono-num text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#8B4A1E]">
+                  Asisten Jualan · {fabric.code}
+                </p>
+                <h1 className="font-editorial mt-1.5 text-3xl font-semibold text-[#1D1612] sm:text-4xl">
+                  {motif}
+                </h1>
+                <p className="font-mono-num mt-1 text-xs text-[#5C4E44]">
+                  {dims} · {dye} · <strong className="text-[#1D1612]">{price}</strong>
+                </p>
+              </div>
+              <img
+                src={fabric.texture_image_url}
+                alt={motif}
+                className="h-16 w-16 shrink-0 rounded-2xl border border-[#C5A059]/45 object-cover shadow-xs"
+              />
+            </div>
           </div>
         </header>
 

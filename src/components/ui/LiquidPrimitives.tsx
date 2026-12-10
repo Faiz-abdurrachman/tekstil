@@ -1,7 +1,9 @@
 "use client";
 
 import React from "react";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, type HTMLMotionProps } from "framer-motion";
+import { BatikGlobalBackdropPattern } from "@/components/ui/BatikOrnaments";
 import {
   JELLY_GENTLE,
   JELLY_POP,
@@ -14,14 +16,17 @@ import {
 
 /**
  * 1. Ambient Sunlit Warm Batik Refraction Backdrop.
- * Mounted ONCE inside root layout behind all pages so .liquid-glass cards
- * visibly refract soft Indigo, Sogan Amber, and Warm Sand light as users scroll.
+ * Mounted ONCE inside root layout behind all pages so atelier surfaces rest over
+ * subtle Yogyakarta Kawung filigree and sunlit Mori washes (skipped on /presentasi).
  */
 export function LiquidBackdrop() {
+  const pathname = usePathname();
+  if (pathname?.startsWith("/presentasi")) return null;
+
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 -z-10 select-none overflow-hidden"
+      className="pointer-events-none fixed inset-0 z-0 select-none overflow-hidden"
     >
       <div
         className="orb-float-a absolute -left-28 -top-32 h-[540px] w-[540px] rounded-full blur-[110px]"
@@ -42,6 +47,7 @@ export function LiquidBackdrop() {
             "radial-gradient(circle, var(--orb-3), var(--orb-3-secondary) 55%, transparent 76%)",
         }}
       />
+      <BatikGlobalBackdropPattern />
     </div>
   );
 }

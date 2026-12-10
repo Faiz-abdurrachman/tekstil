@@ -21,7 +21,7 @@ import {
   Upload,
 } from "lucide-react";
 import { TopNav } from "@/components/TopNav";
-import { KawungCornerWatermark } from "@/components/ui/BatikOrnaments";
+import { BatikTumpalTrim, KawungCornerWatermark } from "@/components/ui/BatikOrnaments";
 import { JellyButton, LiquidTabBar } from "@/components/ui/LiquidPrimitives";
 import { SystemAlertCard } from "@/components/ui/SystemAlertCard";
 import { dewarpFabricImageInBrowser } from "@/core/perspective-dewarp";
@@ -396,10 +396,12 @@ export default function UnggahPage() {
 
         {/* STEP 1: ULTRA-SIMPLE PHOTO + 3 CORE INPUTS */}
         {step === "input" && (
-          <form onSubmit={handleAnalyze} className="liquid-glass relative space-y-5 overflow-hidden p-5 sm:p-7">
+          <form onSubmit={handleAnalyze} className="liquid-glass relative overflow-hidden">
+            <BatikTumpalTrim height={6} />
+            <div className="relative space-y-5 p-5 sm:p-7">
             <KawungCornerWatermark
-              className="absolute -right-8 -top-8 h-48 w-48"
-              opacity={0.09}
+              className="absolute -right-6 -top-6 h-56 w-56"
+              opacity={0.2}
             />
             <div className="relative z-10 space-y-5">
               <div>
@@ -690,6 +692,7 @@ export default function UnggahPage() {
                   </>
                 )}
               </JellyButton>
+            </div>
             </div>
           </form>
         )}

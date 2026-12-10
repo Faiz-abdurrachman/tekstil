@@ -21,6 +21,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { TopNav } from "@/components/TopNav";
+import { BatikTumpalTrim, ParangDiagonalWatermark } from "@/components/ui/BatikOrnaments";
 import { JellyButton, LiquidTabBar } from "@/components/ui/LiquidPrimitives";
 import { SystemAlertCard } from "@/components/ui/SystemAlertCard";
 import { calculateFabricCutting, FIT_LABELS, MODEL_LABELS } from "@/core/cutting-engine";
@@ -410,15 +411,22 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
         <div className="grid gap-5 lg:grid-cols-12">
           {/* LEFT: Compact 3D Pedestal Summary + Download PNG */}
           <div className="space-y-3 lg:col-span-4">
-            <div className="liquid-glass p-2.5">
-              <div className="atelier-pedestal relative z-10 h-[270px] overflow-hidden rounded-[18px] sm:h-[310px]">
-                <GarmentCanvas
-                  ref={canvasRef}
-                  textureUrl={fabric.texture_image_url}
-                  config={reka}
-                  autoRotate={false}
-                  className="!bg-transparent"
-                />
+            <div className="liquid-glass overflow-hidden">
+              <BatikTumpalTrim height={5} />
+              <div className="p-2.5">
+                <div className="atelier-pedestal relative z-10 h-[270px] overflow-hidden rounded-[18px] sm:h-[310px]">
+                  <ParangDiagonalWatermark
+                    className="absolute -right-8 -bottom-8 h-56 w-56"
+                    opacity={0.135}
+                  />
+                  <GarmentCanvas
+                    ref={canvasRef}
+                    textureUrl={fabric.texture_image_url}
+                    config={reka}
+                    autoRotate={false}
+                    className="relative z-[1] !bg-transparent"
+                  />
+                </div>
               </div>
             </div>
 

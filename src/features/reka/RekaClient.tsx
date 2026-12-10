@@ -24,7 +24,11 @@ import {
 } from "lucide-react";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 import { TopNav } from "@/components/TopNav";
-import { ParangDiagonalWatermark } from "@/components/ui/BatikOrnaments";
+import {
+  BatikTumpalTrim,
+  KawungCornerWatermark,
+  ParangDiagonalWatermark,
+} from "@/components/ui/BatikOrnaments";
 import { JellyButton, LiquidModal, LiquidTabBar } from "@/components/ui/LiquidPrimitives";
 import { SystemAlertCard } from "@/components/ui/SystemAlertCard";
 import { compositeGarmentOnBody } from "@/core/body-composite";
@@ -48,20 +52,75 @@ const GarmentCanvas = dynamic(
   }
 );
 
-const DEMO_MODELS = [
+type DemoModelId = "pria" | "wanita";
+
+const DEMO_MODELS: Array<{
+  id: DemoModelId;
+  label: string;
+  path: string;
+  defaultModel: GarmentModelType;
+}> = [
   {
     id: "pria",
     label: "Contoh Pria",
     path: "/samples/model-pria.jpg",
-    defaultModel: "kemeja_panjang" as GarmentModelType,
+    defaultModel: "kemeja_panjang",
   },
   {
     id: "wanita",
     label: "Contoh Wanita",
     path: "/samples/model-wanita.jpg",
-    defaultModel: "tunik_dress" as GarmentModelType,
+    defaultModel: "tunik_dress",
   },
 ];
+
+// Calibrated body landmarks for built-in full-body demo photos so even emergency
+// offline/no-API 3D overlay aligns cleanly below the collarbone and matches real shoulder width.
+const DEMO_MODEL_LANDMARKS: Record<
+  DemoModelId,
+  Parameters<typeof compositeGarmentOnBody>[0]["landmarks"]
+> = {
+  pria: {
+    person_detected: true,
+    detected_angle: "front",
+    neck_base: [0.5, 0.278],
+    shoulder_left: [0.358, 0.302],
+    shoulder_right: [0.642, 0.302],
+    hip_left: [0.39, 0.565],
+    hip_right: [0.61, 0.565],
+    torso_tilt_deg: 0,
+    ambient_tint_hex: "#FFF8EE",
+    styling_advice_id: "",
+    fit_note_id: "",
+  },
+  wanita: {
+    person_detected: true,
+    detected_angle: "front",
+    neck_base: [0.5, 0.326],
+    shoulder_left: [0.382, 0.342],
+    shoulder_right: [0.618, 0.342],
+    hip_left: [0.4, 0.575],
+    hip_right: [0.6, 0.575],
+    torso_tilt_deg: 0,
+    ambient_tint_hex: "#FFF8EE",
+    styling_advice_id: "",
+    fit_note_id: "",
+  },
+};
+
+const GENERIC_FALLBACK_LANDMARKS: Parameters<typeof compositeGarmentOnBody>[0]["landmarks"] = {
+  person_detected: true,
+  detected_angle: "front",
+  neck_base: [0.5, 0.28],
+  shoulder_left: [0.38, 0.31],
+  shoulder_right: [0.62, 0.31],
+  hip_left: [0.4, 0.56],
+  hip_right: [0.6, 0.56],
+  torso_tilt_deg: 0,
+  ambient_tint_hex: "#FFF8EE",
+  styling_advice_id: "",
+  fit_note_id: "",
+};
 
 function formatRupiah(n: number): string {
   return new Intl.NumberFormat("id-ID", {
@@ -97,6 +156,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
 
   // Try-On state
   const [buyerPhoto, setBuyerPhoto] = useState<string>("");
+  const [activeDemoId, setActiveDemoId] = useState<DemoModelId | null>(null);
   const [isDraggingBuyer, setIsDraggingBuyer] = useState(false);
   const [last3DSnap, setLast3DSnap] = useState<string>("");
   const [tryOnLoading, setTryOnLoading] = useState(false);
@@ -162,6 +222,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
     try {
       const compressed = await compressImageFileToDataUrl(file, 1280, 0.86);
       setBuyerPhoto(compressed);
+      setActiveDemoId(null);
       setTryOnResult(null);
     } catch {
       setTryOnResult({
@@ -217,7 +278,11 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
     if (file) await processBuyerFile(file);
   };
 
-  const handleLoadDemoModel = async (samplePath: string, suggestedCut: GarmentModelType) => {
+  const handleLoadDemoModel = async (
+    demoId: DemoModelId,
+    samplePath: string,
+    suggestedCut: GarmentModelType
+  ) => {
     try {
       const res = await fetch(samplePath);
       if (!res.ok) throw new Error(`HTTP_${res.status}`);
@@ -228,6 +293,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
         r.readAsDataURL(blob);
       });
       setBuyerPhoto(dataUrl);
+      setActiveDemoId(demoId);
       setConfig((p) => ({ ...p, model_type: suggestedCut }));
       setTryOnResult(null);
     } catch (err) {
@@ -240,6 +306,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
 
   const handleClearBuyerPhoto = () => {
     setBuyerPhoto("");
+    setActiveDemoId(null);
     setTryOnResult(null);
     if (tryOnInputRef.current) tryOnInputRef.current.value = "";
   };
@@ -267,28 +334,20 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
         snapFallback ||
         last3DSnap;
       if (!freshSnap) return false;
+      const calibratedLandmarks = activeDemoId
+        ? DEMO_MODEL_LANDMARKS[activeDemoId]
+        : GENERIC_FALLBACK_LANDMARKS;
       const localComposite = await compositeGarmentOnBody({
         buyerPhotoUrl: buyerPhoto,
         transparentGarmentPng: freshSnap,
-        landmarks: {
-          person_detected: true,
-          detected_angle: "front",
-          neck_base: [0.5, 0.24],
-          shoulder_left: [0.35, 0.27],
-          shoulder_right: [0.65, 0.27],
-          hip_left: [0.38, 0.56],
-          hip_right: [0.62, 0.56],
-          torso_tilt_deg: 0,
-          ambient_tint_hex: "#FFF8EE",
-          styling_advice_id: "",
-          fit_note_id: "",
-        },
+        landmarks: calibratedLandmarks,
         modelType: config.model_type,
         fitStyle,
       });
       setTryOnResult({
         image: localComposite,
         mode: "browser_local_fallback",
+        modelUsed: "Pratinjau Cepat 3D (Cadangan)",
         warningCode,
       });
       return true;
@@ -353,10 +412,17 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
         const freshSnap =
           tryOnCanvasRef.current?.captureCurrent() || transparentSnap || last3DSnap;
         if (freshSnap) {
+          const isGenericServerFallback =
+            data.warning_code === "API_KEY_MISSING" ||
+            (typeof data.model_used === "string" && data.model_used.startsWith("Overlay Cadangan"));
+          const resolvedLandmarks =
+            isGenericServerFallback && activeDemoId
+              ? DEMO_MODEL_LANDMARKS[activeDemoId]
+              : (data.landmarks as Parameters<typeof compositeGarmentOnBody>[0]["landmarks"]);
           finalImage = await compositeGarmentOnBody({
             buyerPhotoUrl: buyerPhoto,
             transparentGarmentPng: freshSnap,
-            landmarks: data.landmarks as Parameters<typeof compositeGarmentOnBody>[0]["landmarks"],
+            landmarks: resolvedLandmarks,
             modelType: config.model_type,
             fitStyle,
           });
@@ -484,12 +550,14 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
           <div className="space-y-5">
             <div className="grid gap-5 lg:grid-cols-12">
               {/* 3D Studio Pedestal Viewport (Konsep C) */}
-              <div className="liquid-glass relative flex flex-col gap-3 overflow-hidden p-3 sm:p-4 lg:col-span-7">
+              <div className="liquid-glass relative flex flex-col overflow-hidden lg:col-span-7">
+                <BatikTumpalTrim height={6} />
+                <div className="flex flex-1 flex-col gap-3 p-3 sm:p-4">
                 <div className="atelier-pedestal relative h-[380px] w-full overflow-hidden rounded-[20px] sm:h-[450px]">
                   {/* Architectural Diagonal Parang Filigree Etching */}
                   <ParangDiagonalWatermark
-                    className="absolute -right-10 -bottom-10 h-72 w-72"
-                    opacity={0.085}
+                    className="absolute -right-8 -bottom-8 h-76 w-76"
+                    opacity={0.145}
                   />
 
                   {/* Oversized Faint Archival Numeral (MotionSites / Konsep C) */}
@@ -575,10 +643,15 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                     );
                   })}
                 </div>
+                </div>
               </div>
 
               {/* Streamlined Atelier Specification Card (Zero duplicate model buttons) */}
-              <div className="liquid-glass flex flex-col justify-between p-5 sm:p-6 lg:col-span-5">
+              <div className="liquid-glass relative flex flex-col justify-between overflow-hidden p-5 sm:p-6 lg:col-span-5">
+                <KawungCornerWatermark
+                  className="absolute -right-8 -bottom-8 h-52 w-52"
+                  opacity={0.18}
+                />
                 <div className="relative z-10 space-y-5">
                   <div className="border-b border-[#C5A059]/28 pb-3">
                     <p className="font-mono-num text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8B4A1E]">
@@ -837,6 +910,33 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
             <div className="space-y-3 lg:col-span-7">
               {tryOnResult?.image && buyerPhoto ? (
                 <div className="space-y-3">
+                  {/* Honest Engine Telemetry Strip directly above preview (never hidden below fold) */}
+                  {tryOnResult.mode === "neural_vton" ? (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#1E6B47]/30 bg-[#EEF7F2] px-3.5 py-2 text-xs text-[#164E34]">
+                      <span className="inline-flex items-center gap-1.5 font-semibold">
+                        <span className="h-2 w-2 rounded-full bg-[#1E6B47]" />
+                        {tryOnResult.modelUsed || "Neural VTON AI"}
+                      </span>
+                      <span className="font-mono-num text-[11px] opacity-85">
+                        Simulasi lipatan kain fotorealistik
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#C5A059]/60 bg-[#FDF6E8] px-3.5 py-2 text-xs text-[#713F12]">
+                      <span className="font-semibold">
+                        Mode Pratinjau Cepat 3D (Server GPU Neural sedang padat)
+                      </span>
+                      <button
+                        type="button"
+                        disabled={tryOnLoading}
+                        onClick={() => handleRunTryOn("leffa")}
+                        className="rounded-full bg-[#8B4A1E] px-3 py-1 text-[11px] font-semibold text-[#FAF6F0] transition-colors hover:bg-[#6B3714] disabled:opacity-50"
+                      >
+                        Coba Neural AI
+                      </button>
+                    </div>
+                  )}
+
                   <div className="liquid-glass p-2">
                     <div className="relative z-10 overflow-hidden rounded-[20px]">
                       <BeforeAfterSlider
@@ -975,7 +1075,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                         <button
                           key={dm.id}
                           type="button"
-                          onClick={() => handleLoadDemoModel(dm.path, dm.defaultModel)}
+                          onClick={() => handleLoadDemoModel(dm.id, dm.path, dm.defaultModel)}
                           className="rounded-full border border-[#C5A059]/45 bg-[#FFFDF9] px-3 py-1.5 text-xs font-semibold text-[#1B3654] transition-colors hover:border-[#1B3654]"
                         >
                           {dm.label}
@@ -1016,7 +1116,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                     {
                       label: "Coba Ulang AI",
                       variant: "primary",
-                      onClick: () => handleRunTryOn("idm_vton"),
+                      onClick: () => handleRunTryOn("leffa"),
                       disabled: tryOnLoading,
                     },
                     {
@@ -1029,7 +1129,11 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
             </div>
 
             {/* Right Column: Clean 3-Part Action Panel */}
-            <div className="liquid-glass flex flex-col justify-between p-5 lg:col-span-5">
+            <div className="liquid-glass relative flex flex-col justify-between overflow-hidden p-5 lg:col-span-5">
+              <KawungCornerWatermark
+                className="absolute -right-8 -bottom-8 h-52 w-52"
+                opacity={0.18}
+              />
               <div className="relative z-10 space-y-5">
                 <div>
                   <p className="text-xs font-semibold text-[#5A4A3F]">Pilih Model Baju</p>
