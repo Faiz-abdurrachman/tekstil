@@ -14,7 +14,7 @@ import {
 } from "./gemini-client";
 import { runNeuralVton, type NeuralVtonEnginePreference } from "./vton-neural";
 import { recordSpan } from "./observability";
-import { estimateGeminiCostIdr } from "./pricing";
+import { estimateGeminiCostIdr, estimateGeminiImageCostIdr } from "./pricing";
 import { loadTryOnGarmentPrompt } from "./prompt-fallbacks";
 
 export type TryOnFitStyle = FitStyle;
@@ -332,7 +332,7 @@ async function runVisionPoseFitting(
           model: vm,
           tokens_in: poseTokensIn,
           tokens_out: poseTokensOut,
-          est_cost_idr: estimateGeminiCostIdr(poseTokensIn, poseTokensOut),
+          est_cost_idr: estimateGeminiCostIdr(poseTokensIn, poseTokensOut, vm),
         });
 
         return {
@@ -547,7 +547,7 @@ export async function runEphemeralTryOn(input: TryOnInput): Promise<TryOnResult>
               ...imgAttrs,
               tokens_in: imgTokensIn,
               tokens_out: imgTokensOut,
-              est_cost_idr: estimateGeminiCostIdr(imgTokensIn, imgTokensOut),
+              est_cost_idr: estimateGeminiImageCostIdr(imgTokensIn, imgTokensOut, modelName),
             });
             return {
               ok: true,

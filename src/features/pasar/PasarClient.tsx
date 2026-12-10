@@ -375,12 +375,18 @@ export function PasarClient({ fabric }: { fabric: FabricItem }) {
         </section>
 
         <section className="liquid-glass mb-6 p-6">
-          <h2 className="flex items-center gap-2 font-editorial text-lg font-semibold text-[#1E1510]">
-            <Sparkles className="h-4 w-4 text-[#A97C50]" /> Foto Clean AI
-          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="flex items-center gap-2 font-editorial text-lg font-semibold text-[#1E1510]">
+              <Sparkles className="h-4 w-4 text-[#A97C50]" /> Foto Clean AI
+            </h2>
+            <span className="rounded-full border border-[#E8DCCB] bg-white/80 px-2.5 py-0.5 text-[11px] font-medium text-[#7A6A5D]">
+              Opsional · butuh Gemini Billing aktif
+            </span>
+          </div>
           <p className="mt-1 text-sm text-[#5A4A3F]">
-            AI hanya memperindah latar & cahaya. Setelah dibuat, bandingkan motif dengan foto asli dan
-            setujui sebelum dipakai.
+            AI hanya memperindah latar &amp; cahaya. Setelah dibuat, bandingkan motif dengan foto asli dan
+            setujui sebelum dipakai. Tanpa fitur ini, 4 Kartu Komposit &amp; Caption 0% AI di atas tetap
+            100% siap pakai dan gratis.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {SCENES.map((scene) => (

@@ -62,4 +62,21 @@ describe("micro tracer (GenAI/fal observability)", () => {
     expect(s.total_est_cost_idr).toBe(5);
     expect(s.by_name.find((x) => x.name === "a")?.count).toBe(2);
   });
+
+  it("redacts API keys and Bearer tokens from recorded error strings", async () => {
+    resetTraceBufferForTests();
+    await runInTrace("web", async () => {
+      recordSpan(
+        "secret_test",
+        Date.now(),
+        "error",
+        {},
+        "Request failed for ?key=AIzaSyDummyKey1234567890abcd with Authorization: Bearer sk-secret-token-9999"
+      );
+    });
+    const spans = getRecentSpans(1);
+    expect(spans[0].error).not.toContain("AIzaSyDummyKey");
+    expect(spans[0].error).not.toContain("sk-secret-token-9999");
+    expect(spans[0].error).toContain("[REDACTED");
+  });
 });

@@ -229,7 +229,7 @@ export async function analyzeFabricWithGemini(
           attempt: pass + 1,
           tokens_in: tokensIn,
           tokens_out: tokensOut,
-          est_cost_idr: estimateGeminiCostIdr(tokensIn, tokensOut),
+          est_cost_idr: estimateGeminiCostIdr(tokensIn, tokensOut, model),
         });
         return result;
       } catch (err) {

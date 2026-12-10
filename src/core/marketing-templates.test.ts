@@ -57,7 +57,7 @@ describe("marketing kit (deterministic, 0% AI)", () => {
   it("never calls synthetic dye natural", () => {
     const kit = buildMarketingKit({ ...baseFabric, dye_type: "sintetis" }, BASE_URL);
     const all = [kit.ig_feed_story, kit.ig_feed_direct, kit.shopee_title, kit.shopee_description].join("\n");
-    expect(all).not.toMatch(/pewarna alam|natural dye/i);
+    expect(all).not.toMatch(/pewarna(?:an)?\s+alam(?:i)?|natural dye/i);
     expect(all).toMatch(/sintetis/i);
   });
 
