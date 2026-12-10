@@ -34,6 +34,11 @@
   - **Fix `G5`** (`src/app/api/traces/route.ts` & `src/ai/observability.ts`): tambah `sanitizeTraceError` (redaksi otomatis `AIza...` / `Bearer ...` / `?key=...` di error span) + dukungan env opsional `TRACES_ADMIN_TOKEN` (timing-safe) + `billing_note`.
   - **Label Jujur Foto Clean AI** (`src/features/pasar/PasarClient.tsx`): menandai Foto Clean AI sebagai *"Opsional · butuh Gemini Billing aktif"* agar tidak dikira bug di akun Free Tier (4 Kartu Komposit + Caption 0% AI tetap 100% gratis & aktif).
   - **Kebersihan Repo (`.gitignore`):** folder media mentah lokal (`rekaman suara/`, `foto batik/`) di-ignore.
+- **Full E2E QA & Polish PR #3 (`fix/e2e-demo-polish`):**
+  - **Fix React Hydration `#418`** di `src/features/pasar/PasarClient.tsx` (`baseUrl` via `useEffect` → 0 error console di seluruh 6 halaman).
+  - **Fix Focus Trap Slider Slide 2** di `src/features/presentasi/PresentasiClient.tsx` & `SlideViews.tsx` (tombol panah kanan/kiri tetap pindah slide mulus setelah menggeser slider Try-On).
+  - **Persistensi Trace Lintas-Lambda** di `src/ai/observability.ts` & `/api/traces`: saat `BLOB_READ_WRITE_TOKEN` aktif di Vercel, tiap trace otomatis flush ke `traces/runs/` (bounded timeout 1,8 dtk, silent-fail) sehingga `GET /api/traces` menampilkan span live lintas-route (`storage_mode: "vercel_blob_and_memory"`).
+  - **Default Form `/unggah` & Angka Slide:** default ukuran/harga diselaraskan ke data Giriloyo (`250×110 cm`, `Rp 1.200.000`), dan Slide 3/5 diperbarui ke `39 / 39` tes otomatis.
 
 ---
 

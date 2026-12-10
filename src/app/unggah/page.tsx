@@ -43,10 +43,10 @@ export default function UnggahPage() {
   const [dropError, setDropError] = useState<string | null>(null);
   const [dewarpedUrl, setDewarpedUrl] = useState<string>("");
 
-  const [sizePreset, setSizePreset] = useState<SizePreset>("225");
-  const [lengthCm, setLengthCm] = useState<number>(225);
-  const [widthCm, setWidthCm] = useState<number>(115);
-  const [priceIdr, setPriceIdr] = useState<number>(750000);
+  const [sizePreset, setSizePreset] = useState<SizePreset>("250");
+  const [lengthCm, setLengthCm] = useState<number>(250);
+  const [widthCm, setWidthCm] = useState<number>(110);
+  const [priceIdr, setPriceIdr] = useState<number>(1200000);
   const [dyeType, setDyeType] = useState<DyeType>("alam");
 
   // Advanced / optional fields folded cleanly behind disclosure
@@ -86,10 +86,10 @@ export default function UnggahPage() {
     setSizePreset(preset);
     if (preset === "225") {
       setLengthCm(225);
-      setWidthCm(115);
+      setWidthCm(110);
     } else if (preset === "250") {
       setLengthCm(250);
-      setWidthCm(115);
+      setWidthCm(110);
     }
   };
 

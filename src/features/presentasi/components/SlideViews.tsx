@@ -143,6 +143,9 @@ function EmbeddedTryOnSlider() {
         max={95}
         value={pos}
         onChange={(e) => setPos(Number(e.target.value))}
+        onPointerUp={(e) => e.currentTarget.blur()}
+        onMouseUp={(e) => e.currentTarget.blur()}
+        onTouchEnd={(e) => e.currentTarget.blur()}
         aria-label="Geser perbandingan sebelum dan sesudah Try-On batik"
         className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
       />
@@ -724,7 +727,7 @@ export function Slide5EconomicsPilot() {
         <div className="flex items-start gap-2 text-[#0F172A]">
           <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#059669]" strokeWidth={2} />
           <span>
-            <strong className="text-[#059669]">Teruji Live:</strong> Upload, QR Cloud, 4 model 3D, Try-On + fallback, Telegram, 16 tes &amp; 20 eval.
+            <strong className="text-[#059669]">Teruji Live:</strong> Upload, QR Cloud, 4 model 3D, Try-On + fallback, Kit Jualan, Telegram, 39 tes &amp; 20 eval.
           </span>
         </div>
         <div className="flex items-start gap-2 text-[#475569] lg:border-l lg:border-[#CBD5E1] lg:pl-4">

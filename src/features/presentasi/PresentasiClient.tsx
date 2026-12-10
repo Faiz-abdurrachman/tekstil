@@ -147,8 +147,15 @@ export function PresentasiClient() {
     const handleKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName?.toLowerCase();
-      if (tag === "input" || tag === "textarea" || tag === "select" || target?.isContentEditable) {
+      const isRangeInput = tag === "input" && (target as HTMLInputElement).type === "range";
+      if (
+        (!isRangeInput && (tag === "input" || tag === "textarea" || tag === "select")) ||
+        target?.isContentEditable
+      ) {
         return;
+      }
+      if (isRangeInput && (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "PageDown" || e.key === "PageUp")) {
+        target?.blur();
       }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
 
