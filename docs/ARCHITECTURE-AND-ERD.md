@@ -1,5 +1,7 @@
 # System Architecture, ERD, 3D Asset Contract & Cutting Engine Spec — `SANGGIT`
 
+> ⚠️ **Dokumen rancangan awal (historis, 8 Des 2026).** ERD & diagram di sini menggambarkan **rencana**, bukan model data final. Implementasi aktual berpusat pada `FabricItem` + `scan_count`/file/Blob. Untuk keadaan kode terkini lihat [`APP-FLOWS.md`](./APP-FLOWS.md) dan [`../status.md`](../status.md).
+>
 > **Versi**: `v1.0` (Pre-Build Technical Freeze — 8 Desember 2026)
 > **Stack Terkunci**: **Next.js (App Router + TypeScript + Tailwind CSS)** + **React Three Fiber (`Three.js`)** + **Google Gemini API (`@google/genai`)**
 > **Target 3D**: **4 Model Baju Sekaligus** (`Kemeja Panjang`, `Kemeja Pendek`, `Outer Modern`, `Tunik/Dress`)

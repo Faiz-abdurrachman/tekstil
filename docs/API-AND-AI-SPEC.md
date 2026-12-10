@@ -1,5 +1,7 @@
 # API Specification, Gemini AI Prompt Contracts & 20-Case Eval Suite — `SANGGIT`
 
+> ⚠️ **Dokumen rancangan awal (8 Des 2026).** Kontrak API bertambah setelahnya (`/api/marketing/clean`, `/api/traces`, `/api/telegram/send-tech-pack`). Untuk endpoint aktual lihat [`APP-FLOWS.md`](./APP-FLOWS.md) §3.
+>
 > **Versi**: `v1.0` (Pre-Build Technical Freeze — 8 Desember 2026)
 > **AI Provider**: **Google Gemini API (`@google/genai`)** — server-side ONLY (`GEMINI_API_KEY` di `.env`)
 > **Dokumen Terkait**: [`ARCHITECTURE-AND-ERD.md`](./ARCHITECTURE-AND-ERD.md) · [`WIREFRAMES-AND-UX.md`](./WIREFRAMES-AND-UX.md) · [`SPEK.md`](../SPEK.md)

@@ -1,5 +1,7 @@
 # Technical Design Specification: Integrasi Telegram Bot — `SANGGIT`
 
+> ⚠️ **Dokumen rancangan awal (8 Des 2026).** Alur yang berjalan sekarang ada di [`APP-FLOWS.md`](./APP-FLOWS.md) (Flow B & E). Beda yang diketahui: bot tidak melakukan dewarp, tombol kit muncul setelah terbit, dan `/kit`/`/stat` belum di-gate admin — lihat [`../status.md`](../status.md).
+>
 > **Versi**: `v1.0` (Design Review — 8 Desember 2026)
 > **Status**: **MENUNGGU PERSETUJUAN SEBELUM CODING (*Rembug Dulu*)**
 > **Prinsip Arsitektur**: *Zero Feature Bloat* — Telegram menjadi **kanal chat tambahan** yang memanggil mesin AI (`analyzeFabricWithGemini`), *guardrails* (`applyFabricGuardrails`), kalkulator deterministik (`calculateFabricCutting`), dan storage (`saveFabric`) yang **sudah ada**.

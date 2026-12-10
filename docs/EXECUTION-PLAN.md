@@ -1,8 +1,9 @@
 # EXECUTION PLAN — SANGGIT v1.1 (Asisten Jualan + Hardening + Observability)
 
 > **Status**: Dieksekusi 10 Des 2026 (Checkpoint #1 → Demo Day 12 Des 2026).
-> **Baseline terverifikasi**: `pnpm test` 37/37 · `pnpm eval` v2 20/20 · `pnpm build` hijau · smoke `/api/traces` + `/pasar/[id]` OK.
+> **Baseline terverifikasi**: `pnpm test` 37/37 · `pnpm eval` v2 20/20 (mode offline) · `pnpm build` hijau · smoke `/api/traces` + `/pasar/[id]` OK.
 > **Prinsip**: AI di tempat yang tepat · motif batik tidak pernah digambar ulang AI · semua capability bisa diukur.
+> **Lihat status terkini & gap terbuka**: [`../status.md`](../status.md) · **Alur implementasi**: [`APP-FLOWS.md`](./APP-FLOWS.md).
 
 ---
 
@@ -19,17 +20,17 @@
 
 | Tier | Cara | Garansi motif | Status |
 |---|---|---|---|
-| A — Kartu komposit | Canvas deterministik: foto kain asli + harga + brand + QR | 100% (pixel asli) | ✅ Dibangun (`/pasar/[id]`) |
-| B — AI scene + tempel kode | AI membuat latar bersih, kode menempel tekstur asli | 100% | Roadmap |
+| A — Kartu komposit | Canvas deterministik: foto kain asli + harga + brand + QR | Pergantian motif 0% (foto asli dipakai apa adanya), **namun kartu memotong/menskalakan gambar agar mengisi frame** | ✅ Dibangun (`/pasar/[id]`) |
+| B — AI scene + tempel kode | AI membuat latar bersih, kode menempel tekstur asli | 100% (motif dari kode, bukan AI) | Roadmap |
 | C — AI image-gen langsung | Gemini edit dengan foto asli sebagai input + aturan keras motif | Tidak absolut → **wajib gerbang konfirmasi manusia** | ✅ Dibangun (Foto Clean AI) |
 
 ## 3. Flow Asisten Jualan
 
 ```
 Admin foto kain → Bot Telegram (+caption harga/dimensi)
-  ├─ AI Vision: validasi blur/gelap, dewarp, kartu cerita ID/EN (existing)
-  ├─ Review admin → [✅ Terbitkan] [✏️ Edit] [🎨 Buat Kit Jualan]
-  └─ Setelah terbit → QR + Kit Jualan
+  ├─ AI Vision: validasi blur/gelap, kartu cerita ID/EN (existing)
+  ├─ Review admin → [✅ Terbitkan] [✏️ Edit] [📐 Ganti Panjang]
+  └─ Setelah terbit → QR + tombol [🎨 Buat Kit Jualan]
         ├─ 🎨 Caption IG (gaya cerita & jual singkat)
         ├─ 📱 Story & WA Status
         ├─ 🛒 Judul + Deskripsi Shopee
@@ -37,6 +38,8 @@ Admin foto kain → Bot Telegram (+caption harga/dimensi)
         └─ 🌐 Halaman Kit     (/pasar/:id) → unduh kartu + Foto Clean AI
 Pembeli: scan QR/link → /reka (3D 360°) → /jahit (kalkulator sanggit) → Tech Pack WA penjahit desa
 ```
+
+> Catatan implementasi: jalur bot saat ini **tidak melakukan dewarp** (tekstur = foto mentah) dan tombol kit muncul **setelah terbit**, bukan di layar review draf. Detail & gap: [`../status.md`](../status.md).
 
 Perintah bot: `/start` `/bantuan` · `/katalog` · `/cek panjang XL 225 sanggit` · `/kit WKR-2026-001` · `/stat`.
 
@@ -57,7 +60,7 @@ Perintah bot: `/start` `/bantuan` · `/katalog` · `/cek panjang XL 225 sanggit`
 Feed IG 1080×1080 · Story IG 1080×1920 · Foto Shopee 1000×1000 · Pricetag cetak ≈8,5×5,4 cm (QR).
 Semua memakai tekstur kain asli; QR mengarah ke `/reka/:id`.
 
-## 5. Fix Codebase (F1–F13) — Semua Selesai
+## 5. Fix Codebase (F1–F11, F13) — Selesai; F12 tertunda
 
 | Kode | Perbaikan | File |
 |---|---|---|
@@ -73,6 +76,8 @@ Semua memakai tekstur kain asli; QR mengarah ke `/reka/:id`.
 | F10 | fal timeout deadline-aware | `vton-neural.ts` |
 | F11 | Dedup `update_id` + webhook selalu 200 + retry fal hanya pre-accept | `update-dedup.ts`, `webhook/route.ts`, `vton-neural.ts` |
 | F13 | Token `usageMetadata` tercatat (dasar biaya) | `analyze-fabric.ts`, `try-on.ts`, `clean/route.ts` |
+
+> **F12 tidak dikerjakan** (klasifikasi retry JSON-parse & verifikasi kemiripan palet) — dicatat sebagai gap terbuka di [`../status.md`](../status.md) (G14).
 
 ## 6. Observability (tanpa Anvia/Lens)
 
