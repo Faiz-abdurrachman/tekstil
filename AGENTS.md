@@ -74,7 +74,7 @@
    - **Area Mas Faris:** `src/app/pasar/*`, `src/features/pasar/*`, `src/app/api/marketing/*`, `src/core/marketing-templates*`, `src/telegram/*`, `src/ai/observability*`, `docs/APP-FLOWS.md`, `docs/EXECUTION-PLAN.md`.
    - **Area bersama** (`src/ai/*`, `src/core/cutting-engine.ts`, `src/features/reka/*`, `src/lib/*`, `status.md`): wajib `git pull` sebelum mulai dan jelaskan perubahan di deskripsi PR.
 3. **Gerbang verifikasi wajib sebelum PR:**
-   - Jalankan `pnpm test` (harus lulus semua) dan `pnpm build` (harus hijau).
+   - Jalankan `pnpm test` (harus lulus semua) dan `pnpm build` (harus hijau). GitHub Actions (`.github/workflows/ci.yml`) juga otomatis menjalankan kedua cek ini di setiap PR ke `main`.
    - Jika menjalankan `pnpm eval` tanpa `GEMINI_API_KEY` (mode offline), **jangan commit** perubahan `evals/reports/latest-eval-report.json` agar tidak menimpa baseline live.
 4. **Aturan Keamanan & Anti-Halusinasi:**
    - Nol secret/API key di kode, log, atau `/api/traces`.
