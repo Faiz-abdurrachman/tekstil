@@ -445,6 +445,14 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
               <QrCode className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">QR</span>
             </JellyButton>
+            <Link
+              href={`/pasar/${fabric.id}`}
+              className="jelly-btn-glass jelly-interactive inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-[#1E1510]"
+              title="Buka Kit Jualan: caption & kartu siap-post"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Kit Jualan</span>
+            </Link>
           </div>
         </div>
 

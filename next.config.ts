@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
     "/api/fabrics/analyze": ["./prompts/**/*"],
     "/api/try-on": ["./prompts/**/*", "./public/samples/**/*"],
     "/api/telegram/webhook": ["./prompts/**/*"],
+    "/api/marketing/clean": ["./prompts/**/*"],
   },
   images: {
     unoptimized: true,

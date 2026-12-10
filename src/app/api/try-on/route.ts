@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { runEphemeralTryOn } from "@/ai/try-on";
+import { runInTrace } from "@/ai/observability";
+import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 import { FABRIC_ID_REGEX, HEX_COLOR_REGEX, isSafeImageDataUrl } from "@/lib/security";
 
 export const runtime = "nodejs";
@@ -29,6 +31,9 @@ const TryOnSchema = z.object({
 });
 
 export async function POST(req: Request) {
+  const limit = checkRateLimit(req, { key: "try-on", limit: 10 });
+  if (!limit.allowed) return rateLimitResponse(limit.retryAfterSeconds);
+
   try {
     const body = await req.json();
     const parsed = TryOnSchema.safeParse(body);
@@ -44,7 +49,9 @@ export async function POST(req: Request) {
       );
     }
 
-    const res = await runEphemeralTryOn(parsed.data);
+    const res = await runInTrace("web", () => runEphemeralTryOn(parsed.data), {
+      route: "try-on",
+    });
     return NextResponse.json(res, { status: res.ok ? 200 : 422 });
   } catch (err) {
     const msg = err instanceof Error ? err.message : "";

@@ -1,5 +1,7 @@
 import { Client } from "@gradio/client";
 import type { FitStyle, GarmentModelType, PoseAngle } from "@/core/types";
+import { recordSpan } from "./observability";
+import { estimateFalCostIdr } from "./pricing";
 
 export type NeuralVtonEnginePreference =
   | "auto"
@@ -278,10 +280,12 @@ async function callOotDiffusion(
 
 async function callFalFashnV16(
   req: NeuralVtonRequest,
-  falKey: string
+  falKey: string,
+  deadlineMs: number
 ): Promise<{ imageDataUrl: string; engineUsed: string }> {
   const isDress = req.modelType === "tunik_dress";
   const seed = req.fitStyle === "slim" ? 41 : req.fitStyle === "relaxed" ? 43 : 42;
+  const timeoutMs = Math.max(3_000, Math.min(65_000, deadlineMs - Date.now() - 1_500));
 
   const res = await fetch("https://fal.run/fal-ai/fashn/tryon/v1.6", {
     method: "POST",
@@ -299,7 +303,7 @@ async function callFalFashnV16(
       output_format: "png",
       seed,
     }),
-    signal: AbortSignal.timeout(65_000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
 
   if (!res.ok) {
@@ -322,8 +326,10 @@ async function callFalFashnV16(
 
 async function callFalKolors(
   req: NeuralVtonRequest,
-  falKey: string
+  falKey: string,
+  deadlineMs: number
 ): Promise<{ imageDataUrl: string; engineUsed: string }> {
+  const timeoutMs = Math.max(3_000, Math.min(65_000, deadlineMs - Date.now() - 1_500));
   const res = await fetch("https://fal.run/fal-ai/kling/v1-5/kolors-virtual-try-on", {
     method: "POST",
     headers: {
@@ -334,7 +340,7 @@ async function callFalKolors(
       human_image_url: `data:${req.buyerMimeType};base64,${req.buyerBase64}`,
       garment_image_url: `data:${req.garmentMimeType};base64,${req.garmentBase64}`,
     }),
-    signal: AbortSignal.timeout(65_000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
 
   if (!res.ok) {
@@ -395,8 +401,8 @@ export async function runNeuralVton(req: NeuralVtonRequest): Promise<NeuralVtonR
   let sawQuota = false;
 
   const invokeEngine = (engine: EngineId) => {
-    if (engine === "fal_fashn" && falKey) return callFalFashnV16(req, falKey);
-    if (engine === "fal_kolors" && falKey) return callFalKolors(req, falKey);
+    if (engine === "fal_fashn" && falKey) return callFalFashnV16(req, falKey, deadlineMs);
+    if (engine === "fal_kolors" && falKey) return callFalKolors(req, falKey, deadlineMs);
     if (engine === "leffa") return callLeffa(req, hfToken, deadlineMs);
     if (engine === "ootd") return callOotDiffusion(req, hfToken, deadlineMs);
     return callIdmVton(req, hfToken, deadlineMs);
@@ -407,8 +413,13 @@ export async function runNeuralVton(req: NeuralVtonRequest): Promise<NeuralVtonR
       if (!lastMsg) lastMsg = "TIME_BUDGET_REACHED";
       break;
     }
+    const engineStartedAt = Date.now();
     try {
       const out = await invokeEngine(engine);
+      recordSpan(`vton.${engine}`, engineStartedAt, "ok", {
+        engine,
+        est_cost_idr: estimateFalCostIdr(engine),
+      });
       return {
         ok: true,
         imageDataUrl: out.imageDataUrl,
@@ -417,16 +428,28 @@ export async function runNeuralVton(req: NeuralVtonRequest): Promise<NeuralVtonR
       };
     } catch (err) {
       const msg = extractErrorText(err);
+      recordSpan(`vton.${engine}`, engineStartedAt, "error", { engine }, msg.slice(0, 200));
       lastMsg = `${engine}: ${msg}`;
 
-      // One fast retry for primary engines on transient socket drop ONLY if plenty of time remains
+      // One fast retry for primary engines on transient socket drop ONLY if plenty of time remains.
+      // fal calls are billed once accepted: only retry when the request never
+      // reached the API (network/connect failure), never on an HTTP response.
+      const isFal = engine === "fal_fashn" || engine === "fal_kolors";
+      const preAcceptFailure =
+        !isFal || /fetch failed|ECONN|ENOTFOUND|EAI_AGAIN|socket|network/i.test(msg);
       if (
         (engine === "fal_fashn" || engine === "idm_vton") &&
+        preAcceptFailure &&
         deadlineMs - Date.now() > 24_000 &&
-        !/ZeroGPU|quota|exceeded|limit|429|401|402|403|exhausted|TIMEOUT/i.test(msg)
+        !/ZeroGPU|quota|exceeded|limit|429|401|402|403|exhausted|TIMEOUT|FAL_\w+_HTTP/i.test(msg)
       ) {
+        const retryStartedAt = Date.now();
         try {
           const retryOut = await invokeEngine(engine);
+          recordSpan(`vton.${engine}.retry`, retryStartedAt, "ok", {
+            engine,
+            est_cost_idr: estimateFalCostIdr(engine),
+          });
           return {
             ok: true,
             imageDataUrl: retryOut.imageDataUrl,
@@ -434,6 +457,13 @@ export async function runNeuralVton(req: NeuralVtonRequest): Promise<NeuralVtonR
             latencyMs: Date.now() - started,
           };
         } catch (retryErr) {
+          recordSpan(
+            `vton.${engine}.retry`,
+            retryStartedAt,
+            "error",
+            { engine },
+            extractErrorText(retryErr).slice(0, 200)
+          );
           lastMsg = `${engine} (retry): ${extractErrorText(retryErr)}`;
         }
       }

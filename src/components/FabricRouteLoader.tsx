@@ -8,6 +8,7 @@ import { getClientFabricById } from "@/lib/client-fabric-cache";
 import { TopNav } from "@/components/TopNav";
 import { RekaClient } from "@/features/reka/RekaClient";
 import { JahitClient } from "@/features/jahit/JahitClient";
+import { PasarClient } from "@/features/pasar/PasarClient";
 
 export function FabricRouteLoader({
   fabricId,
@@ -16,7 +17,7 @@ export function FabricRouteLoader({
 }: {
   fabricId: string;
   initialFabric: FabricItem | null;
-  mode: "reka" | "jahit";
+  mode: "reka" | "jahit" | "pasar";
 }) {
   const [fabric, setFabric] = useState<FabricItem | null>(initialFabric);
   const [checkedLocal, setCheckedLocal] = useState<boolean>(Boolean(initialFabric));
@@ -26,8 +27,31 @@ export function FabricRouteLoader({
     const cached = getClientFabricById(fabricId);
     if (cached) {
       setFabric(cached);
+      setCheckedLocal(true);
+      return;
     }
-    setCheckedLocal(true);
+
+    // One-shot server retry: a transient Blob read / cold lambda on the QR
+    // scanner's phone should not permanently show "Kain belum ditemukan".
+    // No ?src= -> does not inflate gallery scan counters.
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/fabrics/${encodeURIComponent(fabricId)}`);
+        if (res.ok) {
+          const data = (await res.json()) as { ok?: boolean; fabric?: FabricItem };
+          if (!cancelled && data?.fabric?.id) setFabric(data.fabric);
+        }
+      } catch {
+        // Ignore: fall through to the not-found screen.
+      }
+      if (!cancelled) setCheckedLocal(true);
+    }, 800);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [fabricId, initialFabric]);
 
   if (!fabric && !checkedLocal) {
@@ -79,6 +103,10 @@ export function FabricRouteLoader({
 
   if (mode === "reka") {
     return <RekaClient fabric={fabric} />;
+  }
+
+  if (mode === "pasar") {
+    return <PasarClient fabric={fabric} />;
   }
 
   return (

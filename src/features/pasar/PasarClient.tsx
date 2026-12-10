@@ -1,0 +1,454 @@
+"use client";
+
+import React, { useMemo, useState } from "react";
+import Link from "next/link";
+import QRCode from "qrcode";
+import { ArrowLeft, Check, Copy, Download, Sparkles } from "lucide-react";
+import type { FabricItem } from "@/core/types";
+import { buildMarketingKit, formatRupiah, motifDisplayName } from "@/core/marketing-templates";
+
+type CardKind = "feed" | "story" | "shopee" | "pricetag";
+
+const CARDS: Array<{ kind: CardKind; label: string; hint: string }> = [
+  { kind: "feed", label: "Kartu Feed IG", hint: "1080×1080" },
+  { kind: "story", label: "Kartu Story IG", hint: "1080×1920" },
+  { kind: "shopee", label: "Foto Produk Shopee", hint: "1000×1000" },
+  { kind: "pricetag", label: "Pricetag Cetak + QR", hint: "≈8,5×5,4 cm" },
+];
+
+const SCENES: Array<{ id: "meja_kayu" | "flatlay" | "model_polos"; label: string }> = [
+  { id: "flatlay", label: "Flat-lay bersih" },
+  { id: "meja_kayu", label: "Meja kayu hangat" },
+  { id: "model_polos", label: "Model baju polos" },
+];
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("Gagal memuat foto kain"));
+    img.src = src;
+  });
+}
+
+function roundRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+): void {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawCover(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  x: number,
+  y: number,
+  w: number,
+  h: number
+): void {
+  const scale = Math.max(w / img.width, h / img.height);
+  const dw = img.width * scale;
+  const dh = img.height * scale;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+  ctx.restore();
+}
+
+function wrapLines(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+  maxLines: number
+): string[] {
+  const words = text.split(/\s+/);
+  const lines: string[] = [];
+  let current = "";
+  for (const word of words) {
+    const next = current ? `${current} ${word}` : word;
+    if (ctx.measureText(next).width > maxWidth && current) {
+      lines.push(current);
+      current = word;
+      if (lines.length === maxLines - 1) break;
+    } else {
+      current = next;
+    }
+  }
+  if (current && lines.length < maxLines) lines.push(current);
+  return lines;
+}
+
+export function PasarClient({ fabric }: { fabric: FabricItem }) {
+  const baseUrl = typeof window !== "undefined" ? window.location.origin : "";
+  const kit = useMemo(() => buildMarketingKit(fabric, baseUrl), [fabric, baseUrl]);
+  const [copied, setCopied] = useState<string | null>(null);
+  const [busyCard, setBusyCard] = useState<CardKind | null>(null);
+  const [cardError, setCardError] = useState<string | null>(null);
+  const [cleanScene, setCleanScene] = useState<"meja_kayu" | "flatlay" | "model_polos">("flatlay");
+  const [cleanBusy, setCleanBusy] = useState(false);
+  const [cleanResult, setCleanResult] = useState<string | null>(null);
+  const [cleanError, setCleanError] = useState<string | null>(null);
+
+  const motif = motifDisplayName(fabric);
+  const price = formatRupiah(fabric.price_idr);
+  const dims = `${fabric.length_cm} x ${fabric.width_cm} cm`;
+  const dye = fabric.dye_type === "alam" ? "Pewarna alam" : "Pewarna sintetis";
+
+  async function copyText(key: string, text: string): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    setCopied(key);
+    setTimeout(() => setCopied(null), 1600);
+  }
+
+  async function renderCard(kind: CardKind): Promise<string> {
+    const img = await loadImage(fabric.texture_image_url);
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas tidak tersedia");
+
+    const rekaUrl = `${baseUrl}/reka/${fabric.id}`;
+    const qrData = await QRCode.toDataURL(rekaUrl, {
+      width: 360,
+      margin: 1,
+      color: { dark: "#241912", light: "#FFFFFF" },
+    });
+    const qr = await loadImage(qrData);
+
+    const cream = "#FFF8EE";
+    const ink = "#241912";
+    const accent = "#A97C50";
+
+    if (kind === "feed") {
+      canvas.width = 1080;
+      canvas.height = 1080;
+      ctx.fillStyle = cream;
+      ctx.fillRect(0, 0, 1080, 1080);
+      ctx.fillStyle = accent;
+      ctx.font = "600 30px sans-serif";
+      ctx.fillText("BATIK TULIS ASLI · GIRILOYO", 64, 90);
+      drawCover(ctx, img, 64, 130, 952, 600);
+      ctx.fillStyle = ink;
+      ctx.font = "700 52px serif";
+      const title = wrapLines(ctx, motif, 700, 1)[0] ?? motif;
+      ctx.fillText(title, 64, 810);
+      ctx.font = "400 30px sans-serif";
+      ctx.fillStyle = "#5A4A3F";
+      ctx.fillText(`${dims} · ${dye}`, 64, 858);
+      ctx.fillStyle = ink;
+      ctx.font = "700 56px sans-serif";
+      ctx.fillText(price, 64, 950);
+      ctx.font = "400 24px sans-serif";
+      ctx.fillStyle = "#5A4A3F";
+      ctx.fillText("Scan: lihat jadi baju 3D", 800, 920);
+      ctx.drawImage(qr, 800, 760, 200, 200);
+    } else if (kind === "story") {
+      canvas.width = 1080;
+      canvas.height = 1920;
+      ctx.fillStyle = cream;
+      ctx.fillRect(0, 0, 1080, 1920);
+      ctx.fillStyle = accent;
+      ctx.font = "600 34px sans-serif";
+      ctx.fillText("BATIK TULIS ASLI · GIRILOYO", 72, 120);
+      drawCover(ctx, img, 72, 170, 936, 1150);
+      ctx.fillStyle = ink;
+      ctx.font = "700 72px serif";
+      ctx.fillText(wrapLines(ctx, motif, 900, 1)[0] ?? motif, 72, 1430);
+      ctx.font = "400 40px sans-serif";
+      ctx.fillStyle = "#5A4A3F";
+      ctx.fillText(`${dims} · ${dye}`, 72, 1495);
+      ctx.fillStyle = ink;
+      ctx.font = "700 76px sans-serif";
+      ctx.fillText(price, 72, 1600);
+      ctx.drawImage(qr, 72, 1660, 220, 220);
+      ctx.font = "500 32px sans-serif";
+      ctx.fillStyle = "#5A4A3F";
+      ctx.fillText("Scan untuk lihat jadinya baju 3D", 330, 1760);
+    } else if (kind === "shopee") {
+      canvas.width = 1000;
+      canvas.height = 1000;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, 1000, 1000);
+      drawCover(ctx, img, 60, 60, 880, 620);
+      ctx.fillStyle = ink;
+      ctx.font = "700 52px sans-serif";
+      const lines = wrapLines(ctx, motif, 880, 2);
+      lines.forEach((line, i) => ctx.fillText(line, 60, 760 + i * 62));
+      ctx.font = "400 34px sans-serif";
+      ctx.fillStyle = "#5A4A3F";
+      ctx.fillText(`${dims} · ${dye} · Batik tulis asli`, 60, 900);
+      ctx.fillStyle = ink;
+      ctx.font = "700 58px sans-serif";
+      ctx.fillText(price, 60, 970);
+    } else {
+      canvas.width = 1000;
+      canvas.height = 638;
+      ctx.fillStyle = cream;
+      ctx.fillRect(0, 0, 1000, 638);
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 6;
+      roundRect(ctx, 18, 18, 964, 602, 28);
+      ctx.stroke();
+      drawCover(ctx, img, 48, 90, 430, 430);
+      ctx.fillStyle = accent;
+      ctx.font = "600 26px sans-serif";
+      ctx.fillText("BATIK TULIS ASLI · GIRILOYO", 510, 100);
+      ctx.fillStyle = ink;
+      ctx.font = "700 46px serif";
+      ctx.fillText(wrapLines(ctx, motif, 440, 1)[0] ?? motif, 510, 170);
+      ctx.font = "400 28px sans-serif";
+      ctx.fillStyle = "#5A4A3F";
+      ctx.fillText(dims, 510, 220);
+      ctx.fillText(dye, 510, 260);
+      ctx.fillStyle = ink;
+      ctx.font = "700 54px sans-serif";
+      ctx.fillText(price, 510, 340);
+      ctx.drawImage(qr, 510, 370, 190, 190);
+      ctx.font = "400 22px sans-serif";
+      ctx.fillStyle = "#5A4A3F";
+      ctx.fillText("Scan: lihat jadi baju 3D", 510, 600);
+    }
+
+    return canvas.toDataURL("image/png");
+  }
+
+  async function downloadCard(kind: CardKind): Promise<void> {
+    setBusyCard(kind);
+    setCardError(null);
+    try {
+      const dataUrl = await renderCard(kind);
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = `${fabric.code}-${kind}.png`;
+      a.click();
+    } catch (err) {
+      setCardError(
+        err instanceof Error
+          ? `${err.message}. Jika foto kain dari tautan eksternal, coba buka halaman ini dari galeri lokal.`
+          : "Gagal membuat kartu."
+      );
+    } finally {
+      setBusyCard(null);
+    }
+  }
+
+  async function runCleanScene(): Promise<void> {
+    setCleanBusy(true);
+    setCleanError(null);
+    setCleanResult(null);
+    try {
+      const res = await fetch("/api/marketing/clean", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fabric_id: fabric.id, scene: cleanScene }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.ok) {
+        setCleanError(data?.message_id ?? "Foto Clean AI gagal. Coba lagi nanti.");
+        return;
+      }
+      setCleanResult(data.image_data_url as string);
+    } catch {
+      setCleanError("Koneksi gagal saat membuat Foto Clean AI.");
+    } finally {
+      setCleanBusy(false);
+    }
+  }
+
+  function downloadCleanResult(): void {
+    if (!cleanResult) return;
+    const a = document.createElement("a");
+    a.href = cleanResult;
+    a.download = `${fabric.code}-clean-ai.png`;
+    a.click();
+  }
+
+  const captionBlocks: Array<{ key: string; title: string; text: string }> = [
+    { key: "ig_story", title: "Caption IG — gaya cerita", text: kit.ig_feed_story },
+    { key: "ig_direct", title: "Caption IG — gaya jual singkat", text: kit.ig_feed_direct },
+    { key: "story", title: "Caption Story IG / WA Status", text: kit.ig_story },
+    { key: "shopee_title", title: "Judul Shopee", text: kit.shopee_title },
+    { key: "shopee_desc", title: "Deskripsi Shopee", text: kit.shopee_description },
+  ];
+
+  return (
+    <div className="min-h-screen">
+      <main className="mx-auto max-w-3xl px-4 py-8">
+        <Link
+          href={`/reka/${fabric.id}`}
+          className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-[#5A4A3F]"
+        >
+          <ArrowLeft className="h-4 w-4" /> Kembali ke pratinjau 3D
+        </Link>
+
+        <header className="liquid-glass mb-6 p-6">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#A97C50]">
+            Asisten Jualan · {fabric.code}
+          </p>
+          <h1 className="font-editorial mt-2 text-2xl font-semibold text-[#1E1510]">{motif}</h1>
+          <p className="mt-1 text-sm text-[#5A4A3F]">
+            {dims} · {dye} · {price}
+          </p>
+        </header>
+
+        <section className="liquid-glass mb-6 p-6">
+          <h2 className="font-editorial text-lg font-semibold text-[#1E1510]">Kartu Gambar Siap-Post</h2>
+          <p className="mt-1 text-sm text-[#5A4A3F]">
+            Motif 100% dari foto asli kain. Unduh, lalu posting langsung ke Instagram/Shopee/WhatsApp.
+          </p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {CARDS.map((card) => (
+              <button
+                key={card.kind}
+                onClick={() => void downloadCard(card.kind)}
+                disabled={busyCard !== null}
+                className="jelly-btn-glass jelly-interactive flex min-h-[52px] items-center justify-between gap-3 rounded-2xl px-4 text-left text-sm font-semibold text-[#1E1510] disabled:opacity-60"
+              >
+                <span>
+                  {card.label}
+                  <span className="block text-xs font-normal text-[#7A6A5D]">{card.hint}</span>
+                </span>
+                <Download className="h-4 w-4" />
+              </button>
+            ))}
+          </div>
+          {cardError && <p className="mt-3 text-sm text-[#B4482E]">{cardError}</p>}
+        </section>
+
+        <section className="liquid-glass mb-6 p-6">
+          <h2 className="font-editorial text-lg font-semibold text-[#1E1510]">Caption Siap-Copy</h2>
+          <div className="mt-4 space-y-4">
+            {captionBlocks.map((block) => (
+              <div key={block.key} className="rounded-2xl border border-[#E8DCCB] bg-white/70 p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#A97C50]">
+                    {block.title}
+                  </p>
+                  <button
+                    onClick={() => void copyText(block.key, block.text)}
+                    className="jelly-btn-glass inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[#1E1510]"
+                  >
+                    {copied === block.key ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copied === block.key ? "Tersalin" : "Copy"}
+                  </button>
+                </div>
+                <pre className="mt-2 whitespace-pre-wrap font-sans text-sm leading-relaxed text-[#3C2F26]">
+                  {block.text}
+                </pre>
+              </div>
+            ))}
+            <div className="rounded-2xl border border-[#E8DCCB] bg-white/70 p-4">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#A97C50]">Hashtag</p>
+                <button
+                  onClick={() => void copyText("hashtags", kit.hashtags)}
+                  className="jelly-btn-glass inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[#1E1510]"
+                >
+                  {copied === "hashtags" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copied === "hashtags" ? "Tersalin" : "Copy"}
+                </button>
+              </div>
+              <p className="mt-2 text-sm text-[#3C2F26]">{kit.hashtags}</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="liquid-glass mb-6 p-6">
+          <h2 className="flex items-center gap-2 font-editorial text-lg font-semibold text-[#1E1510]">
+            <Sparkles className="h-4 w-4 text-[#A97C50]" /> Foto Clean AI
+          </h2>
+          <p className="mt-1 text-sm text-[#5A4A3F]">
+            AI hanya memperindah latar & cahaya. Setelah dibuat, bandingkan motif dengan foto asli dan
+            setujui sebelum dipakai.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {SCENES.map((scene) => (
+              <button
+                key={scene.id}
+                onClick={() => setCleanScene(scene.id)}
+                className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
+                  cleanScene === scene.id
+                    ? "bg-[#241912] text-[#FFF8EE]"
+                    : "jelly-btn-glass text-[#1E1510]"
+                }`}
+              >
+                {scene.label}
+              </button>
+            ))}
+          </div>
+          <button
+            onClick={() => void runCleanScene()}
+            disabled={cleanBusy}
+            className="jelly-btn-primary jelly-interactive mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm font-semibold disabled:opacity-60"
+          >
+            <Sparkles className="h-4 w-4" />
+            {cleanBusy ? "Sedang membuat (10–30 dtk)..." : "Buat Foto Clean AI"}
+          </button>
+
+          {cleanError && <p className="mt-3 text-sm text-[#B4482E]">{cleanError}</p>}
+
+          {cleanResult && (
+            <div className="mt-4 space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <figure>
+                  <img
+                    src={fabric.texture_image_url}
+                    alt="Foto asli"
+                    className="w-full rounded-xl border border-[#E8DCCB] object-cover"
+                  />
+                  <figcaption className="mt-1 text-center text-xs text-[#7A6A5D]">Foto asli</figcaption>
+                </figure>
+                <figure>
+                  <img
+                    src={cleanResult}
+                    alt="Hasil Foto Clean AI"
+                    className="w-full rounded-xl border border-[#E8DCCB] object-cover"
+                  />
+                  <figcaption className="mt-1 text-center text-xs text-[#7A6A5D]">Hasil AI</figcaption>
+                </figure>
+              </div>
+              <p className="text-xs text-[#7A6A5D]">
+                Motif masih sama persis? Jika AI mengubah guratan motif, jangan pakai hasil ini.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  onClick={downloadCleanResult}
+                  className="jelly-btn-primary jelly-interactive inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm font-semibold"
+                >
+                  <Download className="h-4 w-4" /> Pakai & Unduh
+                </button>
+                <button
+                  onClick={() => void runCleanScene()}
+                  className="jelly-btn-glass jelly-interactive inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm font-semibold text-[#1E1510]"
+                >
+                  Coba Lagi
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
+      </main>
+    </div>
+  );
+}

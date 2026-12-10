@@ -2,13 +2,16 @@ import fs from "fs";
 import path from "path";
 import QRCode from "qrcode";
 import { analyzeFabricWithGemini } from "@/ai/analyze-fabric";
+import { runInTrace, summarizeSpans, traceSpan } from "@/ai/observability";
 import { calculateFabricCutting, MODEL_LABELS } from "@/core/cutting-engine";
+import { buildMarketingKit } from "@/core/marketing-templates";
 import type { FabricItem } from "@/core/types";
 import { SAMPLE_ARTISAN_GROUPS } from "@/data/sample-partners";
 import { getAppBaseUrl } from "@/lib/app-url";
 import { FABRIC_ID_REGEX, generateSafeId } from "@/lib/security";
-import { listAllFabrics, saveFabric } from "@/lib/storage";
+import { listAllFabrics, getFabricById, saveFabric } from "@/lib/storage";
 import { parseCekCommand, parseEditReply, parseFabricCaption } from "./caption-parser";
+import { claimUpdate } from "./update-dedup";
 import {
   deleteDraft,
   getDraftById,
@@ -104,6 +107,12 @@ async function handleHelpCommand(chatId: number): Promise<void> {
     `3) Lihat Galeri Terbaru:`,
     `   /katalog`,
     ``,
+    `4) Kit Jualan (caption IG/Shopee + kartu siap-post):`,
+    `   /kit WKR-2026-001`,
+    ``,
+    `5) Statistik AI & Estimasi Biaya:`,
+    `   /stat`,
+    ``,
     `ID Chat ini: ${chatId} (dapat dimasukkan ke TELEGRAM_TAILOR_CHAT_ID untuk uji terima Tech Pack 3D).`,
   ].join("\n");
 
@@ -159,6 +168,103 @@ async function handleCekCommand(chatId: number, text: string): Promise<void> {
   await tgSendMessage(chatId, lines.join("\n"));
 }
 
+function kitKeyboard(fabricId: string): TelegramInlineButton[][] {
+  return [
+    [{ text: "🎨 Caption Instagram", callback_data: `kit_ig:${fabricId}` }],
+    [{ text: "📱 Story & WA Status", callback_data: `kit_story:${fabricId}` }],
+    [{ text: "🛒 Kit Shopee", callback_data: `kit_shopee:${fabricId}` }],
+    [{ text: "📋 Semua Caption", callback_data: `kit_all:${fabricId}` }],
+    [{ text: "🧵 Lihat Baju 3D", callback_data: `kit_3d:${fabricId}` }],
+    [{ text: "🌐 Halaman Kit (kartu & Foto Clean AI)", callback_data: `kit_page:${fabricId}` }],
+  ];
+}
+
+async function resolveFabricForKit(ref: string): Promise<FabricItem | null> {
+  const direct = await getFabricById(ref);
+  if (direct) return direct;
+  const all = await listAllFabrics();
+  const needle = ref.trim().toLowerCase();
+  return all.find((f) => f.code.toLowerCase() === needle || f.id.toLowerCase() === needle) ?? null;
+}
+
+async function sendKitMenu(chatId: number, fabric: FabricItem): Promise<void> {
+  await tgSendMessage(
+    chatId,
+    `Kit Jualan untuk ${fabric.code} — ${fabric.motif_name}\nHarga ${formatRp(fabric.price_idr)} · ${fabric.length_cm}x${fabric.width_cm} cm\n\nPilih konten yang ingin dibuat:`,
+    kitKeyboard(fabric.id)
+  );
+}
+
+async function handleKitCommand(chatId: number, text: string): Promise<void> {
+  const arg = text.replace(/^\/kit(@\w+)?\s*/i, "").trim();
+  if (!arg) {
+    const list = (await listAllFabrics()).slice(0, 5);
+    const examples = list.map((f) => `/kit ${f.code}`).join("\n");
+    await tgSendMessage(
+      chatId,
+      `Format: /kit KODE-KAIN\nContoh:\n${examples || "/kit WKR-2026-001"}`
+    );
+    return;
+  }
+  const fabric = await resolveFabricForKit(arg);
+  if (!fabric) {
+    await tgSendMessage(chatId, `Kain "${arg}" tidak ditemukan. Ketik /katalog untuk melihat kode terbaru.`);
+    return;
+  }
+  await sendKitMenu(chatId, fabric);
+}
+
+async function sendKitSections(
+  chatId: number,
+  fabric: FabricItem,
+  section: "ig" | "story" | "shopee" | "all"
+): Promise<void> {
+  const baseUrl = getAppBaseUrl();
+  const kit = buildMarketingKit(fabric, baseUrl);
+
+  if (section === "ig" || section === "all") {
+    await tgSendMessage(chatId, `CAPTION INSTAGRAM — gaya cerita:\n\n${kit.ig_feed_story}`);
+    await tgSendMessage(chatId, `CAPTION INSTAGRAM — gaya jual singkat:\n\n${kit.ig_feed_direct}`);
+  }
+  if (section === "story" || section === "all") {
+    await tgSendMessage(chatId, `CAPTION STORY IG:\n\n${kit.ig_story}`);
+    await tgSendMessage(chatId, `STATUS WHATSAPP:\n\n${kit.wa_status}`);
+  }
+  if (section === "shopee" || section === "all") {
+    await tgSendMessage(
+      chatId,
+      `JUDUL SHOPEE:\n${kit.shopee_title}\n\nDESKRIPSI SHOPEE:\n${kit.shopee_description}`
+    );
+  }
+
+  const pageUrl = `${baseUrl}/pasar/${fabric.id}`;
+  const buttons: TelegramInlineButton[][] | undefined = baseUrl.startsWith("https://")
+    ? [[{ text: "🌐 Buka Halaman Kit (unduh kartu)", url: pageUrl }]]
+    : undefined;
+  await tgSendMessage(
+    chatId,
+    `Unduh kartu gambar siap-post & coba Foto Clean AI di:\n${pageUrl}`,
+    buttons
+  );
+}
+
+async function handleStatCommand(chatId: number): Promise<void> {
+  const s = summarizeSpans();
+  const lines = [
+    `Statistik AI 24 jam terakhir: ${s.total_spans} span, ${s.error_spans} error, estimasi biaya Rp ${s.total_est_cost_idr.toLocaleString("id-ID")}.`,
+  ];
+  if (s.by_name.length === 0) {
+    lines.push("Belum ada panggilan AI yang terekam.");
+  } else {
+    for (const g of s.by_name.slice(0, 8)) {
+      lines.push(
+        `- ${g.name}: ${g.count}x, rata-rata ${g.avg_ms}ms, est. Rp ${g.est_cost_idr.toLocaleString("id-ID")}`
+      );
+    }
+  }
+  await tgSendMessage(chatId, lines.join("\n"));
+}
+
 async function handlePhotoUpload(
   chatId: number,
   fileId: string,
@@ -177,22 +283,35 @@ async function handlePhotoUpload(
     "Foto diterima. Sedang memeriksa kejernihan foto dan menyusun kartu cerita..."
   );
 
-  const dl = await tgDownloadPhotoAsDataUrl(fileId);
+  const dl = await traceSpan("tg.download_photo", () => tgDownloadPhotoAsDataUrl(fileId));
   if (!dl.ok || !dl.dataUrl) {
     await tgSendMessage(chatId, dl.error || "Gagal mengunduh foto. Mohon kirim ulang.");
     return;
   }
 
   const meta = parseFabricCaption(caption);
-  const analysis = await analyzeFabricWithGemini({
-    image_base64: dl.dataUrl,
-    length_cm: meta.length_cm,
-    width_cm: meta.width_cm,
-    price_idr: meta.price_idr,
-    dye_type: meta.dye_type,
-    user_motif_hint: meta.user_motif_hint,
-    prompt_version: "v2",
-  });
+  let analysis: Awaited<ReturnType<typeof analyzeFabricWithGemini>>;
+  try {
+    analysis = await analyzeFabricWithGemini({
+      image_base64: dl.dataUrl,
+      length_cm: meta.length_cm,
+      width_cm: meta.width_cm,
+      price_idr: meta.price_idr,
+      dye_type: meta.dye_type,
+      user_motif_hint: meta.user_motif_hint,
+      prompt_version: "v2",
+    });
+  } catch (err) {
+    console.error(
+      "[Bot] analyzeFabricWithGemini gagal:",
+      err instanceof Error ? err.message : String(err)
+    );
+    await tgSendMessage(
+      chatId,
+      "Mohon maaf, layanan AI sedang sibuk atau tidak dapat dijangkau.\n\nKain ini tetap bisa diterbitkan lewat halaman web /unggah dengan memilih \"Lanjutkan Foto Ini (Tanpa AI)\", atau kirim ulang fotonya beberapa saat lagi."
+    );
+    return;
+  }
 
   if (!analysis.ok || !analysis.geometry || !analysis.curation) {
     const tips = (analysis.tips_id ?? []).map((t) => `- ${t}`).join("\n");
@@ -264,6 +383,47 @@ async function handleCallback(update: TelegramUpdate): Promise<void> {
   // All draft-mutation callbacks require admin authorization AND ownership of the target draft
   if (!isAllowedAdminChat(chatId)) {
     await tgAnswerCallbackQuery(cq.id, "Aksi ini dibatasi untuk admin galeri terdaftar.");
+    return;
+  }
+
+  if (action.startsWith("kit")) {
+    const fabricId = parts[1];
+    const fabric = fabricId ? await getFabricById(fabricId) : null;
+    if (!fabric) {
+      await tgAnswerCallbackQuery(cq.id, "Kain tidak ditemukan.");
+      return;
+    }
+    const baseUrl = getAppBaseUrl();
+
+    if (action === "kit") {
+      await tgAnswerCallbackQuery(cq.id, "Membuka kit jualan...");
+      await sendKitMenu(chatId, fabric);
+      return;
+    }
+    if (action === "kit_3d") {
+      await tgAnswerCallbackQuery(cq.id, "Membuka pratinjau 3D...");
+      await tgSendMessage(chatId, `Pratinjau baju 3D:\n${baseUrl}/reka/${fabric.id}`);
+      return;
+    }
+    if (action === "kit_page") {
+      await tgAnswerCallbackQuery(cq.id, "Membuka halaman kit...");
+      await tgSendMessage(
+        chatId,
+        `Halaman kit (kartu gambar, caption siap-copy, Foto Clean AI):\n${baseUrl}/pasar/${fabric.id}`
+      );
+      return;
+    }
+
+    await tgAnswerCallbackQuery(cq.id, "Menyiapkan caption...");
+    const section =
+      action === "kit_ig"
+        ? "ig"
+        : action === "kit_story"
+          ? "story"
+          : action === "kit_shopee"
+            ? "shopee"
+            : "all";
+    await sendKitSections(chatId, fabric, section);
     return;
   }
 
@@ -391,9 +551,11 @@ async function handleCallback(update: TelegramUpdate): Promise<void> {
     ].join("\n");
 
     // Telegram rejects non-HTTPS URLs inside inline_keyboard.url buttons
-    const inlineButtons: TelegramInlineButton[][] | undefined = baseUrl.startsWith("https://")
-      ? [[{ text: "Buka Pratinjau Baju 3D", url: rekaUrl }]]
-      : undefined;
+    const inlineButtons: TelegramInlineButton[][] = [];
+    if (baseUrl.startsWith("https://")) {
+      inlineButtons.push([{ text: "Buka Pratinjau Baju 3D", url: rekaUrl }]);
+    }
+    inlineButtons.push([{ text: "🎨 Buat Kit Jualan", callback_data: `kit:${item.id}` }]);
 
     await tgSendPhotoBuffer(
       chatId,
@@ -411,6 +573,16 @@ async function handleCallback(update: TelegramUpdate): Promise<void> {
  * - scripts/telegram-bot-polling.ts (`pnpm bot:telegram` zero-ngrok local demo)
  */
 export async function handleTelegramUpdate(update: TelegramUpdate): Promise<void> {
+  // Telegram redelivers updates when our webhook answered non-2xx; dedup prevents
+  // duplicate replica replies and duplicate paid Gemini/fal calls.
+  if (update.update_id != null && !claimUpdate(update.update_id)) return;
+
+  return runInTrace("telegram", () => handleTelegramUpdateInner(update), {
+    update_id: update.update_id,
+  });
+}
+
+async function handleTelegramUpdateInner(update: TelegramUpdate): Promise<void> {
   if (update.callback_query) {
     await handleCallback(update);
     return;
@@ -423,7 +595,9 @@ export async function handleTelegramUpdate(update: TelegramUpdate): Promise<void
   // 1. Photo upload -> Admin Gallery Flow A
   if (msg.photo && msg.photo.length > 0) {
     const largest = msg.photo[msg.photo.length - 1];
-    await handlePhotoUpload(chatId, largest.file_id, msg.caption);
+    await traceSpan("bot.photo_upload", () =>
+      handlePhotoUpload(chatId, largest.file_id, msg.caption)
+    );
     return;
   }
 
@@ -441,6 +615,14 @@ export async function handleTelegramUpdate(update: TelegramUpdate): Promise<void
   }
   if (/^\/cek(@\w+)?\b/i.test(text)) {
     await handleCekCommand(chatId, text);
+    return;
+  }
+  if (/^\/(stat|status)(@\w+)?\b/i.test(text)) {
+    await handleStatCommand(chatId);
+    return;
+  }
+  if (/^\/kit(@\w+)?\b/i.test(text)) {
+    await handleKitCommand(chatId, text);
     return;
   }
 

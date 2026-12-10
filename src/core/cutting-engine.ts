@@ -176,12 +176,13 @@ export function calculateFabricCutting(
 
     // 4. Always offer ordering 2 sheets if truly short
     if (res.status === "kurang") {
-      const twoSheetDelta = input.fabric_length_cm * 2 - res.requiredCm;
+      const sim = computeRaw({ ...input, fabric_length_cm: input.fabric_length_cm * 2 });
+      const twoSheetDelta = sim.deltaCm;
       suggestions.push({
         id: "order_two_sheets",
         label_id: "Pesan 2 Lembar Kain Motif Senada",
-        detail_id: `Total ${input.fabric_length_cm * 2} cm — sangat lega untuk pola sanggit penuh tanpa kombinasi polos.`,
-        resulting_status: "cukup",
+        detail_id: `Total ${input.fabric_length_cm * 2} cm — ${sim.deltaCm >= 0 ? `sisa +${sim.deltaCm} cm` : `masih kurang ${Math.abs(sim.deltaCm)} cm, pertimbangkan kombinasi polos`} untuk pola sanggit penuh.`,
+        resulting_status: sim.status,
         resulting_delta_cm: twoSheetDelta,
       });
     }

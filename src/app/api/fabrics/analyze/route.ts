@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { analyzeFabricWithGemini } from "@/ai/analyze-fabric";
+import { runInTrace } from "@/ai/observability";
+import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 import { isSafeImageDataUrl } from "@/lib/security";
 
 export const runtime = "nodejs";
@@ -19,6 +21,9 @@ const AnalyzeSchema = z.object({
 });
 
 export async function POST(req: Request) {
+  const limit = checkRateLimit(req, { key: "analyze", limit: 10 });
+  if (!limit.allowed) return rateLimitResponse(limit.retryAfterSeconds);
+
   try {
     const body = await req.json();
     const parsed = AnalyzeSchema.safeParse(body);
@@ -33,7 +38,11 @@ export async function POST(req: Request) {
       );
     }
 
-    const result = await analyzeFabricWithGemini(parsed.data);
+    const result = await runInTrace(
+      "web",
+      () => analyzeFabricWithGemini(parsed.data),
+      { route: "fabrics/analyze" }
+    );
     if (!result.ok) {
       return NextResponse.json(result, { status: 422 });
     }
@@ -49,7 +58,7 @@ export async function POST(req: Request) {
         ? "AI_QUOTA_EXCEEDED"
         : isOverloaded
           ? "AI_OVERLOADED"
-          : "INVALID_PAYLOAD";
+          : "BACKEND_UNREACHABLE";
     const status = isRateLimit ? 429 : isOverloaded ? 503 : 500;
     return NextResponse.json(
       {
@@ -61,7 +70,7 @@ export async function POST(req: Request) {
             ? "Kuota harian API AI sementara tercapai (429). Tunggu sebentar, ganti API key di .env.local, atau gunakan kain sampel galeri."
             : isOverloaded
               ? "Server Gemini Vision sedang padat sementara (503). Klik Coba Lagi untuk otomatis berpindah ke model cadangan."
-              : "Terjadi kendala saat menganalisis foto. Mohon ulangi unggah foto kain.",
+              : "Terjadi kendala pada server AI saat menganalisis foto. Anda tetap bisa melanjutkan dengan tombol \"Lanjutkan Foto Ini (Tanpa AI)\" atau mengulangi unggah.",
       },
       { status }
     );

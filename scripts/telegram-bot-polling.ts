@@ -45,7 +45,11 @@ async function main() {
       for (const upd of updates) {
         offset = Math.max(offset, upd.update_id + 1);
         console.log(`[TG] Update #${upd.update_id} diterima`);
-        await handleTelegramUpdate(upd);
+        try {
+          await handleTelegramUpdate(upd);
+        } catch (updErr) {
+          console.error(`[TG] Update #${upd.update_id} gagal:`, updErr);
+        }
       }
     } catch (err) {
       console.error("[TG Polling Error]", err);

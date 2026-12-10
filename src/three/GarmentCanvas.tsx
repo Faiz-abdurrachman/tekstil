@@ -179,7 +179,7 @@ export const GarmentCanvas = forwardRef<GarmentCanvasHandle, GarmentCanvasProps>
         <WebGLErrorBoundary fallback={fallback2D}>
           <Canvas
             shadows={!hideShadows}
-            dpr={hideShadows ? 6 : [1, 2]}
+            dpr={hideShadows ? 2 : [1, 2]}
             camera={{ position: [0, 0.08, meta.cameraZ], fov: 36 }}
             gl={{ preserveDrawingBuffer: true, antialias: true, alpha: true }}
           >
