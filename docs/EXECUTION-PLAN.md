@@ -1,17 +1,18 @@
 # EXECUTION PLAN — SANGGIT v1.1 (Asisten Jualan + Hardening + Observability)
 
 > **Status**: Dieksekusi 10 Des 2026 (Checkpoint #1 → Demo Day 12 Des 2026).
-> **Baseline terverifikasi**: `pnpm test` 37/37 · `pnpm eval` v2 20/20 (mode offline) · `pnpm build` hijau · smoke `/api/traces` + `/pasar/[id]` OK.
+> **Baseline terverifikasi**: `pnpm test` lulus penuh · `pnpm eval` v2 20/20 (mode offline) · `pnpm build` hijau · smoke `/api/traces` + `/pasar/[id]` OK.
 > **Prinsip**: AI di tempat yang tepat · motif batik tidak pernah digambar ulang AI · semua capability bisa diukur.
-> **Lihat status terkini & gap terbuka**: [`../status.md`](../status.md) · **Alur implementasi**: [`APP-FLOWS.md`](./APP-FLOWS.md).
+> **Panduan tim & handoff**: [`../AGENTS.md`](../AGENTS.md) · **Status terkini & gap terbuka**: [`../status.md`](../status.md) · **Alur implementasi**: [`APP-FLOWS.md`](./APP-FLOWS.md).
 
 ---
 
-## 1. Konteks & Temuan Lapangan
+## 1. Konteks & Temuan Lapangan (Tersinkronisasi Wawancara 10 Des 2026)
 
-- Penjual batik Wukirsari mayoritas **offline**; hambatan masuk online = **biaya membuat konten** (foto rapi, caption, deskripsi produk, harga).
-- Pembeli ragu membeli kain lembaran Rp 350rb–1,5jt karena **tidak bisa membayangkan jadi baju** → validasi produk 3D.
-- Rantai nilai bocor di 3 titik: **(0) trafik/distribusi**, **(1) konversi imajinasi**, **(2) nilai jahit keluar desa**.
+- **Wawancara primer di Kampung Batik Giriloyo** (Mbak Hiptiyah — Pengurus Senior Paguyuban & Mas Bachtiar — Sekretaris Paguyuban): website/IG menjadi pintu survei awal, namun transaksi dominan **offline**; hambatan promosi online = **keterbatasan SDM** (35 pengurus, mayoritas pembatik ibu-ibu; baru segelintir pengurus muda seperti Mas Bachtiar yang aktif konten harian).
+- Harga kain batik tulis manual (2,5 m × 1,05–1,10 m, proses 2–3 bulan) adalah **Rp 800rb–2,5jt** dengan penjualan galeri paguyuban ~**100–125 potong/bulan**. Di galeri bahkan sudah ada **pola kaca kerangka baju** inisiatif Mas Bachtiar untuk membantu pembeli offline membayangkan bentuk baju — SANGGIT melengkapinya secara digital (3D 360° + Try-On) untuk pembeli online.
+- Jasa jahit mitra lokal Giriloyo jauh lebih terjangkau (**~Rp 250rb/baju** vs Rp 500rb–700rb di luar desa), tetapi mayoritas pembeli masih pulang membawa kain lembaran saja.
+- Rantai nilai bocor di 3 titik: **(0) trafik/distribusi & beban konten promosi**, **(1) konversi imajinasi pembeli online**, **(2) nilai jahit keluar desa**.
   SANGGIT v1 menyentuh (1) dan (2); **Asisten Jualan menambahkan layer (0)**.
 
 ## 2. Aturan Emas (dipakai di pitch & produk)

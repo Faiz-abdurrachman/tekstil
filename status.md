@@ -109,14 +109,14 @@ Diurutkan berdasarkan dampak. **Belum diperbaiki** — dicatat agar tidak tersem
 |---|---|---|---|
 | G1 | **Scan QR tidak tercatat saat orang membuka `/reka`.** Counter hanya naik di `GET /api/fabrics/[id]` dengan `?src=qr_gallery\|wa_link`, yang tidak dipanggil halaman 3D. | KPI pilot “≥50 scan” belum terukur | `src/app/api/fabrics/[id]/route.ts:24–28` vs `src/app/reka/[id]/page.tsx` |
 | G2 | **Jalur Telegram tidak dewarp.** `texture_image_url` = foto mentah. | Tekstur 3D dari bot tidak selurus jalur web | `src/telegram/bot-handler.ts:492–515` |
-| G3 | **Approve selalu `motif_status: "confirmed"`** | Nama motif yang belum dikonfirmasi pembatik bisa terbit sebagai “confirmed” | `bot-handler.ts:502–504` |
-| G4 | **`/kit` dan `/stat` tidak melewati gate admin** (hanya callback yang di-gate) | Pengguna bot mana pun (saat `ALLOWED_ADMIN_IDS` kosong) bisa membaca caption/statistik | `bot-handler.ts:620–626` vs `:383–387` |
-| G5 | **`/api/traces` publik tanpa auth** | Siapa pun bisa melihat span & estimasi biaya | `src/app/api/traces/route.ts` |
-| G6 | **Foto Clean AI tanpa auth, rate limit per-instance** | Penyalahgunaan kuota image bila URL diketahui | `src/app/api/marketing/clean/route.ts:51–53` |
+| ~~G3~~ | **✅ Diperbaiki (PR #2):** `approve` bot kini mempertahankan `needs_artisan_confirmation` bila nama motif masih `Belum Dinamai` / belum dikonfirmasi. | Risiko salah klaim pakem tertutup | `src/telegram/bot-handler.ts` |
+| ~~G4~~ | **✅ Diperbaiki (PR #2):** `/kit` dan `/stat` kini melewati `isAllowedAdminChat(chatId)`. | Akses admin bot konsisten saat `TELEGRAM_ALLOWED_ADMIN_IDS` diisi | `src/telegram/bot-handler.ts` |
+| G5 | **`/api/traces` publik secara default bila `TRACES_ADMIN_TOKEN` kosong** *(diperkeras di PR #2: error span otomatis menyensor API key/Bearer token + dukungan token admin timing-safe opsional)* | Aman untuk demo; kunci dengan `TRACES_ADMIN_TOKEN` saat produksi | `src/app/api/traces/route.ts`, `src/ai/observability.ts` |
+| G6 | **Foto Clean AI tanpa auth, rate limit per-instance** *(UI PR #2 kini memberi label jelas: opsional & butuh Gemini Billing aktif; Free Tier = kuota 0)* | Penyalahgunaan kuota image bila billing aktif & URL diketahui | `src/app/api/marketing/clean/route.ts:51–53`, `PasarClient.tsx` |
 | G7 | **Klaim “motif 100% asli” tidak universal.** Kartu memotong/menskalakan gambar (`drawCover`); Foto Clean menghasilkan ulang gambar dan verifikasi bergantung manusia | Risiko klaim berlebihan di materi promosi | `PasarClient.tsx:52–67`, `clean/route.ts:111–145` |
-| G8 | **Template Shopee selalu menyebut “proses pewarnaan alami”** | Tidak akurat untuk kain sintetis | `src/core/marketing-templates.ts:115` |
+| ~~G8~~ | **✅ Diperbaiki (PR #2):** Template Shopee kini membedakan catatan pewarna alam vs sintetis + regression test diperketat. | Tidak lagi salah menyebut sintetis sebagai pewarna alami | `src/core/marketing-templates.ts` |
 | G9 | **Rate limit & dedup & trace bersifat per-instance** | Tidak konsisten di multi-lambda Vercel | `src/lib/rate-limit.ts`, `update-dedup.ts`, `observability.ts` |
-| G10 | **Estimasi biaya bukan harga resmi** | Angka `/stat` tidak boleh dikutip sebagai tagihan | `src/ai/pricing.ts` |
+| ~~G10~~ | **✅ Diperbarui (PR #2):** `pricing.ts` kini memakai tarif resmi Des 2026 (`3.5 Flash-Lite`, Gemini Image `$30/$60/1M`, FASHN `$0.075`, Kolors `$0.070`) dengan keterangan jelas: **simulasi Paid Tier (Free Tier/HF publik = Rp 0 aktual)**. | Angka `/api/traces` & `/stat` akurat untuk Q&A unit economics | `src/ai/pricing.ts` |
 | G11 | **`SAMPLE_FABRICS` dimutasi** saat increment scan | Kontrak konstanta dilanggar; count tidak persisten | `src/lib/storage.ts:205–210` |
 | G12 | **Dokumen ERD/diagram lama = rancangan, bukan model data aktual** | Membaca dokumen lama bisa menyesatkan | `docs/ARCHITECTURE-AND-ERD.md:129–207` |
 | G13 | **`/api/orders/tech-pack` tidak dipakai UI** | Kode mati/duplikasi logika | `src/app/api/orders/tech-pack/route.ts` |
@@ -127,8 +127,9 @@ Diurutkan berdasarkan dampak. **Belum diperbaiki** — dicatat agar tidak tersem
 
 ## 6. Batas Kejujuran (Tested vs Simulated vs Planned)
 
-- **Berjalan & teruji otomatis**: kalkulator deterministik, guardrail offline, generator caption, rate limit, tracer, dedup, fallback prompt.
-- **Berjalan tapi belum teruji E2E di snapshot ini**: bot Telegram live, Try-On dengan provider berbayar, Foto Clean AI dengan kuota, persistensi Blob lintas perangkat.
+- **Berjalan & teruji otomatis**: kalkulator deterministik, guardrail offline, generator caption, rate limit, tracer + redaksi secret error, pricing simulator, dedup, fallback prompt.
+- **Tersinkronisasi data primer lapangan (10 Des 2026)**: wawancara langsung Mbak Hiptiyah & Mas Bachtiar (Giriloyo) — harga Rp 800rb–2,5jt, ukuran 2,5m, jahit lokal Rp 250rb, 100–125 potong/bln, pola kaca fisik.
+- **Berjalan tapi belum teruji E2E di snapshot ini**: bot Telegram live, Try-On dengan `FAL_KEY`, Foto Clean AI dengan Gemini Billing aktif (akun Free Tier kuota image = 0), persistensi Blob lintas perangkat.
 - **Simulasi/teranonimkan**: data kelompok & penjahit (`src/data/sample-partners.ts`), nomor WA demo, dampak omzet warga (baru bisa diukur lewat pilot).
 - **Direncanakan, belum ada**: voice-to-caption, Tier B scene-gen, posting otomatis, Anvia/Lens, rate limit persisten, jadwal konten.
 
@@ -137,12 +138,10 @@ Diurutkan berdasarkan dampak. **Belum diperbaiki** — dicatat agar tidak tersem
 ## 7. Langkah Berikutnya (prioritas, belum dikerjakan)
 
 1. **Ukur KPI QR dengan benar** (G1): tambah pencatatan scan di `/reka` atau pindahkan increment ke halaman.
-2. **Tutup celah akses**: gate admin untuk `/kit` & `/stat` (G4), lindungi `/api/traces` (G5), pertimbangkan auth Foto Clean (G6).
-3. **Perbaiki akurasi materi jualan** (G7, G8): hentikan klaim universal “pewarna alami”; selaraskan bahasa “motif dari foto asli” dengan komposisi kartu.
-4. **Sinkronkan motif_status dengan keputusan admin** (G3).
-5. **Dewarp jalur Telegram** (G2) atau beri label jelas bahwa tekstur bot = foto mentah.
-6. **Verifikasi live**: jalankan eval mode `GEMINI_API_KEY`, uji bot + QR dari HP lain, ukur Try-On dengan `FAL_KEY`.
-7. **Perluas trace persisten** bila butuh lintas-lambda (G9).
+2. **Aktifkan proteksi env produksi**: isi `TELEGRAM_ALLOWED_ADMIN_IDS` dan opsional `TRACES_ADMIN_TOKEN` di Vercel sebelum panggung.
+3. **Dewarp jalur Telegram** (G2) atau beri label jelas bahwa tekstur bot = foto mentah.
+4. **Verifikasi live**: jalankan eval mode `GEMINI_API_KEY`, uji bot + QR dari HP lain, rekam video backup demo 60–90 dtk.
+5. **Perluas trace persisten** bila butuh lintas-lambda (G9).
 
 ---
 
@@ -150,9 +149,12 @@ Diurutkan berdasarkan dampak. **Belum diperbaiki** — dicatat agar tidak tersem
 
 | Dokumen | Isi |
 |---|---|
+| [`AGENTS.md`](./AGENTS.md) | **Panduan tim, handoff log Faiz ↔ Mas Faris, & data primer Giriloyo (mulai dari sini untuk AI agent)** |
 | [`README.md`](./README.md) | Ringkasan & quick start |
 | [`docs/APP-FLOWS.md`](./docs/APP-FLOWS.md) | Struktur, orkestrasi fungsi, 8 diagram alur |
 | [`docs/EXECUTION-PLAN.md`](./docs/EXECUTION-PLAN.md) | Konteks strategi, Aturan Emas, F1–F13, observability, checklist demo, roadmap |
+| [`CHECKPOINT.md`](./CHECKPOINT.md) · [`docs/CHECKPOINT-01-PROBLEM-TO-IDEA.md`](./docs/CHECKPOINT-01-PROBLEM-TO-IDEA.md) | Perumusan masalah dari data primer wawancara Giriloyo → keputusan ide |
+| [`docs/RINGKASAN-LENGKAP-SANGGIT-V3.md`](./docs/RINGKASAN-LENGKAP-SANGGIT-V3.md) | Ringkasan menyeluruh SANGGIT V3, data wawancara, dan posisi desa kuat digital |
 | [`docs/ARCHITECTURE-AND-ERD.md`](./docs/ARCHITECTURE-AND-ERD.md) | **Rancangan awal** (ERD & arsitektur historis) |
 | [`docs/API-AND-AI-SPEC.md`](./docs/API-AND-AI-SPEC.md) | Rancangan kontrak API & prompt |
 | [`docs/TELEGRAM-INTEGRATION-SPEC.md`](./docs/TELEGRAM-INTEGRATION-SPEC.md) | Rancangan alur bot |

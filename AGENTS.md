@@ -1,0 +1,83 @@
+# AGENTS.md — Panduan Tim & Handoff Log SANGGIT (Faiz & Mas Faris)
+
+> **Terakhir diperbarui:** 10 Desember 2026 (23:45 WIB) — menuju **Demo Day 12 Desember 2026**
+> **Tujuan file ini:** Menjadi *Single Source of Truth* agar AI coding agent milik **Faiz** dan **Mas Faris** selalu memegang data lapangan yang sama, tahu apa yang sudah dikerjakan masing-masing, dan tidak saling menimpa file di `main`.
+
+---
+
+## 1. Handoff Log Terbaru (Baca Ini Dulu!)
+
+### Yang Sudah Dikerjakan Mas Faris (`PR #1` @ `5265794` → `88b4217` + `e7fb0dd`)
+- **Fitur Asisten Jualan:**
+  - Caption deterministik **0% AI** (`src/core/marketing-templates.ts`) untuk IG (cerita & jual singkat), IG Story, WA Status, Shopee, & hashtag.
+  - Halaman kit `/pasar/[id]` (`src/features/pasar/PasarClient.tsx`) dengan 4 kartu komposit PNG Canvas + QR (Feed 1080², Story 1080×1920, Shopee 1000², Pricetag ≈8,5×5,4 cm) serta tombol opsional **Foto Clean AI** (`/api/marketing/clean`) dengan gerbang konfirmasi Asli vs Hasil.
+  - Bot Telegram: `/kit WKR-...`, tombol pasca-terbit *"🎨 Buat Kit Jualan"*, dan `/stat`.
+- **Observability AI nol-dependency:** `src/ai/observability.ts` (`AsyncLocalStorage`), `src/ai/pricing.ts`, `GET /api/traces`.
+- **Hardening Demo-Day (`F1–F11, F13`):** rate limit in-memory, prompt fallback anti-`ENOENT`, dedup `update_id`, webhook ACK 200, retry fal pre-accept, DPR canvas 6→2, saran 2-lembar jujur, plus 37 unit tests.
+- **Dokumentasi peta kode:** `docs/APP-FLOWS.md`, `docs/EXECUTION-PLAN.md`, `status.md`.
+
+### Yang Sudah Dikerjakan Faiz (10 Des 2026 — Riset Lapangan + V3 Deck + Audit PR #2)
+- **Validasi Lapangan Langsung di Kampung Batik Giriloyo (10 Des 2026):**
+  - Wawancara rekaman langsung bersama **Mbak Hiptiyah** (Pengurus Senior Paguyuban) & **Mas Bachtiar** (Sekretaris Paguyuban, 27 thn, penggerak digital & perwakilan Juara Desa Wisata Terbaik Dunia UN Tourism 2024 di Kolombia).
+  - Rangkuman lengkap disimpan di [`CHECKPOINT.md`](./CHECKPOINT.md), [`docs/CHECKPOINT-01-PROBLEM-TO-IDEA.md`](./docs/CHECKPOINT-01-PROBLEM-TO-IDEA.md), dan [`docs/RINGKASAN-LENGKAP-SANGGIT-V3.md`](./docs/RINGKASAN-LENGKAP-SANGGIT-V3.md).
+- **Pitch Deck V3 & Core Stabilizer (`2255be0`):**
+  - Halaman `/presentasi` V3 (5 slide *Glacial Editorial Glass* berbasis data wawancara asli + slider interaktif before/after Try-On) dan `/studi-kasus`.
+  - Upgrade rantai fallback Gemini Free Tier (`gemini-3.5-flash-lite` 500 RPD utama → `3.1-flash-lite` → `3.6/3.8-flash` → `4-hydrogen`) + toggle engine Try-On.
+- **Backup Checkpoint di GitHub (Anti-Risiko Rollback):**
+  - `backup/pre-faris-v3` (`2255be0`) — snapshot penuh versi Faiz sebelum PR #1.
+  - `backup/faris-v1-1` (`e7fb0dd`) — snapshot penuh versi Mas Faris sebelum PR #2.
+- **Audit Keamanan & Sinkronisasi PR #2 (`sync/audit-demo-ready`):**
+  - **Fix `G8`** (`src/core/marketing-templates.ts` + test): deskripsi Shopee tidak lagi menyebut *"pewarnaan alami"* pada kain `dye_type: "sintetis"`.
+  - **Fix `G10`** (`src/ai/pricing.ts`, `analyze-fabric.ts`, `try-on.ts`, `clean/route.ts`): update tarif simulasi ke tarif resmi Des 2026 (`gemini-3.5-flash-lite` `$0.30/$2.50` per 1M, `gemini-3.1-flash-lite-image` `$30/1M`, `gemini-3.1-flash-image` `$60/1M`, FASHN v1.6 `$0.075`, Kolors `$0.070`) + keterangan jelas Free Tier / HF publik = **Rp 0 aktual**.
+  - **Fix `G4`** (`src/telegram/bot-handler.ts`): `/kit` dan `/stat` kini melewati gate `isAllowedAdminChat(chatId)`.
+  - **Fix `G3`** (`src/telegram/bot-handler.ts`): tombol `approve` di bot tidak memaksa `motif_status: "confirmed"` bila nama motif masih `Belum Dinamai` / belum dikonfirmasi admin.
+  - **Fix `G5`** (`src/app/api/traces/route.ts` & `src/ai/observability.ts`): tambah `sanitizeTraceError` (redaksi otomatis `AIza...` / `Bearer ...` / `?key=...` di error span) + dukungan env opsional `TRACES_ADMIN_TOKEN` (timing-safe) + `billing_note`.
+  - **Label Jujur Foto Clean AI** (`src/features/pasar/PasarClient.tsx`): menandai Foto Clean AI sebagai *"Opsional · butuh Gemini Billing aktif"* agar tidak dikira bug di akun Free Tier (4 Kartu Komposit + Caption 0% AI tetap 100% gratis & aktif).
+  - **Kebersihan Repo (`.gitignore`):** folder media mentah lokal (`rekaman suara/`, `foto batik/`) di-ignore.
+
+---
+
+## 2. Single Source of Truth — Data Primer Lapangan Giriloyo (10 Des 2026)
+
+**WAJIB pakai angka terverifikasi ini di seluruh kode, dokumen, caption, dan slide (jangan pakai perkiraan lama `Rp 350rb–1,5jt`):**
+
+| Fakta Lapangan | Angka / Temuan Terverifikasi | Sumber Primer |
+|---|---|---|
+| Harga kain batik tulis manual | **Rp 800.000 – Rp 2.500.000** / lembar | Mbak Hiptiyah (10 Des 2026) |
+| Ukuran kain standar | **2,5 m × 1,05–1,10 m** (cukup hingga XXL) | Mbak Hiptiyah |
+| Lama pembuatan | **2 – 3 bulan** (2× pembatikan, 2× pewarnaan) | Mbak Hiptiyah |
+| Penjualan galeri Paguyuban | Rata-rata **~100 potong/bulan** (Nov: **120**, pernah **120–125** hingga ~**200**/bln) | Mas Bachtiar & Mbak Hiptiyah |
+| Kunjungan wisatawan | **~45.000/tahun** (~4.000/bln; ramai Senin–Jumat study tour; tahun ini agak turun) | Mbak Hiptiyah |
+| Jasa jahit mitra lokal desa | **~Rp 250.000 / baju** *(vs Rp 500.000–700.000 di luar desa)* | Mbak Hiptiyah |
+| Pola pembelian & kendala online | Web (`batikgiriloyo.id`/`com`) & IG/TikTok jadi pintu survei utama, tetapi transaksi dominan offline; **promosi online terbatas SDM** (35 pengurus, mayoritas pembatik ibu-ibu; Mas Bachtiar 27 thn termuda & penggerak digital) | Mas Bachtiar & Mbak Hiptiyah |
+| Validasi visualisasi baju | Di galeri sudah ada **pola kaca kerangka baju** inisiatif Mas Bachtiar (didemokan pakai motif *Semen Gurda*) + butik mitra Jakarta sudah pakai AI untuk memvisualisasikan kain jadi baju. Mbak Hiptiyah menilai SANGGIT **membantu promosi online & saling melengkapi** pola kaca offline | Mbak Hiptiyah (rekaman v1 & v2) |
+| Wilayah Wukirsari | **16 dusun**: 3 dusun Batik (Kampung Batik Giriloyo), 3 dusun Wayang, wisata alam Watu Gagak (Singosaren) | Mbak Hiptiyah |
+
+---
+
+## 3. Kondisi Akun API & Batasan Demo Day (Kejujuran Teknis)
+
+- **Gemini API saat ini (`Free Tier` Google AI Studio):**
+  - `gemini-3.5-flash-lite` & `gemini-3.1-flash-lite`: **500 RPD / 15 RPM** gratis (aman untuk analisis kain & fallback pose).
+  - Semua model image-gen Gemini (`gemini-3.1-flash-lite-image`, `gemini-3.1-flash-image`, Nano Banana): kuota Free Tier **`0 / 0 / 0` (`Not available`)** tanpa billing aktif.
+  - **Implikasi Demo:** Jangan klik **Foto Clean AI** di panggung kecuali billing Gemini sudah aktif; fokus demo pada **Upload → 3D 360° (Three.js Rp 0) → Try-On → Kit Jualan (4 Kartu Canvas + Caption 0% AI) → Kalkulator Jahit & WA → `/api/traces`**.
+- **Virtual Try-On:** Tanpa `FAL_KEY`, berjalan via HuggingFace public spaces (`IDM-VTON`, `Leffa`, `OOTDiffusion` = **Rp 0**, risiko antrean ~20–30 dtk) dengan fallback Tier 2 otomatis.
+- **3D Baju (`Three.js`) & Kalkulator Jahit:** **0% AI = Rp 0 / scan** di browser pembeli.
+
+---
+
+## 4. Aturan Kerja Tim (Wajib Diikuti Kedua AI Agent)
+
+1. **Jangan push langsung ke `main`!** `main` terhubung otomatis ke Vercel production. Selalu buat branch baru lalu buka **Pull Request** agar rekan bisa meninjau di **Vercel Preview URL** sebelum merge.
+2. **Pembagian area utama (untuk mencegah konflik):**
+   - **Area Faiz:** `src/app/presentasi/*`, `src/features/presentasi/*`, `src/data/presentation-slides.ts`, `src/app/studi-kasus/*`, `CHECKPOINT.md`, `docs/CHECKPOINT-*`, `docs/RINGKASAN-*`.
+   - **Area Mas Faris:** `src/app/pasar/*`, `src/features/pasar/*`, `src/app/api/marketing/*`, `src/core/marketing-templates*`, `src/telegram/*`, `src/ai/observability*`, `docs/APP-FLOWS.md`, `docs/EXECUTION-PLAN.md`.
+   - **Area bersama** (`src/ai/*`, `src/core/cutting-engine.ts`, `src/features/reka/*`, `src/lib/*`, `status.md`): wajib `git pull` sebelum mulai dan jelaskan perubahan di deskripsi PR.
+3. **Gerbang verifikasi wajib sebelum PR:**
+   - Jalankan `pnpm test` (harus lulus semua) dan `pnpm build` (harus hijau).
+   - Jika menjalankan `pnpm eval` tanpa `GEMINI_API_KEY` (mode offline), **jangan commit** perubahan `evals/reports/latest-eval-report.json` agar tidak menimpa baseline live.
+4. **Aturan Keamanan & Anti-Halusinasi:**
+   - Nol secret/API key di kode, log, atau `/api/traces`.
+   - Jangan pernah mengarang nama pakem batik atau mengklaim pewarna sintetis sebagai pewarna alam.
+   - Jangan commit media mentah berat (`rekaman suara/`, `foto batik/`).
+5. **Next.js Notice:** Cek `node_modules/next/dist/docs/` jika menyentuh fitur/API Next.js terbaru sebelum berasumsi.
