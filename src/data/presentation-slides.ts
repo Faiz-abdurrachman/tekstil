@@ -33,41 +33,41 @@ export interface SlideMeta {
 /**
  * DATA PRIMER TERVERIFIKASI - KUNJUNGAN LAPANGAN GIRILOYO (10 DES 2026)
  * Seluruh identitas narasumber dianonimkan sesuai Rule 04 (tanpa nama pribadi/no HP).
- * - W1: Pengelola Muda / Sekretaris Paguyuban Galeri Bersama (27 tahun)
+ * - W1: Pengelola Digital / Sekretaris Paguyuban Galeri Bersama (27 tahun)
  * - W2: Pengurus Senior & Pendiri Paguyuban Batik Tulis Giriloyo
  */
 export const FIELD_EVIDENCE = {
-  status: "verified" as "pending" | "verified",
+  status: "verified" as const,
   collectionDate: "10 Des 2026 (Wawancara langsung di Giriloyo, Wukirsari)",
   interviewerNote:
     "Wawancara tatap muka dengan Pengelola Digital Galeri (W1) dan Pengurus Senior Paguyuban (W2), identitas disamarkan sesuai Rule 04.",
   revenueSplit: {
-    productShare: "Wisata turun -> Jual kain naik seimbang (W2) s/d ~70% area galeri (W1)",
-    experienceShare: "~30% wisata di galeri (W1), historis paling besar sebelum wisata menurun (W2)",
+    productShare:
+      "Saat wisata turun, jual kain naik seimbang (W2) hingga 70% omzet area galeri (W1)",
+    experienceShare:
+      "Sekitar 30% di area galeri (W1), historis tertinggi sebelum kunjungan turun (W2)",
     monthlyVolume: "100 - 125 ptg/bln",
+    monthlyNov: "120 potong (Nov)",
     monthlyPeak: "Hampir 200 ptg",
   },
   visitorFlow: {
-    monthlyVisits: "~4.000 tamu/bln",
+    monthlyVisits: "4.000 tamu/bln",
     annualClaim: "45.000 tamu/th",
-    peakSeason: "Hari aktif sekolah (study tour Jabar, Jakarta, Jatim), tahun ini melandai",
+    peakSeason:
+      "Hari aktif sekolah Senin-Jumat (study tour Jabar, Jakarta, Jatim), tahun ini melandai",
   },
-  clothAvgPriceIdr: "Rp 800 rb - 2,5 jt+",
+  clothAvgPriceIdr: "Rp 800 rb - 2,5 jt",
   clothCraftTime: "2 - 3 bulan (250 x 105-110 cm)",
-  tailorFeeLocalIdr: "Rp 250.000 / baju",
+  tailorFeeLocalIdr: "Rp 250.000",
   tailorFeeCityIdr: "Rp 500 - 700 rb",
-  teamGap: "35 pengurus (1 digital muda, mayoritas ibu senior)",
+  teamGap: "1 dari 35 pengurus aktif pegang digital harian",
   quoteBoutiqueAiGap: {
-    speaker: "Narasumber W2 (Pengurus Senior Paguyuban)",
-    text: "Butik mitra di Jakarta memajang kain kami dengan AI seolah sudah dipakai baju walau belum dipotong. Kami sendiri belum punya alat itu untuk promosi online.",
-  },
-  quoteBuyerHesitation: {
-    speaker: "Narasumber W1 & W2 (Galeri Bersama)",
-    text: "Pengelola muda berinisiatif menyediakan kerangka pola kaca di galeri fisik (motif Semen Gurda), sementara untuk pembeli online fitur 3D dan Try-On kami nilai saling berkolaborasi.",
+    speaker: "Pengurus Senior Paguyuban Giriloyo (W2, 10 Des 2026)",
+    text: "Butik mitra di Jakarta memajang kain kami dengan AI seolah sudah dipakai orang walau belum dipotong. Kami di desa belum punya alat seperti itu untuk promosi online.",
   },
   pilotCommitment: {
-    speaker: "Persetujuan Langsung W2 (10 Des 2026)",
-    scope: "Disetujui uji pajang 1-2 kain ber-QR langsung di rak Galeri Paguyuban Giriloyo.",
+    speaker: "Persetujuan Tatap Muka W2 (10 Des 2026)",
+    scope: "Disetujui uji pajang 1 - 2 kain ber-QR langsung di rak Galeri Paguyuban Giriloyo.",
   },
 } as const;
 
@@ -82,10 +82,6 @@ export const GSDI_VERIFIED_DATA = {
   tailorShare: "3%",
   ratioTextileToTailor: "12,6 : 1",
   digitalScore: "95 / 100",
-  economyScore: "72 / 100",
-  productScore: "23 / 25",
-  exportScore: "3 / 5",
-  kopinkraCount: "0 koperasi",
   bumdesUnits: "BUMDes Wukir Raya (3 unit usaha)",
   touristsPerYear: "40.512 - 45.000",
   awards: "UN Tourism Best Tourism Village 2024 & Juara 1 ADWI 2023",
@@ -95,22 +91,12 @@ export const EXTERNAL_BENCHMARKS = [
   {
     source: "Google Official Blog",
     metric: "59%",
-    detail: "Kecewa hasil baju di badan beda dari bayangan foto datar",
+    detail: "Pembeli kecewa hasil baju di badan beda dari foto datar",
   },
   {
     source: "Rebecca Minkoff (Shopify)",
     metric: "+44%",
     detail: "Masuk keranjang naik dengan 3D dan +27% pemesanan",
-  },
-  {
-    source: "Google Retail Insights",
-    metric: "+50%",
-    detail: "Interaksi visual 3D lebih tinggi dibanding gambar diam",
-  },
-  {
-    source: "McKinsey & Company",
-    metric: "70%",
-    detail: "Retur fesyen daring dipicu keraguan ukuran dan fit badan",
   },
 ] as const;
 
@@ -119,199 +105,390 @@ export const EVAL_VERIFIED_METRICS = {
   v2Score: "20 / 20",
   unitTestsPassed: "39 / 39",
   hallucinationRateV2: "0%",
+  fallbackModels: "5 model AI",
 } as const;
 
 export const SLIDES: SlideMeta[] = [
   {
     id: 1,
-    slug: "masalah-wukirsari",
-    chapter: "01 Masalah & Fakta Desa",
-    chapterShort: "Masalah",
-    title: "315 Pembatik. 25 Penjahit. Terkunci Kain Datar.",
-    summary: "Produk tulis bernilai tinggi dan web peringkat 1, tetapi pembeli ragu melihat kain lembaran.",
+    slug: "hook-kain-kaca",
+    chapter: "01 Pembuka",
+    chapterShort: "Pembuka",
+    title: "Kain tulis dua juta rupiah. Dibayangkan lewat selembar kaca.",
+    summary:
+      "Pengunjung galeri Giriloyo masih menempelkan kain mahal ke kerangka kaca untuk membayangkan bentuk baju.",
     notes: {
-      duration: "00:00 sampai 00:55 (55 detik)",
+      duration: "00:00 sampai 00:25 (25 detik)",
       storyBeat: {
-        start: "Hantam juri lewat data GSDI (315 vs 25) plus temuan wawancara hari ini: saat wisata melandai, jualan kain 100-125 potong/bln justru jadi penopang utama omzet.",
-        turn: "Bongkar inisiatif warga: di galeri offline pengurus muda sampai membeli kerangka pola kaca (motif Semen Gurda), tetapi online belum punya visual 3D dan Try-On.",
-        bridge: "Putar kemeja 3D di kanan: bagaimana membawa inisiatif warga itu menjadi baju 3D & Try-On dalam 10 detik?",
+        start:
+          "Buka dengan pengalaman nyata kunjungan ke Kampung Batik Giriloyo: kain tulis manual bernilai Rp 800 ribu sampai Rp 2,5 juta dikerjakan 2 sampai 3 bulan.",
+        turn:
+          "Pengurus muda galeri sampai membeli kerangka kaca berbentuk baju (didemokan pakai motif Semen Gurda) agar pembeli bisa membayangkan motif itu saat menjadi kemeja.",
+        bridge:
+          "Klik swatch Sido Mukti atau Sekar Jagad agar kemeja 3D di kanan langsung berubah: inilah yang dibawa SANGGIT ke jalur online.",
       },
       keyNumbers: [
-        "315 usaha tekstil (38%) vs 25 pakaian jadi (3%), rasio 12,6 : 1 (GSDI Survey 2026)",
-        "100-125 potong kain/bln (pernah ~200), jual kain naik saat kunjungan wisata menurun hingga setara/unggul 70:30 di galeri (W1 & W2, 10 Des)",
-        "40.512 - 45.000 wisatawan/th (~4.000/bln, ramai Senin-Jumat musim study tour, Pemkab Bantul & W2)",
-        "59% pembeli kecewa bentuk baju beda dari foto datar (Google Official Blog)",
+        "Harga batik tulis manual Giriloyo: Rp 800 rb - Rp 2,5 jt per lembar (W2, 10 Des 2026)",
+        "Ukuran standar: 2,5 m x 1,05 - 1,10 m, cukup hingga XXL (W2)",
+        "Lama pembuatan: 2 - 3 bulan, dua kali pembatikan dan dua kali pewarnaan (W2)",
+        "Galeri fisik memakai kerangka pola kaca (motif Semen Gurda) inisiatif pengurus muda (W2)",
       ],
       scriptQuote:
-        "Tadi pagi kami turun langsung ke Giriloyo menemui pengurus muda dan pendiri paguyuban. Saat kunjungan wisata melandai tahun ini, penjualan 100-125 kain per bulan menjadi penopang utama desa. Bahkan pengurus muda mereka sampai membeli kerangka pola kaca fisik agar tamu di toko terbayang bentuk bajunya, tapi di jalur online pembeli baru melihat kain datar.",
+        "Kemarin kami turun langsung ke Kampung Batik Giriloyo, Wukirsari. Di sana, selembar batik tulis bernilai delapan ratus ribu hingga dua setengah juta rupiah dikerjakan hingga tiga bulan. Uniknya, agar pembeli tidak bingung membayangkan kain lembaran jadi baju, pengurus galeri menempelkan kain ke selembar kerangka kaca. Kami hadir membawa inisiatif warga itu menjadi kemeja 3D interaktif.",
       talkingPoints: [
-        "Klik swatch Sido Mukti atau Sekar Jagad di sebelah kanan saat berbicara agar kemeja 3D berganti langsung.",
-        "Jelaskan kolaborasi dengan warga: SANGGIT bukan menyingkirkan kerangka kaca di galeri, tetapi membawanya naik kelas ke jalur online dan reseller (sesuai kata W2: saling melengkapi).",
-        "Sebut fakta SDM dari W2: dari 35 pengurus (berdiri 2008), baru 1 pengurus muda (27 tahun) yang aktif pegang digital.",
+        "Sambil bicara, klik swatch Sido Mukti Indigo atau Sekar Jagad di panel kanan agar juri melihat respons 3D real-time.",
+        "Tekankan kita tidak menggantikan kerangka kaca fisik di toko, melainkan melengkapinya untuk pembeli online dan reseller.",
       ],
       stageTip:
-        "Penyebutan kerangka pola kaca Semen Gurda dari riset hari ini membuktikan kita benar-benar masuk galeri Giriloyo.",
+        "Bicara tenang dan percaya diri. Biarkan kemeja 3D yang berputar mencuri perhatian mata juri sejak detik pertama.",
       judgeQa: [
         {
-          judge: "GSDI / Thomas Tatag",
-          question: "Wukirsari sudah juara dunia UN Tourism dan punya web ranking 1. Apa yang benar-benar dibutuhkan warga?",
+          judge: "GSDI (Thomas Tatag)",
+          question:
+            "Wukirsari sudah menjadi juara desa wisata dunia UN Tourism 2024. Masalah apa yang tersisa?",
           answer:
-            "Pengurus muda mereka sudah membuktikan kebutuhan itu sendiri dengan membeli alat kerangka pola kaca di galeri offline. Namun untuk pembeli online dan 34 pengurus senior lain yang tidak mahir desain, alat 3D dan Try-On AI masih kosong, padahal saat wisata edukasi turun, konversi jual kain harus menopang omzet.",
+            "Juara wisata mendatangkan keramaian, tetapi saat kunjungan sekolah melandai tahun ini, omzet desa bertumpu pada penjualan 100 sampai 125 kain per bulan. Di sinilah pembeli jarak jauh terhenti karena hanya melihat foto kain datar.",
         },
       ],
     },
   },
   {
     id: 2,
-    slug: "solusi-dan-tryon",
-    chapter: "02 Solusi Produk & Demo",
-    chapterShort: "Solusi + Demo",
-    title: "10 Detik Foto. Jadi 3D & Try-On.",
-    summary: "Mengubah foto galeri menjadi stiker QR, kemeja 3D, Try-On di foto badan, dan pola potong pasti.",
+    slug: "paradoks-online-giriloyo",
+    chapter: "02 Paradoks",
+    chapterShort: "Paradoks",
+    title: "Peringkat satu di Google. Namun pembeli ragu belanja jarak jauh.",
+    summary:
+      "Website desa mendominasi pencarian organik dan AI, tetapi konversi jarak jauh tetap minim karena pembeli tidak bisa melihat hasil jadi baju.",
     notes: {
-      duration: "00:55 sampai 03:15 (35 dtk Slide + 1m 45d Live Demo)",
+      duration: "00:25 sampai 00:45 (20 detik)",
       storyBeat: {
-        start: "Tunjukkan 3 alur: Admin/reseller foto 10 dtk -> Pembeli lihat 3D & Try-On tanpa app -> Penjahit terima ukuran pasti.",
-        turn: "Geser slider Before/After Try-On tepat di kartu tengah sebagai pembuktian instan anti-gagal koneksi.",
-        bridge: "Klik Demo Live di pojok bawah kartu (/unggah, /reka, /jahit) atau tunjukkan alur Telegram bot.",
+        start:
+          "Akui kekuatan desa terlebih dulu: website batikgiriloyo.id dan batikgiriloyo.com duduk di peringkat 1 Google maupun jawaban pencarian AI.",
+        turn:
+          "Tunjukkan paradoks dari wawancara W1 dan W2: online cuma jadi pintu survei, transaksi dominan tetap offline. Tahun ini kunjungan wisata menurun, sehingga jualan kain 100 - 125 potong per bulan harus menopang desa.",
+        bridge:
+          "Mengapa calon pembeli luar kota tidak berani checkout? Karena 59% pembeli fesyen pernah kecewa hasil baju berbeda dari bayangan foto datar.",
       },
       keyNumbers: [
-        "10 detik foto dari HP biasa atau chat bot Telegram, ibu pembatik cukup ACC motif",
-        "0 aplikasi tambahan dan 0 login di browser 4G desa (Skor Digital GSDI 95/100)",
-        "Kain 250 x 105-110 cm (W2) otomatis dicek cukup hingga ukuran XXL",
-        "Mendukung reseller lepas non-pengurus untuk bantu posting dapat fee (W2)",
+        "40.512 - 45.000 wisatawan per tahun atau sekitar 4.000 kunjungan per bulan (Pemkab Bantul & W2)",
+        "100 - 125 potong kain terjual per bulan di galeri paguyuban, bulan November 120 potong (W1 & W2)",
+        "Website desa peringkat 1 pencarian organik dan AI untuk batik Jogja, tetapi transaksi jarak jauh masih jarang (W1)",
+        "59% pembeli fesyen daring kecewa bentuk baju di badan berbeda dari bayangan foto datar (Google Official Blog)",
       ],
       scriptQuote:
-        "Di lapangan, siapa pun, termasuk reseller lepas, boleh memfoto dan menjualkan stok paguyuban untuk dapat komisi. Dengan SANGGIT, foto miring 10 detik otomatis jadi QR dan baju 3D. Pembeli tinggal scan di HP, bahkan bisa mencoba langsung ke foto badan seperti slider ini sebelum kain dipotong.",
+        "Secara trafik, Giriloyo sudah luar biasa: website mereka peringkat satu di Google dan menarik empat puluh lima ribu wisatawan per tahun. Namun pengurus mengakui, jalur online baru jadi tempat survei. Transaksi jarak jauh masih jarang karena pembeli ragu membeli kain jutaan rupiah tanpa melihat bentuk bajunya di badan.",
       talkingPoints: [
-        "Praktekkan menggeser garis Try-On Before/After di kartu tengah di depan juri!",
-        "Tunjuk pola potongan 250 x 115 cm di kartu kanan: menjawab kebutuhan penjahit agar kain jutaan rupiah tidak salah gunting.",
-        "Klik 1. Unggah / 2. Reka 3D / 3. Jahit di dok bawah untuk demo live web.",
+        "Jelaskan pergeseran omzet tahun ini: wisata belajar batik sempat menurun akibat kondisi ekonomi, sehingga penjualan kain kini menjadi penopang utama.",
+        "Jawab keraguan juri soal mengapa menyasar desa yang sudah kuat secara digital: justru karena trafiknya sudah ada, hambatan terbesarnya ada di tahap konversi visual.",
       ],
       stageTip:
-        "Jika Wi-Fi venue melambat saat demo Try-On live, slider di Slide 2 ini adalah jaring pengaman instanmu.",
+        "Beri jeda satu detik setelah menyebut angka 45.000 tamu agar kontras dengan angka transaksi jarak jauh terasa kuat.",
       judgeQa: [
         {
-          judge: "Noel Cahyanto (DF Labs)",
-          question: "Bagaimana sistem ini membantu 34 pengurus lain yang bukan anak IT?",
+          judge: "BPD HIPMI DIY",
+          question:
+            "Kalau pembeli memang ingin pegang kain langsung, apakah visualisasi online benar-benar memengaruhi penjualan?",
           answer:
-            "SANGGIT meringkas kerja pemasaran: cukup 1 foto dari HP atau chat Telegram tanpa install aplikasi. Reseller luar atau ibu pengurus bisa langsung membagikan link 3D + Try-On dan cerita motif Keraton Mataram tanpa harus tahu teknik AI.",
+            "Menurut W2, transaksi online murni saat ini hanya terjadi pada pelanggan lama atau pengikut aktif IG yang dilayani foto manual satu per satu. Visualisasi 3D dan Try-On memangkas keraguan pembeli baru dari luar kota sebelum mereka memesan atau datang.",
         },
       ],
     },
   },
   {
     id: 3,
-    slug: "keunggulan-teknologi-moat",
-    chapter: "03 Keunggulan Teknologi",
-    chapterShort: "Moat AI",
-    title: "AI Merapikan Input. Motif Tetap Asli.",
-    summary: "Pemisahan tegas antara AI Vision/VTON di depan dengan Three.js dan rumus potong 0% AI di inti.",
+    slug: "celah-lapangan-sdm",
+    chapter: "03 Celah Lapangan",
+    chapterShort: "Celah SDM",
+    title: "Butik Jakarta sudah memakai AI untuk menjual kain desa ini.",
+    summary:
+      "Mitra butik luar kota sudah memvisualisasikan kain Giriloyo dengan AI sebelum dipotong, sementara di desa baru 1 dari 35 pengurus yang aktif memegang digital harian.",
     notes: {
-      duration: "03:15 sampai 03:50 (35 detik)",
+      duration: "00:45 sampai 01:05 (20 detik)",
       storyBeat: {
-        start: "Batik tulis dikerjakan 2-3 bulan (W2) dengan pakem khusus Keraton Mataram, jadi tidak boleh diacak-acak AI generatif.",
-        turn: "Pisahkan tegas: AI hanya di pintu masuk (luruskan foto + narasi turis & filosofi), 3D Three.js dan kalkulator 0% AI.",
-        bridge: "Sebut angka bukti singkat di bawah: lulus 20/20 uji anti-halusinasi & 39/39 tes rumus + keamanan, lalu masuk ke dampak ekonomi.",
+        start:
+          "Bacakan temuan paling mengejutkan dari wawancara W2: mitra butik di Jakarta membeli kain Giriloyo, memajangnya dengan AI seolah sudah dipakai baju walau belum dipotong, lalu baru membayar kain yang terpilih.",
+        turn:
+          "Bandingkan dengan kondisi desa: dari 35 pengurus paguyuban, mayoritas pembatik ibu senior dan baru 1 pengurus muda (27 tahun) yang aktif membuat konten harian. Data GSDI 2026 juga mencatat 315 usaha tekstil berbanding 25 penjahit.",
+        bridge:
+          "Bagaimana memberi kekuatan visual sekelas butik Jakarta itu langsung ke tangan ibu pembatik dan reseller lepas desa?",
       },
       keyNumbers: [
-        "2-3 bulan lama buat 1 kain tulis (pewarnaan 2x, W2), jadi 0% toleransi salah motif/ukuran",
-        "20 / 20 kasus lolos uji anti-halusinasi (naik dari 14/20 v1, evals/golden_dataset)",
-        "39 / 39 tes otomatis kalkulator potong, template jualan, tracer & keamanan lolos (vitest + CI)",
-        "5 model AI fallback otomatis (total kuota gratis 1.060 req/hari)",
+        "35 pengurus Paguyuban (berdiri 2008): baru 1 pengurus muda usia 27 tahun yang rutin kelola konten digital harian (W2)",
+        "315 usaha tekstil kain (38%) berbanding 25 usaha penjahit (3%), rasio 12,6 : 1 dari 838 UMKM Wukirsari (GSDI Survey 2026)",
+        "Mitra butik Jakarta sudah memajang kain Giriloyo pakai AI sebelum kain dipotong (W2, 10 Des 2026)",
+        "Sistem penjualan terbuka: non-pengurus dan reseller lepas boleh bantu menjualkan kain paguyuban dan menerima komisi (W2)",
       ],
       scriptQuote:
-        "Satu kain tulis Giriloyo dikerjakan dua sampai tiga bulan dan punya filosofi pakem Keraton Mataram. Karena itu AI tidak kami izinkan menggambar ulang motif atau menghitung meteran. AI hanya meluruskan foto miring dan menerjemahkan cerita, sedangkan tekstur Three.js dan rumus potongnya nol persen AI.",
+        "Ini temuan terpenting kami di lapangan. Ibu pengurus bercerita bahwa mitra butik di Jakarta sudah memakai AI untuk memajang kain Giriloyo seolah sudah dipakai orang, padahal kainnya belum dipotong. Sementara di desa sendiri, dari tiga puluh lima pengurus, mayoritas ibu pembatik senior dan baru satu anak muda yang rutin memegang promosi digital harian.",
       talkingPoints: [
-        "Sebut temuan W2 bahwa tiap motif punya acara khusus (nikahan, lamaran, 7 bulanan), maka aturan wajib ACC pembatik melarang AI mengarang nama pakem.",
-        "Tunjuk lensa perbesaran di kartu tengah sebagai bukti keaslian piksel canting.",
-        "Sebut 20/20 eval dan 39/39 test dengan ringkas dari bar paling bawah.",
+        "Tunjuk kutipan asli W2 di panel kiri lalu arahkan mata juri ke angka 1 / 35 dan grafik 315 vs 25 di kanan.",
+        "Tekankan ini bukan asumsi dari ruang rapat, melainkan ketimpangan alat yang diceritakan langsung oleh warga.",
       ],
       stageTip:
-        "Ini amunisi utama untuk menang kategori 'Pemanfaatan AI Paling Tepat Guna'.",
+        "Ini adalah puncak emosi cerita. Turunkan tempo sedikit saat membacakan kutipan Pengurus Senior.",
       judgeQa: [
         {
-          judge: "Risang & Shean (DF Labs)",
-          question: "Apa bukti bahwa AI kalian tidak asal mengarang nama motif keraton atau meloloskan foto buram?",
+          judge: "Noel Cahyanto (DF Labs)",
+          question:
+            "Kalau pengurus mayoritas ibu senior, apakah mereka sanggup mengoperasikan produk kalian?",
           answer:
-            "Di golden dataset 20 skenario kami, versi awal sempat salah 6 kasus. Setelah menambah blur gate dan aturan wajib ACC pengrajin senior, akurasi naik dari 14/20 ke 20/20 dengan 0% halusinasi pakem, disertai 39/39 tes otomatis untuk rumus meteran, template jualan, observability, dan keamanan di GitHub CI.",
+            "Ibu pembatik tidak perlu membuka dashboard rumit atau menulis prompt AI. Mereka cukup memfoto kain lewat HP atau mengirim foto ke bot Telegram, lalu menekan satu tombol setuju untuk nama motif.",
         },
       ],
     },
   },
   {
     id: 4,
-    slug: "mesin-nilai-investor",
-    chapter: "04 Mesin Nilai & Bukti Lapangan",
-    chapterShort: "Nilai Bisnis",
-    title: "Nol Stok Mati. Nilai Jahit Tinggal di Desa.",
-    summary: "Membawa teknologi AI milik butik Jakarta langsung ke pengrajin dan menghubungkannya ke penjahit desa.",
+    slug: "alur-solusi-tiga-langkah",
+    chapter: "04 Solusi",
+    chapterShort: "Alur Kerja",
+    title: "Foto sepuluh detik. Jadi baju 3D, Try-On, dan Kit Jualan.",
+    summary:
+      "Satu foto kain lewat web atau Telegram menghasilkan stiker QR, pratinjau 3D dan Try-On tanpa aplikasi, Kit Jualan IG/Shopee, serta pola potong WA Jawa Krama.",
     notes: {
-      duration: "03:50 sampai 04:30 (40 detik)",
+      duration: "01:05 sampai 01:25 (20 detik)",
       storyBeat: {
-        start: "Ceritakan kontras menyentuh dari wawancara W2: butik Jakarta pakai AI jual kain Giriloyo tanpa motong, sementara pengrajin di desa belum punya alatnya!",
-        turn: "Tunjukkan keuntungan nyata buat pembeli & desa: jahit di desa Rp 250rb vs kota Rp 500-700rb (hemat 50%+!), kain tetap aman tanpa dead stock.",
-        bridge: "Tutup kuat: pengurus galeri SUDAH setuju uji pajang 1-2 kain ber-QR di rak mereka!",
+        start:
+          "Perkenalkan SANGGIT sebagai tiga langkah super ringkas yang menyambungkan seluruh aktor desa tanpa membuat marketplace baru.",
+        turn:
+          "Langkah 1: Pengurus atau reseller foto kain 10 detik via HP atau bot Telegram, otomatis terbit QR dan 4 kartu Kit Jualan IG/WA/Shopee. Langkah 2: Pembeli scan di browser 4G tanpa install aplikasi untuk putar 3D dan Try-On. Langkah 3: Rumus 250 cm mengirim pola sanggit via WA Jawa Krama ke penjahit desa.",
+        bridge:
+          "Mari kita lihat momen ajaibnya ketika kain lembaran langsung menempel di foto badan pembeli.",
       },
       keyNumbers: [
-        "Ongkos jahit premium desa Rp 250.000 vs Rp 500-700 rb di kota (hemat >50%, W1 & W2)",
-        "0% stok mati untuk kain Rp 800 rb - 2,5 jt+ (baru dipotong sesudah deal, W2)",
-        "+44% masuk keranjang & +27% beli pada riset 3D ritel luar (Shopify / Rebecca Minkoff)",
-        "Izin uji coba langsung: disetujui pajang 1-2 kain ber-QR di Galeri Paguyuban (W2, 10 Des)",
+        "10 detik dari foto kain menjadi halaman QR, model 3D 4 potong, dan Kit Jualan 4 format (Feed, Story, Shopee, Pricetag)",
+        "0 install aplikasi dan 0 login bagi pembeli (cocok dengan skor sinyal digital Wukirsari 95/100 di GSDI 2026)",
+        "Bot Telegram mendukung /kit dan tombol pasca-terbit langsung dari chat",
+        "Pola 250 cm otomatis mengecek kecukupan hingga XXL dan menyusun pesan WA Jawa Krama ke penjahit",
       ],
       scriptQuote:
-        "Ini temuan terkuat kami di Giriloyo: mitra butik Jakarta sebenarnya sudah memakai AI untuk menjual kain Giriloyo sebelum kainnya dipotong, sementara ibu pembatik di desa belum punya akses alat itu. Di sisi lain, ongkos jahit kualitas premium di desa cuma Rp 250 ribu dibanding Rp 500 sampai 700 ribu di luar kota! SANGGIT menutup dua celah ini sekaligus, dan pengurus sudah mengizinkan kami menguji pajang di rak galeri.",
+        "Solusi kami, SANGGIT, bekerja dalam tiga langkah tanpa membuat marketplace baru. Pengurus atau reseller cukup memfoto kain sepuluh detik lewat HP atau Telegram. Otomatis tercipta stiker QR, empat kartu Kit Jualan untuk Instagram dan Shopee, ruang 3D di browser pembeli, hingga pesan pola jahit berbahasa Jawa Krama untuk penjahit desa.",
       talkingPoints: [
-        "Soroti perbandingan grafik ongkos jahit Rp 250rb vs Rp 700rb, sebab investor dan HIPMI DIY paling peka sama arbitrase nilai seperti ini!",
-        "Jelaskan bagaimana reseller lepas (sistem komisi fee W2) makin cepat jualan karena tinggal bagikan link 3D + Try-On.",
-        "Tegaskan bahwa angka +44% (Shopify) adalah rujukan industri yang bakal kita ukur pada uji pajang galeri.",
+        "Tunjuk berurutan dari kiri ke kanan: 01 Admin & Reseller, 02 Pembeli Tanpa App, 03 Penjahit Desa.",
+        "Sebut Kit Jualan deterministik 0% AI (caption dan 4 poster PNG) yang menjawab langsung keluhan keterbatasan SDM promosi online.",
       ],
       stageTip:
-        "Ini slide pembunuh utama (killer slide) untuk investor dan HIPMI DIY. Bicaralah dengan intonasi paling mantap di sini.",
+        "Gerakkan tangan perlahan dari kiri ke kanan mengikuti tiga kartu agar audiens mudah menangkap alur end-to-end.",
       judgeQa: [
         {
-          judge: "BPD HIPMI DIY (Ekawati / Roviandi)",
-          question: "Mengapa pembatik mau memakai alat ini kalau pembeli sudah banyak yang punya penjahit langganan?",
+          judge: "Garuda Spark / STMM",
+          question: "Kenapa perlu stiker QR kalau sudah ada website katalog?",
           answer:
-            "Ada dua mesin cuan: pertama, untuk pasar online dan reseller lepas yang menyumbang pemasaran baru, SANGGIT memberi visual Try-On sekelas butik Jakarta agar konversi beli kain naik. Kedua, bagi wisatawan yang sadar ongkos jahit desa Rp 250 ribu lebih murah separuh harga kota dan pas melihat pola 250 cm, order jahit ikut tinggal di 25 penjahit lokal.",
+            "QR menjembatani dua jalur sekaligus: ditempel di rak galeri fisik untuk 45.000 wisatawan yang datang langsung, dan tautannya dibagikan reseller lepas lewat WA, IG, dan Shopee untuk pembeli jarak jauh.",
         },
       ],
     },
   },
   {
     id: 5,
-    slug: "ekonomi-ekspansi-transparan",
-    chapter: "05 Ekonomi, Skala & Status",
-    chapterShort: "Ekonomi & Uji",
-    title: "Biaya Nol di Pembeli. Siap Replikasi.",
-    summary: "Ekonomi unit sangat ringan dikelola galeri bersama/BUMDes, terukur ekspansinya, dan jujur soal batas.",
+    slug: "momen-ajaib-tryon",
+    chapter: "05 Momen Ajaib",
+    chapterShort: "Try-On Live",
+    title: "Pembeli melihat batik di badan sebelum gunting menyentuh kain.",
+    summary:
+      "Slider interaktif sebelum dan sesudah Try-On langsung di panggung sekaligus gerbang menuju demonstrasi aplikasi live.",
     notes: {
-      duration: "04:30 sampai 05:00 (30 detik)",
+      duration: "01:25 sampai 04:05 (15 dtk Slide + 2 mnt 25 dtk Live Demo App)",
       storyBeat: {
-        start: "Tutup sisi finansial: pembeli 0 rupiah di browser, AI Vision cuma 1x saat daftar kain (500/hr gratis).",
-        turn: "Tunjuk peta replikasi GSDI (Wukirsari Bantul -> Lurik Klaten -> Kulon Progo) dan jadwal 14 hari uji pajang di rak.",
-        bridge: "Akui dengan jujur dan elegan status sistem (strip teruji vs batas terbuka di bawah), lalu ucapkan terima kasih.",
+        start:
+          "Geser langsung slider Before/After Try-On di panggung agar juri melihat perubahan instan dari kaus polos menjadi batik Wahyu Tumurun.",
+        turn:
+          "Lanjutkan klik tombol Buka Demo Live di sisi kiri untuk mendemonstrasikan alur nyata di sanggit-wukirsari.vercel.app: Unggah -> 3D 360 derajat -> Try-On -> Kit Jualan /pasar -> Kalkulator Jahit & WA.",
+        bridge:
+          "Setelah juri melihat demo nyata, kembali ke Slide 6 untuk membedah batasan tegas arsitektur AI kami.",
       },
       keyNumbers: [
-        "Rp 0 biaya server per scan QR, putar 3D, dan hitung meteran di HP pembeli",
-        "1x panggilan AI Vision saat daftar kain (kuota gratis 500/hari), berkelanjutan via kas Paguyuban / BUMDes Wukir Raya (3 unit)",
-        "Cakupan replikasi langsung sesuai peta GSDI: DIY, Magelang, dan Klaten",
-        "Status jujur: sudah teruji live 39 tes + 20 eval, Try-On simulasi gaya, siap uji galeri 14 hari",
+        "Slider panggung teruji real output SANGGIT (Wahyu Tumurun) sebagai jaring pengaman instan jika sinyal venue melambat",
+        "Try-On live berjalan via HuggingFace Neural (IDM-VTON / Leffa / OOTDiffusion) gratis Rp 0 dengan fallback Tier 2 otomatis",
+        "Halaman /reka, /pasar, dan /jahit terhubung ke Vercel Blob sehingga QR dapat di-scan lintas HP",
       ],
       scriptQuote:
-        "Karena pemindaian QR, pemutaran 3D, dan kalkulator berjalan di HP pembeli dengan biaya nol rupiah, biayanya sangat ringan dikelola Paguyuban maupun BUMDes Wukir Raya. Setelah uji coba di 5 sampai 15 kain galeri minggu ini, arsitektur agnostik dimensi ini siap langsung dipakai sentra Lurik Klaten maupun Batik Kulon Progo.",
+        "Sebelum gunting menyentuh kain dua juta rupiah, pembeli bisa menggeser pratinjau di badan sendiri seperti ini. Sekarang izinkan saya membuka aplikasi live kami agar juri melihat prosesnya secara nyata dari foto kain hingga Kit Jualan dan pola jahit.",
       talkingPoints: [
-        "Gunakan timeline yang jernih dari kiri ke kanan (Pasang QR -> Uji Galeri & Reseller -> Hitung Konversi -> Duplikasi Sentra Lain).",
-        "Baca singkat status keterbukaan di paling bawah agar juri mencatat kepatuhan penuh atas syarat kejujuran sistem.",
+        "Geser slider di panggung dari kiri ke kanan sekali dengan halus.",
+        "Klik tombol Demo Live untuk masuk ke /unggah atau /reka/kain_wkr_001 dan tunjukkan 3D, Kit Jualan /pasar, serta Kalkulator Jahit.",
+        "Jika koneksi Wi-Fi venue padat saat Try-On live, slider ini tetap berdiri sebagai bukti visual yang jujur dan siap pakai.",
       ],
       stageTip:
-        "Berhenti tepat di detik 04:55 dengan senyum tenang dan kontak mata ke panel juri.",
+        "Pastikan tab Demo Live sudah terbuka sebelum naik panggung agar transisi dari Slide 5 ke demo berjalan nol detik tunggu.",
       judgeQa: [
         {
-          judge: "Garuda Spark / STMM Komdigi",
-          question: "Apa bukti solusi ini siap uji coba dan tidak berhenti di hackathon?",
+          judge: "Risang Panggalih (DF Labs)",
+          question:
+            "Bagaimana kalian menjaga akurasi motif batik pada hasil Virtual Try-On?",
           answer:
-            "Per hari ini (10 Des) Pengurus Senior Paguyuban Giriloyo sudah memberi izin menguji pajang 1-2 kain ber-QR langsung di galeri mereka, didukung kesiapan sinyal 95/100 di GSDI dan biaya server Rp 0 untuk setiap scan pembeli.",
+            "Kami jujur di UI bahwa Virtual Try-On adalah simulasi gaya di badan, sementara detail guratan malam canting asli tetap dikunci pada penampil 3D Three.js yang menempelkan tekstur foto asli tanpa modifikasi piksel generatif.",
+        },
+      ],
+    },
+  },
+  {
+    id: 6,
+    slug: "batas-tegas-nol-persen-ai",
+    chapter: "06 Batas AI",
+    chapterShort: "Batas 0% AI",
+    title: "AI merapikan foto miring. Motif dan meteran terkunci nol persen AI.",
+    summary:
+      "Aturan emas arsitektur SANGGIT: AI hanya di pintu masuk untuk input berantakan, sementara keaslian canting, rumus sanggit, dan caption jualan berjalan deterministik.",
+    notes: {
+      duration: "04:05 sampai 04:20 (15 detik)",
+      storyBeat: {
+        start:
+          "Batik tulis Keraton Mataram punya pakem acara khusus (pernikahan, lamaran, tujuh bulanan) sehingga tidak boleh dikarang oleh AI.",
+        turn:
+          "Tunjukkan batas tegas dua kolom: Lapis AI (kiri) hanya merapikan foto miring, menolak foto buram, menulis cerita ID/EN, dan simulasi Try-On. Inti 0% AI (kanan) mengunci tekstur 3D Three.js, rumus meteran TypeScript, dan Kit Jualan deterministik.",
+        bridge:
+          "Batasan inilah yang membuat akurasi sistem kami terukur dan tahan halusinasi.",
+      },
+      keyNumbers: [
+        "0% piksel AI pada penampil 3D Three.js (tekstur asli foto pembatik)",
+        "0% AI pada kalkulator pola potong S sampai XXL sanggit (TypeScript murni)",
+        "0% AI pada 4 poster Kit Jualan PNG Canvas dan template caption IG/WA/Shopee (membedakan pewarna alam vs sintetis)",
+        "Wajib ACC admin/pengrajin sebelum nama motif pakem disahkan (mencegah halusinasi budaya)",
+      ],
+      scriptQuote:
+        "Di SANGGIT, kami memasang garis batas yang tegas. AI hanya kami izinkan bekerja di pintu masuk untuk meluruskan foto miring, menolak foto buram, dan menerjemahkan narasi turis. Sementara keaslian piksel canting di 3D, hitungan pola potong sanggit, dan template Kit Jualan terkunci nol persen AI.",
+      talkingPoints: [
+        "Tunjuk lensa perbesaran di sisi kanan sebagai bukti motif asli tidak diubah AI.",
+        "Jelaskan kasus pewarna sintetis vs alami di Kit Jualan: aturan deterministik mencegah klaim pewarna alami muncul pada kain sintetis.",
+      ],
+      stageTip:
+        "Slide ini kunci utama untuk meyakinkan juri Kategori 2 tentang ketepatan peran AI.",
+      judgeQa: [
+        {
+          judge: "Shean Michael (DF Labs)",
+          question:
+            "Kenapa caption dan poster Kit Jualan tidak diserahkan ke LLM saja biar lebih kreatif?",
+          answer:
+            "Di UMKM desa, kesalahan klaim seperti menyebut kain pewarna sintetis sebagai pewarna alami merusak reputasi galeri. Template deterministik menghasilkan 4 poster PNG dan caption siap salin dalam hitungan milidetik, nol biaya token, dan nol risiko salah klaim.",
+        },
+      ],
+    },
+  },
+  {
+    id: 7,
+    slug: "rekayasa-ai-terukur",
+    chapter: "07 Bukti Rekayasa",
+    chapterShort: "Bukti Eval",
+    title: "Terukur, lolos uji kualitas, dan terlacak di setiap panggilan AI.",
+    summary:
+      "Evaluasi golden dataset naik dari 14/20 menjadi 20/20, didukung 39 tes otomatis di GitHub CI, 5 model fallback, dan observability live di /api/traces.",
+    notes: {
+      duration: "04:20 sampai 04:35 (15 detik)",
+      storyBeat: {
+        start:
+          "Bukan sekadar prototipe sekali jalan: kami menguji perilaku AI secara sistematis lewat 20 skenario golden dataset.",
+        turn:
+          "Versi awal gagal di 6 kasus (14/20) karena meloloskan foto buram dan menebak motif. Setelah menambah blur gate dan aturan wajib konfirmasi pengrajin, skor naik menjadi 20/20 dengan 0% halusinasi pakem, disertai 39/39 unit test di CI serta tracer biaya & latensi live di /api/traces.",
+        bridge:
+          "Teknologi yang kuat harus menghasilkan hitungan bisnis yang masuk akal bagi desa.",
+      },
+      keyNumbers: [
+        "Evaluasi kualitas AI naik dari 14 / 20 (v1) ke 20 / 20 (v2) dengan 0% halusinasi pakem (evals/golden_dataset)",
+        "39 / 39 tes otomatis lulus via Vitest dan GitHub Actions CI setiap kali ada Pull Request",
+        "Rp 0 biaya server per scan pembeli untuk 3D, Kalkulator, dan Kit Jualan",
+        "Observability tanpa library eksternal di /api/traces (Vercel Blob + memory, redaksi secret otomatis) + 5 model AI cadangan",
+      ],
+      scriptQuote:
+        "Untuk membuktikan kualitas AI secara objektif, kami membangun dua puluh skenario uji. Skor kami naik dari empat belas per dua puluh menjadi dua puluh per dua puluh dengan nol halusinasi pakem. Ditambah tiga puluh sembilan tes otomatis di GitHub CI, lima model AI cadangan, serta pelacak latensi dan biaya secara langsung di endpoint traces.",
+      talkingPoints: [
+        "Tunjuk tiga angka besar secara berurutan: 20/20 Eval, 39/39 Tes & CI, dan Rp 0 per Scan.",
+        "Sebut endpoint /api/traces siap dibuka saat sesi tanya jawab juri teknis untuk melihat span real-time beserta keamanan redaksi API key.",
+      ],
+      stageTip:
+        "Nada tegas, lugas, dan berbasis fakta. Juri teknis DF Labs sangat menghargai perbaikan terukur dari 14/20 ke 20/20.",
+      judgeQa: [
+        {
+          judge: "Shean & Risang (DF Labs)",
+          question:
+            "Bagaimana kalian memantau latensi dan mencegah kebocoran biaya atau API key di produksi?",
+          answer:
+            "Setiap pemanggilan Gemini dan Try-On dibungkus AsyncLocalStorage tracer di src/ai/observability.ts yang menyensor pola API key/token pada error, mencatat latensi dan estimasi tarif resmi Des 2026, serta menyimpannya ke Vercel Blob agar terbaca lintas serverless route di /api/traces.",
+        },
+      ],
+    },
+  },
+  {
+    id: 8,
+    slug: "ekonomi-desa-giriloyo",
+    chapter: "08 Ekonomi Desa",
+    chapterShort: "Ekonomi",
+    title: "Pembeli hemat separuh ongkos jahit. Nilai tambahnya tinggal di desa.",
+    summary:
+      "Arbitrase nyata di lapangan: jahit lokal Giriloyo Rp 250 ribu vs Rp 500 - 700 ribu di luar kota, nol stok mati untuk kain jutaan, dan pengungkit bagi reseller komisi.",
+    notes: {
+      duration: "04:35 sampai 04:48 (13 detik)",
+      storyBeat: {
+        start:
+          "Tunjukkan temuan arbitrase harga langsung dari wawancara W1 dan W2: ongkos jahit kualitas rapi di mitra desa Giriloyo Rp 250 ribu, sedangkan di luar kota Rp 500 sampai 700 ribu.",
+        turn:
+          "Dengan SANGGIT, kain Rp 800 ribu sampai Rp 2,5 juta baru dipotong setelah pembeli deal (0% stok mati), sementara reseller lepas mendapat tautan 3D dan Kit Jualan untuk mempercepat komisi.",
+        bridge:
+          "Semua angka ini bukan berhenti di kertas, karena galeri sudah memberi lampu hijau uji coba.",
+      },
+      keyNumbers: [
+        "Ongkos jahit mitra lokal Giriloyo Rp 250.000 per baju vs Rp 500 - 700 rb di luar desa (hemat lebih dari 50%, W2)",
+        "0% stok mati untuk kain Rp 800 rb - Rp 2,5 jt karena kain baru dipotong setelah deal",
+        "Acuan dampak 3D industri fesyen: +44% masuk keranjang dan +27% pembelian (Shopify / Rebecca Minkoff) sebagai target ukur pilot",
+        "Dikelola kolektif lewat kas Paguyuban dan BUMDes Wukir Raya (3 unit usaha) tanpa potongan komisi jualan warga",
+      ],
+      scriptQuote:
+        "Dari sisi ekonomi, warga mengungkap fakta menarik: ongkos jahit kualitas rapi di penjahit desa hanya dua ratus lima puluh ribu rupiah, separuh dari tarif lima ratus hingga tujuh ratus ribu di luar kota. Kain jutaan rupiah tetap utuh tanpa stok mati, dan ongkos jahit ikut berputar ke dua puluh lima penjahit lokal.",
+      talkingPoints: [
+        "Soroti batang hijau Rp 250 ribu vs batang abu-abu Rp 500 - 700 ribu sebagai argumen terkuat bagi BPD HIPMI DIY.",
+        "Jelaskan secara jujur bahwa angka +44% dari riset Shopify adalah target acuan yang akan diukur selama pilot 14 hari.",
+      ],
+      stageTip:
+        "Kontak mata langsung ke juri bisnis/HIPMI DIY saat menyebut penghematan 50% dan nol stok mati.",
+      judgeQa: [
+        {
+          judge: "BPD HIPMI DIY (Ekawati / Roviandi)",
+          question: "Dari mana keberlanjutan biaya operasional setelah hackathon selesai?",
+          answer:
+            "Scan QR, pemutaran 3D, kalkulator potong, dan Kit Jualan berjalan Rp 0 per pembeli di browser. AI Vision hanya dipanggil sekali saat kain masuk galeri (kuota gratis 500 kain per hari). Jika suatu hari naik ke tier berbayar, kas Paguyuban atau BUMDes Wukir Raya mudah menanggung biaya receh per bulan tanpa memotong margin pembatik.",
+        },
+      ],
+    },
+  },
+  {
+    id: 9,
+    slug: "pilot-replikasi-penutup",
+    chapter: "09 Pilot & Skala",
+    chapterShort: "Pilot & Skala",
+    title: "Diizinkan uji pajang di Giriloyo. Siap direplikasi ke sentra lain.",
+    summary:
+      "Pengurus senior sudah menyetujui uji pajang kain ber-QR di rak galeri, dengan arsitektur agnostik dimensi siap dibawa ke Lurik Klaten dan Batik Kulon Progo.",
+    notes: {
+      duration: "04:48 sampai 05:00 (12 detik)",
+      storyBeat: {
+        start:
+          "Sampaikan komitmen nyata yang sudah kami kunci di lokasi pada 10 Des 2026: Pengurus Senior Paguyuban menyetujui uji pajang 1 sampai 2 kain ber-QR langsung di rak Galeri Giriloyo.",
+        turn:
+          "Karena sistem agnostik terhadap dimensi kain, setelah pilot 14 hari di Wukirsari, arsitektur yang sama siap direplikasi ke sentra Tenun Lurik Cawas/Pedan Klaten dan Batik Gulurejo Kulon Progo sesuai peta desa GSDI.",
+        bridge:
+          "Sampaikan keterbukaan status sistem dengan tenang, lalu tutup tepat sebelum menit kelima.",
+      },
+      keyNumbers: [
+        "Izin uji pajang tatap muka (10 Des 2026): 1 - 2 kain ber-QR di rak Galeri Paguyuban Giriloyo (W2)",
+        "Cakupan replikasi langsung sesuai peta potensi desa GSDI: DIY, Magelang, dan Klaten",
+        "Teruji live: Upload, QR Cloud, 3D 4 model, Try-On + fallback, Kit Jualan, Bot Telegram, Tracer /api/traces",
+        "Keterbukaan jujur: Try-On adalah simulasi gaya (detail motif mengacu ke 3D), Foto Clean AI opsional menunggu billing Gemini, data narasumber anonim (Rule 04)",
+      ],
+      scriptQuote:
+        "Per kemarin, pengurus senior Paguyuban Giriloyo telah mengizinkan kami menguji pajang kain ber-QR langsung di rak galeri mereka. Setelah uji lapangan empat belas hari di Wukirsari, arsitektur yang sama siap direplikasi ke sentra Lurik Klaten dan Batik Kulon Progo. Terima kasih, kami siap berdiskusi.",
+      talkingPoints: [
+        "Tunjuk peta DIY-Klaten di sebelah kiri dan strip keterbukaan sistem di bawah.",
+        "Hentikan presentasi dengan tenang di 04:55 dan persilakan juri bertanya atau mencoba langsung tautan aplikasi.",
+      ],
+      stageTip:
+        "Senyum tenang, ucapkan terima kasih dengan tegas, dan biarkan Slide 9 tetap tampil di layar selama sesi Q&A karena menyediakan akses cepat ke Demo Live dan /api/traces.",
+      judgeQa: [
+        {
+          judge: "Panel Juri Gabungan",
+          question: "Apa yang paling cepat bisa juri coba sendiri dari HP sekarang juga?",
+          answer:
+            "Juri dapat langsung memindai QR atau membuka sanggit-wukirsari.vercel.app di HP untuk memutar kemeja 3D, mengunduh 4 poster Kit Jualan di /pasar, menghitung pola sanggit di /jahit, serta mengecek span AI live di /api/traces.",
         },
       ],
     },
