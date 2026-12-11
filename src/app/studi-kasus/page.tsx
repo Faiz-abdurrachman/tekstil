@@ -100,9 +100,9 @@ const FIELD_VALIDATIONS = [
     body: "Di Galeri Paguyuban Giriloyo, pengurus sudah memakai pola kaca kerangka baju (didemokan pada motif Semen Gurda) agar pembeli offline bisa membayangkan bentuk baju. SANGGIT melengkapi inisiatif ini untuk calon pembeli jarak jauh lewat baju 3D 360° dan Try-On di badan.",
   },
   {
-    tag: "Validasi Pasar Nyata",
-    title: "Butik Mitra Jakarta Sudah Memakai AI untuk Kain Giriloyo",
-    body: "Wawancara lapangan mengungkap bahwa butik mitra di Jakarta sudah memajang kain kiriman Giriloyo dalam bentuk simulasi baju berbasis AI di media sosial sebelum kain dipotong. SANGGIT menghadirkan kemampuan serupa langsung ke tangan pengurus dan reseller desa.",
+    tag: "Nilai Tambah Ekonomi Desa",
+    title: "Penjahit Mitra Lokal Wukirsari Lebih Hemat Separuh Harga",
+    body: "Wawancara lapangan mengungkap jasa jahit mitra lokal desa hanya sekitar Rp 250 rb/baju (separuh tarif luar desa Rp 500–700 rb/baju). SANGGIT menghubungkan kalkulator ukuran kain langsung ke WhatsApp penjahit desa agar nilai tambah tetap berputar di Wukirsari.",
   },
   {
     tag: "Akar Masalah Distribusi Digital",
@@ -492,6 +492,67 @@ export default function StudiKasusPage() {
                 <p className="text-xs leading-relaxed text-[#5A4A3F]">{v.body}</p>
               </article>
             ))}
+          </div>
+
+          {/* Real Field Documentation Gallery (10 Dec 2026 · Rule 04 Safe) */}
+          <div className="liquid-glass space-y-3.5 p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#9C5525]">
+                  Dokumentasi Kunjungan Lapangan · 10 Desember 2026
+                </p>
+                <p className="text-xs text-[#5A4A3F]">
+                  Foto asli lokasi Kampung Batik Giriloyo &amp; Galeri Paguyuban (tanpa menampilkan wajah narasumber sesuai Rule 04)
+                </p>
+              </div>
+              <span className="jelly-badge-mint rounded-full px-3 py-0.5 text-[11px] font-bold">
+                Bukti Primer
+              </span>
+            </div>
+
+            <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                {
+                  src: "/dokumentasi/plang-giriloyo.jpg",
+                  title: "Gerbang Kampung Batik Giriloyo",
+                  caption: "Penanda lokasi Wukirsari & plakat UN Tourism Best Tourism Villages.",
+                },
+                {
+                  src: "/dokumentasi/pola-kaca-galeri.jpg",
+                  title: "Pola Kaca Kemeja di Galeri",
+                  caption: "Alat bantu fisik (1 model kemeja) di depan rak kain tulis Paguyuban.",
+                },
+                {
+                  src: "/dokumentasi/galeri-rak-giriloyo.jpg",
+                  title: "Rak Pajangan Galeri Giriloyo",
+                  caption: "Lokasi rencana uji pajang awal 1-2 lembar kain ber-QR SANGGIT.",
+                },
+                {
+                  src: "/dokumentasi/pakem-sertifikat.jpg",
+                  title: "Sertifikat & Katalog Pakem Parang",
+                  caption: "Alasan SANGGIT mengunci 0% halusinasi penamaan pakem batik.",
+                },
+              ].map((photo) => (
+                <figure
+                  key={photo.src}
+                  className="overflow-hidden rounded-2xl border border-[#E5D7C6] bg-white/90"
+                >
+                  <div className="h-40 w-full overflow-hidden bg-[#FAF7F2]">
+                    <img
+                      src={photo.src}
+                      alt={photo.title}
+                      className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+                    />
+                  </div>
+                  <figcaption className="p-3">
+                    <p className="text-xs font-bold text-[#1E1510]">{photo.title}</p>
+                    <p className="mt-0.5 text-[11px] leading-snug text-[#5A4A3F]">
+                      {photo.caption}
+                    </p>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
           </div>
         </section>
 
