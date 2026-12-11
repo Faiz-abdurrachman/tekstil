@@ -14,7 +14,7 @@ Dokumen ini menjawab satu pertanyaan: **apa yang benar-benar berjalan sekarang, 
 |---|---|
 | Produk | Web app mobile-first bergaya **Modern Keraton Atelier**: foto kain → AI analisis → pratinjau baju 3D & Try-On → Kit Jualan `/pasar` (caption + 4 poster PNG) → kalkulator kain/*sanggit* → tech pack WA; plus bot Telegram admin & deck presentasi `/presentasi` (9 slide) |
 | Stack | Next.js 15 (App Router) · React 19 · Three.js/R3F · Gemini (`@google/genai`) · HuggingFace / fal.ai · Vercel Blob · Vitest + GitHub Actions CI |
-| Status PR | **PR #1** (Mas Faris, *merged*) · **PR #2** (Audit keamanan/tarif/CI, *merged*) · **PR #3** (Fix Hydration `#418`, focus trap slider, trace Vercel Blob, *merged & live*) · **PR #4** (Deck `/presentasi` V4 9 Slide Keynote, *merged & live*) · **PR #5** (UI Modern Keraton Atelier Hybrid A+C seluruh halaman web app, *merged*) · **PR #6** (Bot Telegram alur penjual 5 kartu + promo, *open*) |
+| Status PR | **PR #1** (Mas Faris, *merged*) · **PR #2** (Audit keamanan/tarif/CI, *merged*) · **PR #3** (Fix Hydration `#418`, focus trap slider, trace Vercel Blob, *merged & live*) · **PR #4** (Deck `/presentasi` V4 9 Slide Keynote, *merged & live*) · **PR #5** (UI Modern Keraton Atelier Hybrid A+C seluruh halaman web app, *merged*) · **PR #7** (Bot Telegram alur penjual 5 kartu + promo, *open*) |
 | Deploy & QA Live | Live di **`https://sanggit-wukirsari.vercel.app`** — sudah diverifikasi E2E penuh + visual QA Playwright; **85/85 unit test** lulus |
 
 ---
@@ -44,7 +44,7 @@ Legenda: ✅ berjalan di kode · 🟡 berjalan bila dikonfigurasi · 🧪 ada bu
 |---|---|---|
 | Foto kain → analisis → review → terbit + QR | 🟡 | `src/telegram/bot-handler.ts` |
 | Menu tombol: Tambah Kain, Pilih Kain, Cek Jahit, Bantuan | ✅ | `bot-handler.ts` (`mainMenuKeyboard`) |
-| Alur penjual sepenuhnya berbasis tombol (tanpa mengetik kode kain) | ✅🧪 | `bot-handler.ts`; PR #6 |
+| Alur penjual sepenuhnya berbasis tombol (tanpa mengetik kode kain) | ✅🧪 | `bot-handler.ts`; PR #7 |
 | Perintah `/start`, `/help`, `/katalog`, `/kit`, `/cek`, `/stat` | ✅ | `bot-handler.ts` |
 | Kit Jualan **5 kartu** (kain asli + 4 simulasi baju) | ✅🧪 | `src/telegram/kit-render.ts`, `kit-service.ts` |
 | Harga promo 0/5/10/15% via tombol; harga web tetap awal | ✅🧪 | `bot-handler.ts`, `kit-render.ts` |

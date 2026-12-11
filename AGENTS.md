@@ -8,7 +8,7 @@
 | Komponen | Kondisi Terkini |
 |---|---|
 | **Live Production** | `https://sanggit-wukirsari.vercel.app` (deploy via `npx vercel --prod --yes`; semua env key aktif) |
-| **Riwayat PR** | **PR #1** (Mas Faris: Kit Jualan `/pasar`, Bot `/kit`/`/stat`, Tracer, F1–F13 — *merged*) · **PR #2** (Faiz: Audit `G3/G4/G5/G8/G10`, redaksi secret, tarif Des 2026, CI — *merged*) · **PR #3** (Faiz: E2E QA, fix Hydration `#418`, fix focus trap slider, trace Blob lintas-Lambda — *merged & live*) · **PR #4** (Faiz: Deck `/presentasi` V4 **9 Slide Keynote** — *merged & live*) · **PR #5** (Faiz: Rombak UI **Modern Keraton Atelier** Hybrid A+C di `/`, `/unggah`, `/reka`, `/jahit`, `/pasar`; 0 ubah logika bisnis — *merged*) · **PR #6** (Mas Faris: Bot Telegram alur penjual **5 kartu** + promo + koreksi harga via tombol + panduan — *open*) |
+| **Riwayat PR** | **PR #1** (Mas Faris: Kit Jualan `/pasar`, Bot `/kit`/`/stat`, Tracer, F1–F13 — *merged*) · **PR #2** (Faiz: Audit `G3/G4/G5/G8/G10`, redaksi secret, tarif Des 2026, CI — *merged*) · **PR #3** (Faiz: E2E QA, fix Hydration `#418`, fix focus trap slider, trace Blob lintas-Lambda — *merged & live*) · **PR #4** (Faiz: Deck `/presentasi` V4 **9 Slide Keynote** — *merged & live*) · **PR #5** (Faiz: Rombak UI **Modern Keraton Atelier** Hybrid A+C di `/`, `/unggah`, `/reka`, `/jahit`, `/pasar`; 0 ubah logika bisnis — *merged*) · **PR #7** (Mas Faris: Bot Telegram alur penjual **5 kartu** + promo + koreksi harga via tombol + panduan — *open*) |
 | **Backup Rollback** | `backup/pre-faris-v3` (`2255be0`) · `backup/faris-v1-1` (`e7fb0dd`) · `backup/deck-5slide-v3` (deck 5-slide lama) |
 | **Kualitas & CI** | `pnpm test`: **85/85** lulus (17 file) · `pnpm build`: hijau · Eval: **20/20** (`0%` halusinasi) · CI aktif di `.github/workflows/ci.yml` |
 | **Data Lapangan Wajib** | Giriloyo 10 Des 2026 (W1 & W2): Kain tulis **Rp 800 rb–2,5 jt** (`2,5m × 1,05–1,10m`, 2–3 bln), jual **100–125 ptg/bln**, tamu **45.000/th**, jahit desa **Rp 250 rb** *(vs Rp 500–700 rb kota)*, **1/35** pengurus digital, izin uji pajang 1–2 kain ber-QR |
@@ -55,7 +55,7 @@
 - **Investor Pitch Deck V4 — 9 Slide Keynote Minimalis (`PR #4` @ `feat/investor-deck-9-slides`):**
   - Upgrade `/presentasi` dari 5 slide padat menjadi **9 slide gaya Steve Jobs / Apple Keynote** (1 pernyataan tajam + 1 visual besar per slide, rotasi layout archetype di setiap slide, naskah bicara & Q&A juri lengkap di `SpeakerNotesDrawer` tombol `N`).
   - Seluruh data primer Giriloyo (10 Des 2026), bukti rekayasa AI (`20/20` eval, `39/39` tes + CI, `/api/traces`), dan integrasi fitur Mas Faris (Kit Jualan `/pasar`, Bot Telegram `/kit`, Tracer) terangkum rapi tanpa menyentuh file area Mas Faris.
-- **Bot Telegram Alur Penjual 5 Kartu + Promo (`PR #6` @ `feat/telegram-agent-marketing`, open):**
+- **Bot Telegram Alur Penjual 5 Kartu + Promo (`PR #7` @ `feat/telegram-agent-marketing`, open):**
   - **Alur penuh berbasis tombol** (tanpa mengetik kode kain): Tambah Kain → kirim foto → koreksi harga/ukuran/pewarna via tombol → Terbitkan → Buat Kit Jualan → pilih diskon → konfirmasi harga → terima 5 kartu + caption → unduh PNG / Story / Marketplace / link 3D.
   - **Harga promo 0/5/10/15%** via tombol; harga web katalog tetap harga awal. Contoh: Rp 750.000 diskon 10% → **Rp 675.000**.
   - **5 kartu Canvas** (`src/telegram/kit-render.ts`): kain asli + kemeja panjang/pendek + outer pendek + tunik; badge besar "Ilustrasi AI · belum dijahit" dihapus, catatan kecil "Simulasi gaya" tetap.
