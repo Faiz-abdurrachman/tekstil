@@ -89,21 +89,21 @@ export const GSDI_VERIFIED_DATA = {
 
 export const EXTERNAL_BENCHMARKS = [
   {
-    source: "Google Official Blog",
+    source: "Google Official Blog (2023)",
     metric: "59%",
-    detail: "Pembeli kecewa hasil baju di badan beda dari foto datar",
+    detail: "Pembeli kecewa hasil baju di badan beda dari foto datar (42% tak terwakili model generik)",
   },
   {
-    source: "Rebecca Minkoff (Shopify)",
+    source: "Shopify / Rebecca Minkoff",
     metric: "+44%",
-    detail: "Masuk keranjang naik dengan 3D dan +27% pemesanan",
+    detail: "Masuk keranjang naik dengan 3D, +27% pemesanan, hingga +94% rata-rata konversi 3D/AR Shopify",
   },
 ] as const;
 
 export const EVAL_VERIFIED_METRICS = {
   v1Score: "14 / 20",
   v2Score: "20 / 20",
-  unitTestsPassed: "39 / 39",
+  unitTestsPassed: "85 / 85",
   hallucinationRateV2: "0%",
   fallbackModels: "5 model AI",
 } as const;
@@ -245,37 +245,43 @@ export const SLIDES: SlideMeta[] = [
     chapterShort: "Alur Kerja",
     title: "Foto sepuluh detik. Jadi baju 3D, Try-On, dan Kit Jualan.",
     summary:
-      "Satu foto kain lewat web atau Telegram menghasilkan stiker QR, pratinjau 3D dan Try-On tanpa aplikasi, Kit Jualan IG/Shopee, serta pola potong WA Jawa Krama.",
+      "Satu foto kain lewat Bot Telegram berbasis tombol menghasilkan 5 kartu baju + promo 0-15%, caption IG/TikTok/WA/Shopee, ruang 3D & Try-On tanpa app, serta pola potong WA Jawa Krama.",
     notes: {
       duration: "01:05 sampai 01:25 (20 detik)",
       storyBeat: {
         start:
-          "Perkenalkan SANGGIT sebagai tiga langkah super ringkas yang menyambungkan seluruh aktor desa tanpa membuat marketplace baru.",
+          "Perkenalkan SANGGIT sebagai tiga langkah ringkas yang menyambungkan seluruh aktor desa tanpa membuat marketplace baru.",
         turn:
-          "Langkah 1: Pengurus atau reseller foto kain 10 detik via HP atau bot Telegram, otomatis terbit QR dan 4 kartu Kit Jualan IG/WA/Shopee. Langkah 2: Pembeli scan di browser 4G tanpa install aplikasi untuk putar 3D dan Try-On. Langkah 3: Rumus 250 cm mengirim pola sanggit via WA Jawa Krama ke penjahit desa.",
+          "Langkah 1: Pengurus atau reseller kirim 1 foto kain lewat Bot Telegram berbasis tombol (tanpa ketik kode kain) -> otomatis keluar 5 kartu baju + promo 0/5/10/15%, caption IG/TikTok/WA/Shopee, dan stiker QR. Langkah 2: Pembeli buka di browser 4G tanpa install app untuk putar 3D & Try-On. Langkah 3: Rumus 250 cm kirim pola sanggit via WA Jawa Krama ke penjahit desa.",
         bridge:
           "Mari kita lihat momen ajaibnya ketika kain lembaran langsung menempel di foto badan pembeli.",
       },
       keyNumbers: [
-        "10 detik dari foto kain menjadi halaman QR, model 3D 4 potong, dan Kit Jualan 4 format (Feed, Story, Shopee, Pricetag)",
+        "Bot Telegram penjual 100% berbasis tombol (PR #7): Tambah Kain -> koreksi harga/ukuran -> Terbitkan -> Kit 5 Kartu + Promo 0/5/10/15% + caption IG/TikTok/WA/Shopee",
+        "Biaya terukur uji nyata OpenRouter (WKR-2026-005): Rp 2.604 untuk 4 foto baru pertama kali, lalu Rp 0 dari cache Vercel Blob saat ganti promo atau ukuran kartu",
         "0 install aplikasi dan 0 login bagi pembeli (cocok dengan skor sinyal digital Wukirsari 95/100 di GSDI 2026)",
-        "Bot Telegram mendukung /kit dan tombol pasca-terbit langsung dari chat",
         "Pola 250 cm otomatis mengecek kecukupan hingga XXL dan menyusun pesan WA Jawa Krama ke penjahit",
       ],
       scriptQuote:
-        "Solusi kami, SANGGIT, bekerja dalam tiga langkah tanpa membuat marketplace baru. Pengurus atau reseller cukup memfoto kain sepuluh detik lewat HP atau Telegram. Otomatis tercipta stiker QR, empat kartu Kit Jualan untuk Instagram dan Shopee, ruang 3D di browser pembeli, hingga pesan pola jahit berbahasa Jawa Krama untuk penjahit desa.",
+        "Solusi kami, SANGGIT, bekerja dalam tiga langkah tanpa membuat marketplace baru. Penjual cukup kirim satu foto lewat Bot Telegram berbasis tombol tanpa mengetik kode — langsung keluar lima kartu baju lengkap dengan promo diskon dan caption IG, TikTok, WA, serta Shopee. Pembeli cukup scan QR untuk memutar baju 3D dan Try-On tanpa install aplikasi, lalu langsung cek pola potong ke penjahit desa.",
       talkingPoints: [
-        "Tunjuk berurutan dari kiri ke kanan: 01 Admin & Reseller, 02 Pembeli Tanpa App, 03 Penjahit Desa.",
-        "Sebut Kit Jualan deterministik 0% AI (caption dan 4 poster PNG) yang menjawab langsung keluhan keterbatasan SDM promosi online.",
+        "Tunjuk berurutan dari kiri ke kanan: 01 Penjual & Reseller (Bot Telegram 5 Kartu + /pasar), 02 Pembeli Tanpa App (3D + Try-On), 03 Penjahit Desa (WA Jawa Krama).",
+        "Tekankan bahwa ibu pembatik cukup ketuk tombol di Telegram — tidak perlu nulis prompt atau desain poster.",
       ],
       stageTip:
         "Gerakkan tangan perlahan dari kiri ke kanan mengikuti tiga kartu agar audiens mudah menangkap alur end-to-end.",
       judgeQa: [
         {
+          judge: "BPD HIPMI DIY / Kompetitor",
+          question: "Siapa kompetitor kalian? Kenapa tidak pakai Canva AI, FASHN, atau Shopee saja?",
+          answer:
+            "Ada tiga kelompok kompetitor: (1) Tools AI fashion global (FASHN, Botika, Canva AI) mahal dalam USD, butuh skill prompting, dan sering mengubah piksel motif canting asli; (2) Marketplace biasa cuma pajang foto datar — kami justru memasok 5 kartu & link 3D untuk dipakai di Shopee/IG/TikTok; (3) VTON global dibuat untuk baju jadi, bukan kain mentah 2,5 m yang butuh aturan sanggit & penjahit desa.",
+        },
+        {
           judge: "Garuda Spark / STMM",
           question: "Kenapa perlu stiker QR kalau sudah ada website katalog?",
           answer:
-            "QR menjembatani dua jalur sekaligus: ditempel di rak galeri fisik untuk 45.000 wisatawan yang datang langsung, dan tautannya dibagikan reseller lepas lewat WA, IG, dan Shopee untuk pembeli jarak jauh.",
+            "QR menjembatani dua jalur sekaligus: ditempel di rak galeri fisik untuk 45.000 wisatawan yang datang langsung, dan tautannya dibagikan reseller lepas lewat WA, IG, TikTok, dan Shopee untuk pembeli jarak jauh.",
         },
       ],
     },
@@ -294,31 +300,31 @@ export const SLIDES: SlideMeta[] = [
         start:
           "Geser langsung slider Before/After Try-On di panggung agar juri melihat perubahan instan dari kaus polos menjadi batik Wahyu Tumurun.",
         turn:
-          "Lanjutkan klik tombol Buka Demo Live di sisi kiri untuk mendemonstrasikan alur nyata di sanggit-wukirsari.vercel.app: Unggah -> 3D 360 derajat -> Try-On -> Kit Jualan /pasar -> Kalkulator Jahit & WA.",
+          "Mas Faris (operator) lalu menjalankan Demo Live: (1) Bot Telegram 5 Kartu + Promo 10% (dari cache Blob, cepat & Rp 0), (2) klik Link Baju 3D ke sanggit-wukirsari.vercel.app/reka, (3) Kit Jualan /pasar, (4) Kalkulator Jahit XXL -> solusi 1-klik + WA Jawa Krama.",
         bridge:
-          "Setelah juri melihat demo nyata, kembali ke Slide 6 untuk membedah batasan tegas arsitektur AI kami.",
+          "Setelah juri melihat demo nyata, kembali ke Slide 6 untuk membedah batasan tegas arsitektur AI & SDLC kami.",
       },
       keyNumbers: [
-        "Slider panggung teruji real output SANGGIT (Wahyu Tumurun) sebagai jaring pengaman instan jika sinyal venue melambat",
-        "Try-On live berjalan via HuggingFace Neural (IDM-VTON / Leffa / OOTDiffusion) gratis Rp 0 dengan fallback Tier 2 otomatis",
-        "Halaman /reka, /pasar, dan /jahit terhubung ke Vercel Blob sehingga QR dapat di-scan lintas HP",
+        "Koreografi demo: Bot Telegram polling jalan di laptop Mas Faris (terhubung ke Blob & URL sanggit-wukirsari.vercel.app) sehingga link 3D langsung bisa dibuka HP juri",
+        "Try-On web berjalan via HuggingFace Neural (Leffa / IDM-VTON / OOTDiffusion) gratis Rp 0 dengan timeout per-engine 23 dtk + fallback 3D terkalibrasi",
+        "Jika demo Try-On live diminta saat Q&A, gunakan Contoh Pria + Kemeja Pjg atau Contoh Wanita + Tunik/Dress agar hasil rapi dan sopan",
       ],
       scriptQuote:
-        "Sebelum gunting menyentuh kain dua juta rupiah, pembeli bisa menggeser pratinjau di badan sendiri seperti ini. Sekarang izinkan saya membuka aplikasi live kami agar juri melihat prosesnya secara nyata dari foto kain hingga Kit Jualan dan pola jahit.",
+        "Sebelum gunting menyentuh kain dua juta rupiah, pembeli bisa menggeser pratinjau di badan sendiri seperti ini. Sekarang izinkan rekan saya menjalankan demo live dari Bot Telegram penjual sampai baju 3D, Kit Jualan, dan kalkulator penjahit di web live kami.",
       talkingPoints: [
-        "Geser slider di panggung dari kiri ke kanan sekali dengan halus.",
-        "Klik tombol Demo Live untuk masuk ke /unggah atau /reka/kain_wkr_001 dan tunjukkan 3D, Kit Jualan /pasar, serta Kalkulator Jahit.",
-        "Jika koneksi Wi-Fi venue padat saat Try-On live, slider ini tetap berdiri sebagai bukti visual yang jujur dan siap pakai.",
+        "Mas Faris geser slider di panggung dari kiri ke kanan sekali dengan halus.",
+        "Lanjut demo: Bot Telegram (5 kartu + promo) -> Web 3D 360 derajat -> Kit /pasar -> Kalkulator Jahit XXL + WA Jawa Krama.",
+        "Slider di Slide 5 tetap berdiri sebagai jaring pengaman instan jika jaringan venue padat.",
       ],
       stageTip:
-        "Pastikan tab Demo Live sudah terbuka sebelum naik panggung agar transisi dari Slide 5 ke demo berjalan nol detik tunggu.",
+        "Pastikan tab Demo Live dan terminal Bot Telegram (`TELEGRAM_POLLING_OWNS_BOT=1 pnpm bot:telegram`) sudah aktif dengan 1 kain ter-cache sebelum naik panggung.",
       judgeQa: [
         {
           judge: "Risang Panggalih (DF Labs)",
           question:
-            "Bagaimana kalian menjaga akurasi motif batik pada hasil Virtual Try-On?",
+            "Bagaimana kalian menjaga akurasi motif batik pada hasil Virtual Try-On & kartu AI?",
           answer:
-            "Kami jujur di UI bahwa Virtual Try-On adalah simulasi gaya di badan, sementara detail guratan malam canting asli tetap dikunci pada penampil 3D Three.js yang menempelkan tekstur foto asli tanpa modifikasi piksel generatif.",
+            "Kami jujur di UI bahwa Try-On dan 4 kartu baju AI adalah simulasi gaya (ada catatan 'Simulasi gaya' di kartu & slide 1 tetap foto kain asli), sementara detail guratan malam canting asli dikunci 100% di penampil 3D Three.js yang memetakan piksel asli tanpa modifikasi generatif.",
         },
       ],
     },
@@ -337,18 +343,18 @@ export const SLIDES: SlideMeta[] = [
         start:
           "Batik tulis Keraton Mataram punya pakem acara khusus (pernikahan, lamaran, tujuh bulanan) sehingga tidak boleh dikarang oleh AI.",
         turn:
-          "Tunjukkan batas tegas dua kolom: Lapis AI (kiri) hanya merapikan foto miring, menolak foto buram, menulis cerita ID/EN, dan simulasi Try-On. Inti 0% AI (kanan) mengunci tekstur 3D Three.js, rumus meteran TypeScript, dan Kit Jualan deterministik.",
+          "Tunjukkan batas tegas dua kolom: Lapis AI (kiri) hanya merapikan foto miring, menolak foto buram, menulis cerita ID/EN, dan simulasi gaya Try-On/5 kartu. Inti 0% AI (kanan) mengunci tekstur 3D Three.js, rumus meteran TypeScript, dan template Kit Jualan deterministik.",
         bridge:
           "Batasan inilah yang membuat akurasi sistem kami terukur dan tahan halusinasi.",
       },
       keyNumbers: [
         "0% piksel AI pada penampil 3D Three.js (tekstur asli foto pembatik)",
         "0% AI pada kalkulator pola potong S sampai XXL sanggit (TypeScript murni)",
-        "0% AI pada 4 poster Kit Jualan PNG Canvas dan template caption IG/WA/Shopee (membedakan pewarna alam vs sintetis)",
-        "Wajib ACC admin/pengrajin sebelum nama motif pakem disahkan (mencegah halusinasi budaya)",
+        "0% AI pada 4 poster Kit Jualan PNG Canvas dan template caption web (membedakan pewarna alam vs sintetis)",
+        "Wajib ACC admin/pengrajin sebelum nama motif pakem disahkan + batas anggaran harian LLM (Rp 5.000) & image-gen (Rp 10.000)",
       ],
       scriptQuote:
-        "Di SANGGIT, kami memasang garis batas yang tegas. AI hanya kami izinkan bekerja di pintu masuk untuk meluruskan foto miring, menolak foto buram, dan menerjemahkan narasi turis. Sementara keaslian piksel canting di 3D, hitungan pola potong sanggit, dan template Kit Jualan terkunci nol persen AI.",
+        "Di SANGGIT, kami memasang garis batas yang tegas. AI hanya kami izinkan bekerja untuk input lapangan yang berantakan dan simulasi gaya — lengkap dengan batas anggaran harian. Sementara keaslian piksel canting di 3D, hitungan pola potong sanggit, dan aturan bahan tetap terkunci nol persen AI.",
       talkingPoints: [
         "Tunjuk lensa perbesaran di sisi kanan sebagai bukti motif asli tidak diubah AI.",
         "Jelaskan kasus pewarna sintetis vs alami di Kit Jualan: aturan deterministik mencegah klaim pewarna alami muncul pada kain sintetis.",
@@ -359,9 +365,9 @@ export const SLIDES: SlideMeta[] = [
         {
           judge: "Shean Michael (DF Labs)",
           question:
-            "Kenapa caption dan poster Kit Jualan tidak diserahkan ke LLM saja biar lebih kreatif?",
+            "Kenapa rumus potong & aturan bahan tidak diserahkan penuh ke LLM saja?",
           answer:
-            "Di UMKM desa, kesalahan klaim seperti menyebut kain pewarna sintetis sebagai pewarna alami merusak reputasi galeri. Template deterministik menghasilkan 4 poster PNG dan caption siap salin dalam hitungan milidetik, nol biaya token, dan nol risiko salah klaim.",
+            "Di UMKM desa, kesalahan klaim seperti menyebut kain pewarna sintetis sebagai pewarna alami atau salah hitung 15 cm saat memotong kain Rp 2 juta berakibat fatal. Logika deterministik menjamin nol salah hitung, latensi milidetik, dan nol biaya token.",
         },
       ],
     },
@@ -369,42 +375,42 @@ export const SLIDES: SlideMeta[] = [
   {
     id: 7,
     slug: "rekayasa-ai-terukur",
-    chapter: "07 Bukti Rekayasa",
-    chapterShort: "Bukti Eval",
-    title: "Terukur, lolos uji kualitas, dan terlacak di setiap panggilan AI.",
+    chapter: "07 SDLC & Eval",
+    chapterShort: "SDLC & Eval",
+    title: "Dibangun disiplin: teruji, bebas halusinasi, dan terlacak penuh.",
     summary:
-      "Evaluasi golden dataset naik dari 14/20 menjadi 20/20, didukung 39 tes otomatis di GitHub CI, 5 model fallback, dan observability live di /api/traces.",
+      "Mengikuti disiplin SDLC dari riset lapangan sampai PR + CI: eval naik 14/20 ke 20/20, 85/85 tes otomatis di GitHub CI, 7/7 Live E2E, dan observability live di /api/traces.",
     notes: {
       duration: "04:20 sampai 04:35 (15 detik)",
       storyBeat: {
         start:
-          "Bukan sekadar prototipe sekali jalan: kami menguji perilaku AI secara sistematis lewat 20 skenario golden dataset.",
+          "Kami tidak membangun prototipe asal jadi lewat blind vibe-coding, melainkan mengikuti alur SDLC yang disiplin dari riset lapangan, spec/PRD, build modular, sampai uji otomatis.",
         turn:
-          "Versi awal gagal di 6 kasus (14/20) karena meloloskan foto buram dan menebak motif. Setelah menambah blur gate dan aturan wajib konfirmasi pengrajin, skor naik menjadi 20/20 dengan 0% halusinasi pakem, disertai 39/39 unit test di CI serta tracer biaya & latensi live di /api/traces.",
+          "Evaluasi 20 skenario naik dari 14/20 (v1 gagal di foto buram/gelap & karang motif) menjadi 20/20 dengan 0% halusinasi pakem, disertai 85/85 unit test di GitHub CI, cache Blob Rp 0, batas anggaran harian AI, 7/7 Live E2E, dan tracer di /api/traces.",
         bridge:
-          "Teknologi yang kuat harus menghasilkan hitungan bisnis yang masuk akal bagi desa.",
+          "Teknologi yang disiplin harus menghasilkan hitungan bisnis yang masuk akal bagi desa.",
       },
       keyNumbers: [
+        "SDLC 6 tahap: Riset Giriloyo -> Spec & PRD -> Build Modular (7 PR) -> Eval 14/20 ke 20/20 -> GitHub CI 85/85 tes -> Live E2E 7/7 & Tracer /api/traces",
         "Evaluasi kualitas AI naik dari 14 / 20 (v1) ke 20 / 20 (v2) dengan 0% halusinasi pakem (evals/golden_dataset)",
-        "39 / 39 tes otomatis lulus via Vitest dan GitHub Actions CI setiap kali ada Pull Request",
-        "Rp 0 biaya server per scan pembeli untuk 3D, Kalkulator, dan Kit Jualan",
-        "Observability tanpa library eksternal di /api/traces (Vercel Blob + memory, redaksi secret otomatis) + 5 model AI cadangan",
+        "85 / 85 tes otomatis (17 file) lulus via Vitest + GitHub Actions CI pada setiap Pull Request",
+        "Observability tanpa library berbayar di /api/traces (Vercel Blob + memory, sensor API key otomatis) + budget guard harian",
       ],
       scriptQuote:
-        "Untuk membuktikan kualitas AI secara objektif, kami membangun dua puluh skenario uji. Skor kami naik dari empat belas per dua puluh menjadi dua puluh per dua puluh dengan nol halusinasi pakem. Ditambah tiga puluh sembilan tes otomatis di GitHub CI, lima model AI cadangan, serta pelacak latensi dan biaya secara langsung di endpoint traces.",
+        "Kami membangun SANGGIT dengan disiplin SDLC, bukan sekadar vibe coding. Mulai dari riset lapangan, spesifikasi, tujuh Pull Request ber-CI, hingga dua puluh skenario evaluasi yang naik dari empat belas menjadi dua puluh per dua puluh tanpa halusinasi pakem. Total delapan puluh lima tes otomatis lulus, disertai pelacak latensi dan biaya langsung di endpoint traces.",
       talkingPoints: [
-        "Tunjuk tiga angka besar secara berurutan: 20/20 Eval, 39/39 Tes & CI, dan Rp 0 per Scan.",
-        "Sebut endpoint /api/traces siap dibuka saat sesi tanya jawab juri teknis untuk melihat span real-time beserta keamanan redaksi API key.",
+        "Tunjuk strip SDLC di atas lalu tiga angka besar: 20/20 Eval, 85/85 Tes & CI, dan Rp 0 per Scan.",
+        "Sebut endpoint /api/traces siap dibuka Mas Faris saat sesi tanya jawab juri teknis.",
       ],
       stageTip:
-        "Nada tegas, lugas, dan berbasis fakta. Juri teknis DF Labs sangat menghargai perbaikan terukur dari 14/20 ke 20/20.",
+        "Nada tegas, lugas, dan berbasis fakta. Juri teknis DF Labs (Shean & Risang) sangat menghargai disiplin SDLC + 85/85 tes + 14/20 ke 20/20.",
       judgeQa: [
         {
           judge: "Shean & Risang (DF Labs)",
           question:
             "Bagaimana kalian memantau latensi dan mencegah kebocoran biaya atau API key di produksi?",
           answer:
-            "Setiap pemanggilan Gemini dan Try-On dibungkus AsyncLocalStorage tracer di src/ai/observability.ts yang menyensor pola API key/token pada error, mencatat latensi dan estimasi tarif resmi Des 2026, serta menyimpannya ke Vercel Blob agar terbaca lintas serverless route di /api/traces.",
+            "Setiap panggilan Gemini, VTON, LLM agent, dan image-gen tercatat lewat AsyncLocalStorage tracer di src/ai/observability.ts yang menyensor pola API key/token pada error, tersimpan di Vercel Blob untuk /api/traces, plus ada daily budget guard per chat (Rp 5.000 LLM & Rp 10.000 image-gen) serta cache Blob agar regenerasi promo tidak membeli gambar baru.",
         },
       ],
     },

@@ -55,7 +55,7 @@
 - **Investor Pitch Deck V4 — 9 Slide Keynote Minimalis (`PR #4` @ `feat/investor-deck-9-slides`):**
   - Upgrade `/presentasi` dari 5 slide padat menjadi **9 slide gaya Steve Jobs / Apple Keynote** (1 pernyataan tajam + 1 visual besar per slide, rotasi layout archetype di setiap slide, naskah bicara & Q&A juri lengkap di `SpeakerNotesDrawer` tombol `N`).
   - Seluruh data primer Giriloyo (10 Des 2026), bukti rekayasa AI (`20/20` eval, `39/39` tes + CI, `/api/traces`), dan integrasi fitur Mas Faris (Kit Jualan `/pasar`, Bot Telegram `/kit`, Tracer) terangkum rapi tanpa menyentuh file area Mas Faris.
-- **Bot Telegram Alur Penjual 5 Kartu + Promo (`PR #7` @ `feat/telegram-agent-marketing`, open):**
+- **Bot Telegram Alur Penjual 5 Kartu + Promo (`PR #7` @ `feat/telegram-agent-marketing`, merged):**
   - **Alur penuh berbasis tombol** (tanpa mengetik kode kain): Tambah Kain → kirim foto → koreksi harga/ukuran/pewarna via tombol → Terbitkan → Buat Kit Jualan → pilih diskon → konfirmasi harga → terima 5 kartu + caption → unduh PNG / Story / Marketplace / link 3D.
   - **Harga promo 0/5/10/15%** via tombol; harga web katalog tetap harga awal. Contoh: Rp 750.000 diskon 10% → **Rp 675.000**.
   - **5 kartu Canvas** (`src/telegram/kit-render.ts`): kain asli + kemeja panjang/pendek + outer pendek + tunik; badge besar "Ilustrasi AI · belum dijahit" dihapus, catatan kecil "Simulasi gaya" tetap.
