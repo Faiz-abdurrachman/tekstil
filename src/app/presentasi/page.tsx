@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { PresentasiClient } from "@/features/presentasi/PresentasiClient";
 
 export const metadata: Metadata = {
-  title: "Presentasi Pitch SANGGIT (9 Slide + Lampiran Data) | Gotong Royong Desa Berdaya 2026",
+  title: "Presentasi SANGGIT — 7 Slide Keynote + Lampiran Data | Gotong Royong Desa Berdaya 2026",
   description:
-    "Deck interaktif 9 slide Keynote SANGGIT ditambah Slide 10 Lampiran Data & Sitasi Terverifikasi untuk presentasi dan Q&A Gotong Royong Desa Berdaya Yogyakarta.",
+    "Deck presentasi minimalis bergaya Apple Keynote dengan aksen batik halus (7 slide utama + Slide 8 Lampiran Sumber Data & Sitasi Q&A) untuk SANGGIT Kampung Batik Giriloyo.",
 };
 
 export default function PresentasiPage() {

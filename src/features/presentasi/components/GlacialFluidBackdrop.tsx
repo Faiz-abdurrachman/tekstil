@@ -3,74 +3,112 @@
 import React from "react";
 
 /**
- * Six-layer Luminous Glacial caustic backdrop for the presentation deck.
- * Mounts at z-0 inside the locked presentation viewport so warm app pages stay intact.
+ * Apple Light Porcelain Keynote backdrop with a delicate, breathable Batik Kawung
+ * watermark (radially masked so center content stays ultra-legible on bright projectors)
+ * and a razor-thin 5px Batik Tumpal top trim.
  */
 export function GlacialFluidBackdrop() {
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-0 z-0 overflow-hidden pointer-events-none select-none bg-[#F2F7FC]"
+      className="fixed inset-0 z-0 overflow-hidden pointer-events-none select-none bg-[#FAF7F2]"
     >
+      {/* Clean sunlit porcelain base gradient */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(120% 90% at 12% 8%, rgba(224, 242, 254, 0.94) 0%, rgba(242, 247, 252, 0.45) 55%, rgba(219, 234, 254, 0.7) 100%)",
+            "radial-gradient(125% 95% at 15% 6%, #FFFFFF 0%, #FAF7F2 54%, #F2EAE0 100%)",
         }}
       />
 
+      {/* Soft ambient light orbs (warm sogan gold + cool keraton mist) */}
       <div
-        className="animate-caustic-a absolute -top-[18%] -left-[10%] w-[64vw] h-[64vw] max-w-[820px] max-h-[820px] rounded-full opacity-75"
+        className="animate-caustic-a absolute -top-[20%] -left-[10%] h-[58vw] w-[58vw] max-h-[760px] max-w-[760px] rounded-full opacity-55"
         style={{
           background:
-            "radial-gradient(circle at 42% 42%, rgba(186, 230, 253, 0.92) 0%, rgba(125, 211, 252, 0.36) 44%, rgba(186, 230, 253, 0) 74%)",
-          filter: "blur(56px)",
-        }}
-      />
-
-      <div
-        className="animate-caustic-b absolute -bottom-[22%] -right-[10%] w-[70vw] h-[70vw] max-w-[920px] max-h-[920px] rounded-full opacity-80"
-        style={{
-          background:
-            "radial-gradient(circle at 55% 50%, rgba(219, 234, 254, 0.95) 0%, rgba(186, 230, 253, 0.5) 42%, rgba(224, 242, 254, 0) 72%)",
+            "radial-gradient(circle at 45% 45%, rgba(217, 179, 130, 0.34) 0%, rgba(243, 232, 216, 0.14) 48%, rgba(255, 255, 255, 0) 76%)",
           filter: "blur(64px)",
         }}
       />
 
       <div
-        className="animate-caustic-c absolute top-[26%] left-[38%] w-[46vw] h-[38vw] max-w-[640px] max-h-[520px] rounded-full opacity-55"
+        className="animate-caustic-b absolute -right-[10%] -bottom-[22%] h-[64vw] w-[64vw] max-h-[840px] max-w-[840px] rounded-full opacity-50"
         style={{
           background:
-            "radial-gradient(ellipse at 50% 50%, rgba(14, 165, 233, 0.22) 0%, rgba(224, 242, 254, 0.55) 48%, rgba(255, 255, 255, 0) 78%)",
-          filter: "blur(52px)",
+            "radial-gradient(circle at 55% 50%, rgba(19, 41, 75, 0.10) 0%, rgba(139, 90, 43, 0.08) 45%, rgba(255, 255, 255, 0) 74%)",
+          filter: "blur(72px)",
         }}
       />
 
-      <div
-        className="absolute inset-0 opacity-[0.34]"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 1px 1px, rgba(2, 132, 199, 0.15) 1px, transparent 0)",
-          backgroundSize: "36px 36px",
-        }}
-      />
-
+      {/* Delicate Batik Kawung geometric watermark — strongest near edges, airy at center */}
       <svg
-        className="absolute inset-0 w-full h-full opacity-[0.028] mix-blend-multiply"
+        className="absolute inset-0 h-full w-full opacity-[0.065]"
         xmlns="http://www.w3.org/2000/svg"
+        style={{
+          maskImage:
+            "radial-gradient(ellipse 72% 68% at 50% 50%, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.85) 100%)",
+          WebkitMaskImage:
+            "radial-gradient(ellipse 72% 68% at 50% 50%, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.85) 100%)",
+        }}
       >
-        <filter id="glacial-deck-grain">
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.78"
-            numOctaves="3"
-            stitchTiles="stitch"
-          />
-          <feColorMatrix type="saturate" values="0" />
-        </filter>
-        <rect width="100%" height="100%" filter="url(#glacial-deck-grain)" />
+        <defs>
+          <pattern
+            id="apple-batik-kawung"
+            width="84"
+            height="84"
+            patternUnits="userSpaceOnUse"
+          >
+            <ellipse
+              cx="42"
+              cy="21"
+              rx="10.5"
+              ry="18"
+              fill="none"
+              stroke="#8B5A2B"
+              strokeWidth="1.25"
+            />
+            <ellipse
+              cx="42"
+              cy="63"
+              rx="10.5"
+              ry="18"
+              fill="none"
+              stroke="#8B5A2B"
+              strokeWidth="1.25"
+            />
+            <ellipse
+              cx="21"
+              cy="42"
+              rx="18"
+              ry="10.5"
+              fill="none"
+              stroke="#8B5A2B"
+              strokeWidth="1.25"
+            />
+            <ellipse
+              cx="63"
+              cy="42"
+              rx="18"
+              ry="10.5"
+              fill="none"
+              stroke="#8B5A2B"
+              strokeWidth="1.25"
+            />
+            <circle cx="42" cy="42" r="2.6" fill="#8B5A2B" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#apple-batik-kawung)" />
       </svg>
+
+      {/* Razor-thin 5px Batik Tumpal accent trim along top edge */}
+      <div
+        className="absolute top-0 right-0 left-0 h-[5px]"
+        style={{
+          background:
+            "repeating-linear-gradient(90deg, #13294B 0px, #13294B 20px, #8B5A2B 20px, #8B5A2B 40px, #D9B382 40px, #D9B382 50px)",
+        }}
+      />
     </div>
   );
 }

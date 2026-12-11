@@ -89,7 +89,7 @@ export function SlideHeader({
       className={`mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between lg:mb-6 ${className}`}
     >
       <div className="min-w-0">
-        <span className="mb-1 block font-mono text-[11px] font-semibold tracking-[0.08em] text-[#0284C7]">
+        <span className="mb-1 block font-mono text-[11px] font-semibold tracking-[0.08em] text-[#8B5A2B]">
           {eyebrow}
         </span>
         <h2 className="text-[28px] font-extrabold leading-[1.08] tracking-[-0.03em] text-[#0F172A] sm:text-[34px] lg:text-[40px]">
@@ -204,15 +204,15 @@ export function FloatingDock({
               style={{ left: `${Math.min(84, Math.max(16, hoverPct))}%` }}
               className="glacial-glass-elevated pointer-events-none absolute -top-11 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-semibold text-[#0F172A]"
             >
-              <span className="mr-1.5 font-mono text-[#0284C7]">
+              <span className="mr-1.5 font-mono text-[#8B5A2B]">
                 {String(hoveredSlide.id).padStart(2, "0")}
               </span>
               <span>{hoveredSlide.chapterShort}</span>
             </div>
           )}
-          <div className="h-2 w-full overflow-hidden rounded-full bg-[#BAE6FD]/55">
+          <div className="h-2 w-full overflow-hidden rounded-full bg-[#E8DEC8]">
             <motion.div
-              className="h-full rounded-full bg-[#0284C7]"
+              className="h-full rounded-full bg-[#8B5A2B]"
               animate={{ width: `${progressPct}%` }}
               transition={AGAR_SPRING}
             />
@@ -231,7 +231,7 @@ export function FloatingDock({
           <ChevronRight className="h-4 w-4" strokeWidth={1.75} />
         </motion.button>
 
-        <div className="hidden h-5 w-px bg-[#BAE6FD]/80 sm:block" aria-hidden="true" />
+        <div className="hidden h-5 w-px bg-[#E8DEC8] sm:block" aria-hidden="true" />
 
         <motion.button
           type="button"
@@ -254,7 +254,7 @@ export function FloatingDock({
           aria-label="Buka Catatan Pembicara"
           className={`glass-interactive flex h-10 w-10 shrink-0 items-center justify-center rounded-full sm:h-9 sm:w-9 ${
             notesOpen
-              ? "bg-[#0284C7] text-white shadow-[0_6px_16px_-4px_rgba(2,132,199,0.5)]"
+              ? "bg-[#8B5A2B] text-white shadow-[0_6px_16px_-4px_rgba(139,90,43,0.45)]"
               : "glacial-pill text-[#0F172A]"
           }`}
         >
@@ -307,11 +307,11 @@ export function OverviewGrid({
           role="dialog"
           aria-modal="true"
           aria-label="Peta Seluruh Slide"
-          className="fixed inset-0 z-50 flex flex-col bg-[#E0F2FE]/65 p-4 backdrop-blur-xl sm:p-8"
+          className="fixed inset-0 z-50 flex flex-col bg-[#FAF7F2]/85 p-4 backdrop-blur-xl sm:p-8"
         >
           <div className="mx-auto flex w-full max-w-[1160px] items-center justify-between pb-4">
             <div>
-              <span className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#0284C7]">
+              <span className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#8B5A2B]">
                 Navigasi Cepat
               </span>
               <h2 className="text-xl font-extrabold text-[#0F172A] sm:text-2xl">
@@ -341,13 +341,13 @@ export function OverviewGrid({
                   }}
                   className={`glass-interactive flex flex-col justify-between rounded-[24px] p-5 text-left transition-all ${
                     active
-                      ? "glacial-glass-azure ring-2 ring-[#0284C7]"
-                      : "glacial-glass hover:border-[#7DD3FC]"
+                      ? "glacial-glass-azure ring-2 ring-[#8B5A2B]"
+                      : "glacial-glass hover:border-[#D4B590]"
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-bold text-[#0284C7]">
+                      <span className="font-mono text-xs font-bold text-[#8B5A2B]">
                         {String(s.id).padStart(2, "0")} {s.chapterShort}
                       </span>
                       <span className="font-mono text-[11px] font-medium text-[#475569]">
@@ -392,7 +392,7 @@ export function SpeakerNotesDrawer({ open, slide, onClose }: SpeakerNotesDrawerP
         >
           <div className="flex shrink-0 items-center justify-between border-b border-white/80 px-5 py-4">
             <div>
-              <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#0284C7]">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#8B5A2B]">
                 Panduan Panggung {String(slide.id).padStart(2, "0")}
               </span>
               <h3 className="text-base font-extrabold text-[#0F172A]">{slide.chapterShort}</h3>
@@ -409,28 +409,28 @@ export function SpeakerNotesDrawer({ open, slide, onClose }: SpeakerNotesDrawerP
 
           <div className="glass-scroll flex-1 space-y-4 overflow-y-auto p-5 text-sm">
             {/* 1. Timing */}
-            <div className="flex items-center justify-between rounded-[16px] border border-white bg-white/85 px-3.5 py-2.5">
-              <div className="flex items-center gap-2 font-mono text-xs font-bold text-[#0284C7]">
+            <div className="flex items-center justify-between gap-4 rounded-[16px] border border-white bg-white/85 px-3.5 py-2.5">
+              <div className="flex shrink-0 items-center gap-2 font-mono text-xs font-bold text-[#8B5A2B]">
                 <Clock className="h-3.5 w-3.5" strokeWidth={1.75} />
                 <span>DURASI</span>
               </div>
-              <span className="font-mono text-xs font-bold text-[#0F172A]">
+              <span className="text-right font-mono text-xs font-bold text-[#0F172A]">
                 {slide.notes.duration}
               </span>
             </div>
 
             {/* 2. Clear 3-Beat Narrative Direction */}
             <div className="glacial-glass-azure space-y-2 rounded-[20px] p-4">
-              <div className="flex items-center gap-2 font-mono text-xs font-bold text-[#0284C7]">
+              <div className="flex items-center gap-2 font-mono text-xs font-bold text-[#8B5A2B]">
                 <Compass className="h-3.5 w-3.5" strokeWidth={1.75} />
                 <span>ARAH CERITA DI PANGGUNG</span>
               </div>
               <div className="space-y-1.5 text-xs leading-relaxed text-[#0F172A]">
                 <p>
-                  <strong className="text-[#0284C7]">Awal:</strong> {slide.notes.storyBeat.start}
+                  <strong className="text-[#8B5A2B]">Awal:</strong> {slide.notes.storyBeat.start}
                 </p>
                 <p>
-                  <strong className="text-[#0284C7]">Inti:</strong> {slide.notes.storyBeat.turn}
+                  <strong className="text-[#8B5A2B]">Inti:</strong> {slide.notes.storyBeat.turn}
                 </p>
                 <p>
                   <strong className="text-[#059669]">Jembatan:</strong> {slide.notes.storyBeat.bridge}
@@ -441,13 +441,13 @@ export function SpeakerNotesDrawer({ open, slide, onClose }: SpeakerNotesDrawerP
             {/* 3. Key Verified Numbers for Verbal Mention */}
             <div className="rounded-[20px] border border-white bg-white/85 p-4">
               <div className="flex items-center gap-2 font-mono text-xs font-bold text-[#0F172A]">
-                <Database className="h-3.5 w-3.5 text-[#0284C7]" strokeWidth={1.75} />
+                <Database className="h-3.5 w-3.5 text-[#8B5A2B]" strokeWidth={1.75} />
                 <span>DATA WAJIB DISEBUT</span>
               </div>
               <ul className="mt-2 space-y-1.5">
                 {slide.notes.keyNumbers.map((num) => (
                   <li key={num} className="flex items-start gap-2 text-xs text-[#0F172A]">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0284C7]" />
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#8B5A2B]" />
                     <span className="font-medium">{num}</span>
                   </li>
                 ))}
@@ -456,7 +456,7 @@ export function SpeakerNotesDrawer({ open, slide, onClose }: SpeakerNotesDrawerP
 
             {/* 4. Verbatim Opening Quote */}
             <div className="rounded-[20px] border border-white bg-white/85 p-4">
-              <div className="flex items-center gap-2 font-mono text-xs font-bold text-[#0284C7]">
+              <div className="flex items-center gap-2 font-mono text-xs font-bold text-[#8B5A2B]">
                 <MessageSquareQuote className="h-3.5 w-3.5" strokeWidth={1.75} />
                 <span>CONTOH KALIMAT PEMBUKA</span>
               </div>
@@ -471,7 +471,7 @@ export function SpeakerNotesDrawer({ open, slide, onClose }: SpeakerNotesDrawerP
               <ol className="mt-2 space-y-2">
                 {slide.notes.talkingPoints.map((pt, i) => (
                   <li key={pt} className="flex items-start gap-2.5 text-xs leading-relaxed text-[#0F172A]">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#E0F2FE] font-mono text-[10px] font-bold text-[#0284C7]">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#F5EBDC] font-mono text-[10px] font-bold text-[#8B5A2B]">
                       {i + 1}
                     </span>
                     <span>{pt}</span>
@@ -495,15 +495,15 @@ export function SpeakerNotesDrawer({ open, slide, onClose }: SpeakerNotesDrawerP
             {slide.notes.judgeQa.length > 0 && (
               <div className="space-y-2.5">
                 <div className="flex items-center gap-2 font-mono text-xs font-bold text-[#0F172A]">
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#0284C7]" strokeWidth={1.75} />
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#8B5A2B]" strokeWidth={1.75} />
                   <span>PERTAHANAN JAWABAN JURI</span>
                 </div>
                 {slide.notes.judgeQa.map((qa) => (
                   <div
                     key={qa.judge}
-                    className="rounded-[18px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-xs"
+                    className="rounded-[18px] border border-[#E8DEC8] bg-[#FAF7F2] p-3.5 text-xs"
                   >
-                    <p className="font-mono text-[11px] font-bold text-[#0284C7]">{qa.judge}</p>
+                    <p className="font-mono text-[11px] font-bold text-[#8B5A2B]">{qa.judge}</p>
                     <p className="mt-1 font-bold text-[#0F172A]">{qa.question}</p>
                     <p className="mt-1.5 leading-relaxed text-[#475569]">{qa.answer}</p>
                   </div>
