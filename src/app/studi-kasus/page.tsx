@@ -4,14 +4,11 @@ import {
   ArrowRight,
   Award,
   BookOpen,
-  Camera,
   CheckCircle2,
-  ClipboardCheck,
   Compass,
   ExternalLink,
   Landmark,
   MapPin,
-  MessageSquare,
   Ruler,
   Scissors,
   ShieldCheck,
@@ -20,12 +17,11 @@ import {
   Users,
 } from "lucide-react";
 import { TopNav } from "@/components/TopNav";
-import { WaOutreachTemplates } from "@/components/WaOutreachTemplates";
 
 export const metadata = {
-  title: "Studi Kasus Wukirsari & Giriloyo — SANGGIT",
+  title: "Warisan Desa & Studi Kasus Giriloyo — SANGGIT",
   description:
-    "Profil lengkap Kalurahan Wukirsari & Kampung Batik Tulis Giriloyo, sejarah, penghargaan resmi, alur jualan 4 kanal saat ini, kamus batik, dan panduan pengumpulan data primer lapangan.",
+    "Profil Kalurahan Wukirsari & Kampung Batik Tulis Giriloyo, sejarah kebangkitan pascagempa 2006, penghargaan resmi, temuan riset lapangan 10 Desember 2026, alur penjualan, dan kamus istilah batik tulis.",
 };
 
 const AWARDS = [
@@ -58,60 +54,121 @@ const AWARDS = [
   },
 ];
 
+const FIELD_STATS = [
+  {
+    value: "Rp 800 rb – 2,5 jt",
+    label: "Harga batik tulis manual",
+    note: "Proses 2–3 bulan · 2× pembatikan & 2× pewarnaan (W2)",
+    accent: "text-[#9C5525]",
+  },
+  {
+    value: "2,5 m × 1,05–1,10 m",
+    label: "Ukuran kain standar",
+    note: "Lembaran utuh siap potong, cukup hingga ukuran XXL (W2)",
+    accent: "text-[#1E3A5F]",
+  },
+  {
+    value: "~100–125 ptg/bln",
+    label: "Penjualan galeri Paguyuban",
+    note: "November terjual 120 kain; puncak sempat ~200 potong (W1 & W2)",
+    accent: "text-[#1E1510]",
+  },
+  {
+    value: "~45.000 / thn",
+    label: "Kunjungan wisatawan",
+    note: "~4.000/bln; ramai Senin–Jumat study tour sekolah & rombongan (W2)",
+    accent: "text-[#1E3A5F]",
+  },
+  {
+    value: "Rp 250 rb / baju",
+    label: "Jasa jahit mitra desa",
+    note: "Separuh tarif luar desa yang mencapai Rp 500–700 rb/baju (W2)",
+    accent: "text-[#1F7A4C]",
+  },
+  {
+    value: "1 dari 35",
+    label: "Pengurus penggerak digital",
+    note: "Mayoritas pengurus adalah ibu pembatik; promosi harian masih terbatas SDM (W2)",
+    accent: "text-[#9C5525]",
+  },
+];
+
+const FIELD_VALIDATIONS = [
+  {
+    tag: "Validasi Visualisasi Offline → Online",
+    title: "Melengkapi Pola Kaca Kerangka Baju di Galeri",
+    body: "Di Galeri Paguyuban Giriloyo, pengurus sudah memakai pola kaca kerangka baju (didemokan pada motif Semen Gurda) agar pembeli offline bisa membayangkan bentuk baju. SANGGIT melengkapi inisiatif ini untuk calon pembeli jarak jauh lewat baju 3D 360° dan Try-On di badan.",
+  },
+  {
+    tag: "Validasi Pasar Nyata",
+    title: "Butik Mitra Jakarta Sudah Memakai AI untuk Kain Giriloyo",
+    body: "Wawancara lapangan mengungkap bahwa butik mitra di Jakarta sudah memajang kain kiriman Giriloyo dalam bentuk simulasi baju berbasis AI di media sosial sebelum kain dipotong. SANGGIT menghadirkan kemampuan serupa langsung ke tangan pengurus dan reseller desa.",
+  },
+  {
+    tag: "Akar Masalah Distribusi Digital",
+    title: "Peringkat #1 Organik untuk Survei, Namun Transaksi Online Tertahan",
+    body: "Website (batikgiriloyo.id / .com), Instagram, dan TikTok menjadi pintu survei utama wisatawan, tetapi transaksi jarak jauh masih jarang karena calon pembeli ragu membayangkan jadinya baju dan pembuatan materi promosi rutin bergantung pada segelintir pengurus.",
+  },
+  {
+    tag: "Komitmen Pilot Lapangan",
+    title: "Disetujui Uji Pajang 1–2 Kain Ber-QR di Galeri Paguyuban",
+    body: "Pengurus senior (W2) menilai pratinjau baju 3D dan kit jualan relevan membantu promosi online serta memberi izin uji pajang awal 1–2 kain ber-QR langsung di rak Galeri Paguyuban Giriloyo.",
+  },
+];
+
 const SELLING_CHANNELS = [
   {
     num: "01",
-    title: "Gazebo / Showroom Paguyuban (Jantung Jualan Kolektif)",
-    badge: "Konsinyasi + Piket Bergilir",
+    title: "Gazebo / Showroom Paguyuban (Galeri Kolektif)",
+    badge: "Konsinyasi · 12 Kelompok",
     steps: [
-      "12 kelompok pembatik mendapat kuota menitipkan kain batik tulis (sistem konsinyasi / titip jual) lengkap dengan label kelompok dan harga.",
-      "Pengurus & pembatik menjaga galeri dan memandu wisatawan secara bergiliran (piket).",
-      "Wisatawan datang → sering ikut paket edukasi membatik (mulai ~Rp25.000) → masuk melihat rak ratusan kain lembaran (±200–250 × 105–115 cm).",
-      "Interaksi riil: ibu penjaga membentangkan kain di dada/bahu pembeli sambil menjelaskan motif dan pewarna.",
+      "Kelompok pembatik menitipkan kain batik tulis lembaran (2,5 m × 1,05–1,10 m) di galeri bersama milik masyarakat.",
+      "Pengurus dan pembatik bergantian memandu wisatawan (sekitar 45.000 tamu/tahun) yang belajar membatik lalu melihat rak kain.",
+      "Untuk membantu pembeli membayangkan hasil baju, pengurus menempelkan pola kaca fisik di atas kain sebelum difoto pembeli.",
     ],
     friction:
-      "Tembok Imajinasi: pembeli bingung membayangkan kain Rp500rb–Rp1,5jt jadinya seperti apa saat dipotong jadi kemeja/tunik, ragu cukup untuk ukuran XL/sanggit, dan bingung harus jahit ke mana.",
+      "Pembeli ragu mengambil keputusan cepat pada kain Rp 800 rb–2,5 jt jika belum melihat wujud jadinya saat dikenakan, belum yakin kecukupan ukuran XXL, atau bingung mencari penjahit yang paham pola sanggit.",
     solution:
-      "Cukup scan QR kain di rak Gazebo → pembeli langsung putar 4 model baju 3D 360° bermotif asli, coba Try-On di fotonya sendiri, lalu cek meteran kain dan teruskan ke penjahit desa.",
+      "Scan stiker QR di rak galeri → pembeli langsung memutar 4 model baju 3D 360° bermotif asli (0% AI), mencoba Try-On di HP sendiri, lalu mengecek rumus meteran kain dan terhubung ke WA penjahit desa.",
   },
   {
     num: "02",
-    title: "Rumah & Workshop Pembatik di Gang Dusun",
-    badge: "Jual Langsung di Teras",
+    title: "Sistem Penjualan Terbuka (Pengurus & Reseller Berbasis Fee)",
+    badge: "Promosi Online · 1/35 SDM",
     steps: [
-      "Sepanjang gang Dusun Giriloyo, Karang Kulon, dan Cengkehan, rumah warga merangkap bengkel canting sekaligus galeri rumahan.",
-      "Pembeli melihat proses mencanting langsung lalu menawar dan memilih kain lembaran di rumah pembatik.",
+      "Paguyuban menerapkan sistem terbuka: siapa pun (pengurus maupun reseller luar) boleh memotret dan memasarkan stok kain untuk mendapatkan fee saat terjadi transaksi.",
+      "Aktivitas konten harian di IG, TikTok, dan web saat ini masih terpusat pada segelintir pengurus muda.",
     ],
     friction:
-      "Kain setengah jadi atau lembaran baru selesai nglorod belum pernah dipotret rapi; saat pembeli tidak jadi beli hari itu, tidak ada tautan 3D/katalog yang bisa dibawa pulang untuk diskusi dengan keluarga/kantor.",
+      "Menyiapkan foto baju, variasi potongan, harga promo, dan caption lintas kanal satu per satu memakan waktu sehingga banyak pembatik dan reseller belum sanggup rutin berjualan online.",
     solution:
-      "Foto 10 detik dari HP (atau kirim foto ke Bot Telegram) langsung menghasilkan kartu cerita ID/EN + link 3D permanen yang bisa dikirim ulang ke WA calon pembeli.",
+      "Bot Telegram berbasis tombol mengubah 1 foto kain menjadi 5 kartu siap-post (kain asli + 4 model baju), harga promo 0/5/10/15%, caption IG/TikTok/WA/Shopee, dan tautan baju 3D publik.",
   },
   {
     num: "03",
-    title: "Jualan Jarak Jauh via WhatsApp / Instagram",
-    badge: "Repeat Buyer & Instansi",
+    title: "Jualan Jarak Jauh via Website, Instagram, TikTok & WA",
+    badge: "Survei Online #1 Organik",
     steps: [
-      "Calon pembeli luar kota atau kantor meminta foto stok lewat WA.",
-      "Pengurus menggelar kain di meja/lantai lalu memotret dari sudut miring dengan cahaya seadanya dan mengirim 10–20 foto mentah.",
-      "Tanya-jawab berulang soal ukuran kain, warna asli, dan kecocokan badan.",
+      "Calon pembeli luar kota menemukan Kampung Batik Giriloyo dari pencarian Google, web, Instagram, dan TikTok.",
+      "Transaksi jarak jauh sejauh ini lebih sering terjadi pada pelanggan lama atau relasi butik yang sudah percaya sejak lama.",
     ],
     friction:
-      "Foto kain datar sulit dibayangkan menjadi pakaian jadi; risiko kecewa tinggi karena harga batik tulis mahal sehingga banyak chat berhenti di 'nanti saya kabari ya Bu'.",
+      "Pembeli baru ragu checkout kain lembaran jarak jauh dari foto datar semata, apalagi jika belum pernah melihat jatuhnya motif di badan atau belum yakin kecukupan kain.",
     solution:
-      "AI meluruskan perspektif kain miring (homography dewarp) dan membuat 1 link 3D interaktif yang ringan dibuka di HP pembeli lewat WA.",
+      "Setiap postingan membawa 1 tautan 3D interaktif yang ringan dibuka di browser 4G tanpa install aplikasi, dilengkapi cerita filosofi dwibahasa (ID/EN) dan kalkulator ukuran pasti.",
   },
   {
     num: "04",
-    title: "Suplai B2B ke Pengepul / Butik Kota (Malioboro, Solo)",
-    badge: "Margin Lebih Tipis",
+    title: "Pengiriman Kain ke Butik Kota vs Jahit Langsung di Desa",
+    badge: "Nilai Tambah Lokal",
     steps: [
-      "Sebagian pembatik masih menerima pesanan makloon atau menyetor kain ke juragan/butik luar desa demi perputaran kas cepat.",
+      "Mayoritas pembeli membawa pulang kain lembaran lalu menjahitkannya di luar desa (tarif Rp 500–700 rb/baju) atau memesan lewat butik kota.",
+      "Padahal di Wukirsari tersedia penjahit mitra desa dengan ongkos sekitar Rp 250 rb/baju yang hasilnya rapi dan sudah terbiasa menangani batik tulis.",
     ],
     friction:
-      "Nilai tambah terbesar dan merek dinikmati perantara luar desa; pembatik ingin memperbesar porsi jualan langsung (B2C) ke pembeli dan wisatawan agar margin masuk ke warga desa.",
+      "Minimnya kepastian kecukupan kain dan gambaran potongan di awal membuat banyak wisatawan menunda jahit di desa.",
     solution:
-      "Mempermudah penjualan langsung B2C lengkap dengan cerita budaya Inggris/Indonesia (untuk 40.512 wisatawan/tahun) dan jejaring 25 penjahit lokal Wukirsari.",
+      "Kalkulator Jahit 0% AI memverifikasi kecukupan kain hingga XXL plus opsi sanggit/kombinasi polos, lalu menyusun pesan WhatsApp siap kirim ke penjahit mitra Wukirsari agar nilai tambah tetap tinggal di desa.",
   },
 ];
 
@@ -134,7 +191,7 @@ const GLOSSARY = [
   {
     term: "Isen-isen",
     meaning:
-      "Mengisi detail halus di dalam bidang motif—seperti titik-titik (cecek) dan garis halus (sawut)—yang menentukan kehalusan & harga batik tulis.",
+      "Mengisi detail halus di dalam bidang motif, seperti titik-titik (cecek) dan garis halus (sawut), yang menentukan kehalusan dan nilai batik tulis.",
   },
   {
     term: "Nembok",
@@ -154,88 +211,18 @@ const GLOSSARY = [
   {
     term: "Pewarna Alam vs Sintetis",
     meaning:
-      "Pewarna alam khas Giriloyo memakai kulit kayu tingi, tegeran, mahoni, jolawe, secang, dan pasta daun Indigofera (tom)—warna lembut klasik, favorit kolektor & turis. Sintetis (naphtol/remasol) lebih cerah dan cepat.",
+      "Pewarna alam khas Giriloyo memakai kulit kayu tingi, tegeran, mahoni, jolawe, secang, dan pasta daun Indigofera (tom) dengan warna lembut klasik. Sintetis (naphtol/remasol) lebih cerah dan cepat.",
   },
   {
     term: "Pakem Mataraman",
     meaning:
-      "Motif klasik berakar Keraton Yogyakarta seperti Sido Mukti, Sido Asih, Truntum, Wahyu Tumurun, Parang, dan Kawung. Etika wajib: jangan menebak/mengarang nama pakem tanpa konfirmasi pengrajin!",
+      "Motif klasik berakar Keraton Yogyakarta seperti Sido Mukti, Sido Asih, Truntum, Wahyu Tumurun, Parang, dan Kawung. SANGGIT melarang AI menebak nama pakem tanpa konfirmasi pengrajin.",
   },
   {
     term: "Sanggit",
     meaning:
       "Teknik jahit presisi untuk menyambungkan motif kiri dan kanan pada garis kancing depan, saku, dan sambungan agar tidak terpotong patah. Membutuhkan tambahan panjang kain ekstra.",
   },
-];
-
-const PRIMARY_DATA_MATRIX = [
-  {
-    dim: "1. Tembok Imajinasi & Batal Beli",
-    claim: "Pembeli sering ragu/batal beli kain lembaran Rp350rb–Rp1,5jt karena tidak bisa membayangkan jadinya baju.",
-    ask: "Ceritakan kejadian minggu lalu saat ada tamu sudah pegang/bentangkan kain lama tapi akhirnya tidak jadi beli—biasanya apa alasan yang mereka ucapkan?",
-    evidence:
-      "Kutipan verbatim 2–3 ibu penjaga galeri/pembatik + estimasi berapa dari 10 pengunjung galeri atau chat WA yang bertanya tapi batal deal.",
-    target: "Slide 1 (Konfirmasi Masalah · Bobot 35%)",
-  },
-  {
-    dim: "2. Alur Jualan Gazebo, WA & Beban Foto",
-    claim: "Admin galeri/piket kewalahan foto kain berulang kali untuk WA dan tidak punya waktu pakai aplikasi rumit.",
-    ask: "Kalau ada pembeli luar kota minta foto lewat WA, siapa yang memotret, di mana kain digelar, dan berapa menit habis buat melayani 1 pembeli sampai deal/tidak?",
-    evidence:
-      "Alur riil foto → kirim WA + contoh kendala pencahayaan/sudut miring + siapa pemegang HP piket di Gazebo.",
-    target: "Slide 1 & Slide 2 (Alur Nyata Warga)",
-  },
-  {
-    dim: "3. Turis Asing (40.512/th) & Pakem Motif",
-    claim: "Turis mancanegara butuh penjelasan makna motif dalam bahasa Inggris, dan pengrajin sensitif jika nama pakem salah sebut.",
-    ask: "Saat turis asing datang ke Gazebo, kesulitan apa yang paling sering muncul saat menjelaskan filosofi motif? Bagaimana perasaan Ibu kalau ada AI salah menebak nama motif?",
-    evidence:
-      "Konfirmasi kebutuhan kartu cerita dwibahasa ID/EN + validasi bahwa fitur 'Wajib Disetujui Pengrajin' (anti-halusinasi pakem) memang dihargai pembatik.",
-    target: "Slide 2 & Slide 3 (Ketepatan Peran AI)",
-  },
-  {
-    dim: "4. Kalibrasi Rumus Potong Penjahit (cm)",
-    claim: "Rumus konveksi di SANGGIT (L/XL/XXL + ekstra sanggit + lebar <110cm) sesuai kebiasaan potong penjahit Wukirsari.",
-    ask: "Untuk kain 225×115 cm vs 250×115 cm, ukuran kemeja lengan panjang maksimal apa yang masih cukup kalau minta motif sanggit di kancing? Kalau kain kurang 20 cm, biasanya Ibu sarankan kombinasi polos di bagian mana?",
-    evidence:
-      "Tabel angka cm asli dari minimal 1–2 penjahit lokal Wukirsari untuk mengkalibrasi langsung file src/core/cutting-engine.ts!",
-    target: "Slide 3 (Evaluasi & Perbaikan · Bobot 25%)",
-  },
-  {
-    dim: "5. Relasi 315 Pembatik ↔ 25 Penjahit",
-    claim: "Banyak pembeli kain ingin langsung dijahitkan di desa, tetapi sering terjadi miskomunikasi letak motif & ukuran lewat WA.",
-    ask: "Apakah pembeli di galeri sering minta rekomendasi penjahit lokal? Saat order jahit masuk lewat WA, salah paham apa yang paling sering terjadi (letak motif, panjang baju, kancing sanggit)?",
-    evidence:
-      "Konfirmasi jalur rujukan galeri → penjahit + hasil tes penjahit membaca langsung Tech Pack PNG & pesan WA Bahasa Jawa Krama di HP beliau.",
-    target: "Slide 2 & Slide 4 (Kesesuaian Ekosistem)",
-  },
-  {
-    dim: "6. Realitas Perangkat, Sinyal & Bahasa",
-    claim: "Solusi bisa dipakai langsung di HP Android sehari-hari warga tanpa install app dan nyaman dengan Bahasa Indonesia / Jawa Krama.",
-    ask: "(Saat serahkan HP di akhir obrolan) Ibu coba langsung tekan tombolnya di HP ini—bagian mana yang bikin bingung, tulisannya kekecilan, atau kepanjangan?",
-    evidence:
-      "Catatan jenis HP yang dipakai warga, kondisi sinyal 4G di dalam Gazebo, serta minimal 2 temuan friksi UI asli untuk diperbaiki sebelum Demo Day.",
-    target: "Slide 4 (Kondisi Penggunaan Nyata · Bobot 20%)",
-  },
-  {
-    dim: "7. Pilot Pertama 10–15 Kain & Desire Warga",
-    claim: "Pengurus galeri mau menguji coba SANGGIT pada 10–15 kain unggulan tanpa paksaan.",
-    ask: "Kalau kami bantu pasangkan label QR 3D gratis untuk 10–15 kain di rak Gazebo minggu depan, kira-kira siapa yang bersedia mencoba dulu dan apa syarat dari Paguyuban? Kalau ini membantu, apa keinginan/harapan terbesar Ibu untuk kampung batik 2 tahun ke depan?",
-    evidence:
-      "Sinyal kesediaan pilot nyata (siapa PIC, kapan bisa mulai, syarat dari Paguyuban) + kutipan 'desire' (harapan warga, bukan sekadar keluhan).",
-    target: "Slide 4 (Kelayakan Uji Coba · Bobot 15%)",
-  },
-];
-
-const EVIDENCE_CHECKLIST = [
-  "Minimal 2 narasumber Galeri/Pembatik Giriloyo (dicatat kode anonim: Narasumber G1, G2 — tanpa nama asli & nomor WA pribadi di slide).",
-  "Minimal 1–2 narasumber Penjahit Lokal Wukirsari (kode anonim: Penjahit P1) lengkap dengan angka cm kalibrasi sanggit.",
-  "Foto suasana Gazebo/rak kain/proses membatik (izin lisan dulu; blur wajah atau ambil angle kain/tangan/papan nama agar 100% Rule 04).",
-  "Foto atau tangkapan layar 1 kain asli yang dijepret langsung dari HP lalu dites masuk ke https://sanggit-wukirsari.vercel.app di lokasi.",
-  "Catatan reaksi jujur & minimal 2 kritik/masukan dari pengurus galeri & penjahit saat mencoba demo 3D dan Tech Pack WA Jawa Krama.",
-  "Data kuantitatif lapangan yang dikonfirmasi: kisaran harga riil kain di rak, rata-rata ukuran kain (cm), dan estimasi tingkat batal beli karena ragu visual.",
-  "Keputusan konkret pilot pertama: apakah Paguyuban/kelompok bersedia uji coba 10–15 kain ber-QR dan bagaimana pembagian peran piketnya.",
-  "Kutipan 'Desire' (harapan warga ke depan) — sangat disukai Koordinator GSDI (Mas Thomas Tatag) dalam kerangka Membaca Desa.",
 ];
 
 export default function StudiKasusPage() {
@@ -250,11 +237,15 @@ export default function StudiKasusPage() {
             <div className="flex flex-wrap items-center gap-2">
               <span className="jelly-badge-sogan inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold">
                 <Landmark className="h-3.5 w-3.5 shrink-0" />
-                Studi Kasus Terverifikasi · Kode Desa 3402090008
+                Warisan Desa · Kode Desa 3402090008
               </span>
               <span className="jelly-badge-indigo inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold">
                 <Award className="h-3.5 w-3.5 shrink-0" />
                 UN Tourism Best Tourism Villages 2024
+              </span>
+              <span className="jelly-badge-mint inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold">
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                Tervalidasi Lapangan · 10 Des 2026
               </span>
             </div>
 
@@ -263,10 +254,10 @@ export default function StudiKasusPage() {
             </h1>
 
             <p className="max-w-3xl text-[14.5px] leading-relaxed text-[#5A4A3F]">
-              Halaman ini merangkum profil desa, sejarah kebangkitan pascagempa 2006, penghargaan
-              resmi, alur penjualan batik tulis saat ini di lapangan, kamus istilah pembatik, hingga
-              matriks <strong className="text-[#1E1510]">data primer wajib</strong> yang perlu
-              dikonfirmasi langsung saat turun lapangan ke Imogiri, Bantul.
+              Kisah sentra batik tulis Mataraman di kaki Makam Raja-Raja Imogiri, Bantul — mulai
+              dari kebangkitan paguyuban pascagempa 2006, prestasi tingkat dunia, temuan wawancara
+              lapangan langsung bersama pengurus Paguyuban Giriloyo (10 Desember 2026), hingga cara
+              SANGGIT memperkuat pemasaran digital dan ekosistem penjahit desa.
             </p>
 
             {/* Quick Anchor Pills */}
@@ -284,149 +275,33 @@ export default function StudiKasusPage() {
                 2. Penghargaan Resmi
               </a>
               <a
+                href="#temuan-lapangan"
+                className="jelly-btn-primary inline-flex min-h-[38px] items-center rounded-full px-4 text-xs font-semibold"
+              >
+                3. Temuan Lapangan (10 Des 2026)
+              </a>
+              <a
                 href="#alur-jualan"
                 className="jelly-btn-glass inline-flex min-h-[38px] items-center rounded-full px-3.5 text-xs font-semibold text-[#1E1510]"
               >
-                3. Alur Jualan 4 Kanal
+                4. Alur Penjualan
               </a>
               <a
                 href="#kamus-batik"
                 className="jelly-btn-glass inline-flex min-h-[38px] items-center rounded-full px-3.5 text-xs font-semibold text-[#1E1510]"
               >
-                4. Kamus Istilah Batik
+                5. Kamus Istilah Batik
               </a>
               <a
                 href="#lokasi-maps"
                 className="jelly-btn-glass inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-[#1E3A5F]"
               >
                 <MapPin className="h-3.5 w-3.5" />
-                Google Maps Lokasi
-              </a>
-              <a
-                href="#template-wa"
-                className="jelly-btn-sogan inline-flex min-h-[38px] items-center rounded-full px-4 text-xs font-semibold"
-              >
-                Salin Template Chat WA
-              </a>
-              <a
-                href="#data-primer"
-                className="jelly-btn-primary inline-flex min-h-[38px] items-center rounded-full px-4 text-xs font-semibold"
-              >
-                5. Matriks Data Primer &amp; Pertanyaan Wajib
+                Lokasi Galeri
               </a>
             </div>
           </div>
         </section>
-
-        {/* PUBLIC GOOGLE MAPS LOCATIONS (RULE 04 SAFE — PUBLIC LANDMARKS ONLY) */}
-        <section id="lokasi-maps" className="scroll-mt-20 space-y-4">
-          <div className="flex items-center gap-2.5">
-            <div className="jelly-badge-indigo flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl">
-              <MapPin className="h-4.5 w-4.5" />
-            </div>
-            <div>
-              <h2 className="font-editorial text-2xl font-semibold text-[#1E1510]">
-                Peta Lokasi Lapangan (Google Maps)
-              </h2>
-              <p className="text-xs text-[#5A4A3F]">
-                ±13 km selatan Kota Yogyakarta (~30–40 menit) · Jam buka Gazebo Wisata 08.00–16.00 WIB
-              </p>
-            </div>
-          </div>
-
-          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-            <a
-              href="https://www.google.com/maps/search/?api=1&query=Kampung+Batik+Tulis+Giriloyo+Karang+Kulon+Wukirsari+Bantul"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="liquid-glass jelly-card-hover flex flex-col justify-between p-4"
-            >
-              <div>
-                <span className="jelly-badge-indigo inline-flex rounded-full px-2.5 py-0.5 text-[10.5px] font-bold">
-                  Titik 1 · Wajib
-                </span>
-                <h3 className="font-editorial mt-2 text-base font-semibold text-[#1E1510]">
-                  Gazebo &amp; Galeri Giriloyo
-                </h3>
-                <p className="mt-1 text-xs leading-relaxed text-[#5A4A3F]">
-                  Jl. Imogiri Timur KM 14, Dusun Karang Kulon, Wukirsari, Bantul (08.00–16.00 WIB).
-                </p>
-              </div>
-              <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3A5F]">
-                Buka Google Maps <ExternalLink className="h-3.5 w-3.5" />
-              </span>
-            </a>
-
-            <a
-              href="https://www.google.com/maps/search/?api=1&query=Penjahit+Wukirsari+Imogiri+Bantul"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="liquid-glass jelly-card-hover flex flex-col justify-between p-4"
-            >
-              <div>
-                <span className="jelly-badge-sogan inline-flex rounded-full px-2.5 py-0.5 text-[10.5px] font-bold">
-                  Titik 2 · Wajib
-                </span>
-                <h3 className="font-editorial mt-2 text-base font-semibold text-[#1E1510]">
-                  Penjahit Lokal Wukirsari
-                </h3>
-                <p className="mt-1 text-xs leading-relaxed text-[#5A4A3F]">
-                  Cari sekitar Karang Kulon / Imogiri atau minta rekomendasi langsung dari ibu galeri.
-                </p>
-              </div>
-              <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#9C5525]">
-                Cari di Google Maps <ExternalLink className="h-3.5 w-3.5" />
-              </span>
-            </a>
-
-            <a
-              href="https://www.google.com/maps/search/?api=1&query=Kantor+Kalurahan+Wukirsari+Imogiri+Bantul"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="liquid-glass jelly-card-hover flex flex-col justify-between p-4"
-            >
-              <div>
-                <span className="jelly-badge-mint inline-flex rounded-full px-2.5 py-0.5 text-[10.5px] font-bold">
-                  Titik 3 · Opsional
-                </span>
-                <h3 className="font-editorial mt-2 text-base font-semibold text-[#1E1510]">
-                  Kantor Kalurahan Wukirsari
-                </h3>
-                <p className="mt-1 text-xs leading-relaxed text-[#5A4A3F]">
-                  Dusun Nogosari I, Wukirsari (±5 menit dari Karang Kulon, hari kerja 08.30–14.00).
-                </p>
-              </div>
-              <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1F7A4C]">
-                Buka Google Maps <ExternalLink className="h-3.5 w-3.5" />
-              </span>
-            </a>
-
-            <a
-              href="https://www.google.com/maps/search/?api=1&query=BUMDes+Wukir+Raya+Wukirsari+Bantul"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="liquid-glass jelly-card-hover flex flex-col justify-between p-4"
-            >
-              <div>
-                <span className="jelly-badge-mint inline-flex rounded-full px-2.5 py-0.5 text-[10.5px] font-bold">
-                  Titik 3b · Opsional
-                </span>
-                <h3 className="font-editorial mt-2 text-base font-semibold text-[#1E1510]">
-                  BUMDes Wukir Raya
-                </h3>
-                <p className="mt-1 text-xs leading-relaxed text-[#5A4A3F]">
-                  Nogosari I, Wukirsari (3 unit usaha desa · potensi mitra pilot berkelanjutan).
-                </p>
-              </div>
-              <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1F7A4C]">
-                Buka Google Maps <ExternalLink className="h-3.5 w-3.5" />
-              </span>
-            </a>
-          </div>
-        </section>
-
-        {/* INTERACTIVE WA OUTREACH TEMPLATES (1-CLICK COPY) */}
-        <WaOutreachTemplates />
 
         {/* SECTION 1: PROFIL DESA & SEJARAH */}
         <section id="profil-desa" className="scroll-mt-20 space-y-5">
@@ -436,10 +311,10 @@ export default function StudiKasusPage() {
             </div>
             <div>
               <h2 className="font-editorial text-2xl font-semibold text-[#1E1510]">
-                1. Profil Kalurahan Wukirsari vs Kampung Batik Giriloyo
+                1. Profil Kalurahan Wukirsari &amp; Kampung Batik Giriloyo
               </h2>
               <p className="text-xs text-[#5A4A3F]">
-                Data BPS Podes 2024 · Dashboard GSDI (solidaritasdigital.id/#desa=3402090008)
+                Data BPS Podes 2024 · Peta Desa GSDI (Kode 3402090008) &amp; Observasi Lapangan
               </p>
             </div>
           </div>
@@ -451,50 +326,51 @@ export default function StudiKasusPage() {
             </div>
             <div className="liquid-glass p-4">
               <p className="font-mono-num text-2xl font-bold text-[#9C5525]">315</p>
-              <p className="mt-1 text-xs text-[#5A4A3F]">UMKM batik (38% #1)</p>
+              <p className="mt-1 text-xs text-[#5A4A3F]">UMKM batik (#1 desa)</p>
             </div>
             <div className="liquid-glass p-4">
               <p className="font-mono-num text-2xl font-bold text-[#1E1510]">25</p>
-              <p className="mt-1 text-xs text-[#5A4A3F]">Penjahit desa (12,6:1)</p>
+              <p className="mt-1 text-xs text-[#5A4A3F]">Penjahit desa</p>
             </div>
             <div className="liquid-glass p-4">
               <p className="font-mono-num text-2xl font-bold text-[#1F7A4C]">95/100</p>
               <p className="mt-1 text-xs text-[#5A4A3F]">Skor Digital 4G/5G</p>
             </div>
             <div className="liquid-glass p-4">
-              <p className="font-mono-num text-2xl font-bold text-[#1E3A5F]">40.512</p>
+              <p className="font-mono-num text-2xl font-bold text-[#1E3A5F]">~45.000</p>
               <p className="mt-1 text-xs text-[#5A4A3F]">Wisatawan / tahun</p>
             </div>
             <div className="liquid-glass p-4">
-              <p className="font-mono-num text-2xl font-bold text-[#9C5525]">12</p>
-              <p className="mt-1 text-xs text-[#5A4A3F]">Kelompok Paguyuban</p>
+              <p className="font-mono-num text-2xl font-bold text-[#9C5525]">35</p>
+              <p className="mt-1 text-xs text-[#5A4A3F]">Pengurus · 12 kelompok</p>
             </div>
           </div>
 
           <div className="grid gap-4 lg:grid-cols-12">
             <div className="liquid-glass space-y-3 p-5 sm:p-6 lg:col-span-5">
               <span className="jelly-badge-sogan inline-flex rounded-full px-3 py-0.5 text-[11px] font-bold">
-                Pembedaan Penting (Jangan Salah Sebut!)
+                Ekosistem Kalurahan Wukirsari
               </span>
               <h3 className="font-editorial text-xl font-semibold text-[#1E1510]">
-                Wukirsari = Desanya · Giriloyo = Sentra Batiknya
+                16 Padukuhan · 3 Dusun Sentra Batik Tulis
               </h3>
               <ul className="space-y-2.5 text-sm leading-relaxed text-[#5A4A3F]">
                 <li>
                   <strong className="text-[#1E1510]">Kalurahan Wukirsari</strong> (Kapanewon
-                  Imogiri, Bantul) menaungi <strong>16 padukuhan</strong> dan{" "}
-                  <strong>838 UMKM</strong> (batik, wayang kulit, kuliner 128 warung, penginapan 50
-                  unit, 6 koperasi, BUMDes Wukir Raya).
+                  Imogiri, Bantul) menaungi <strong>16 padukuhan</strong>: 3 dusun pelestari batik
+                  (<strong>Kampung Batik Giriloyo</strong>), 3 dusun sentra{" "}
+                  <strong>Wayang Kulit</strong>, dan wisata alam <strong>Watu Gagak</strong> di
+                  Singosaren.
                 </li>
                 <li>
                   <strong className="text-[#1E1510]">Kampung Batik Tulis Giriloyo</strong>{" "}
-                  terkonsentrasi di <strong>3 padukuhan</strong>: <strong>Giriloyo</strong>,{" "}
-                  <strong>Karang Kulon</strong>, dan <strong>Cengkehan</strong>. Di 3 dusun ini,{" "}
-                  <strong>~90% warga perempuannya</strong> adalah pembatik tulis turun-temurun.
+                  terkonsentrasi di <strong>Giriloyo</strong>, <strong>Karang Kulon</strong>, dan{" "}
+                  <strong>Cengkehan</strong> — tempat pembatik perempuan merawat batik tulis
+                  tradisional Keraton Mataram secara turun-temurun.
                 </li>
                 <li>
-                  Selain batik, Dusun <strong className="text-[#1E1510]">Pucung</strong> di
-                  Wukirsari terkenal sebagai sentra <strong>Wayang Kulit (Tatah Sungging)</strong>.
+                  Dikelola secara gotong royong berbasis masyarakat (<em>community-based tourism</em>
+                  ) melalui <strong>Paguyuban Batik Tulis Giriloyo</strong> sejak 2008.
                 </li>
               </ul>
             </div>
@@ -526,14 +402,13 @@ export default function StudiKasusPage() {
                 </div>
                 <div className="liquid-subcard p-3.5">
                   <p className="text-xs font-bold text-[#1F7A4C]">
-                    3. Gempa 27 Mei 2006 → Kebangkitan Paguyuban 12 Kelompok &amp; Gazebo 2008
+                    3. Gempa 27 Mei 2006 → Kebangkitan Paguyuban &amp; Gazebo 2008
                   </p>
                   <p className="mt-1 text-xs leading-relaxed text-[#5A4A3F]">
-                    Gempa Bantul meluluhlantakkan Wukirsari. Didampingi LSM (Jogja Heritage Society
-                    &amp; mitra pemulihan), warga bangkit menguasai seluruh rantai produksi sendiri
-                    hingga pewarnaan &amp; pemasaran melalui{" "}
-                    <strong>Paguyuban Batik Tulis Giriloyo (PBTG · 12 kelompok)</strong> dan{" "}
-                    <strong>Gazebo Wisata</strong> (2008).
+                    Gempa Bantul meluluhlantakkan Wukirsari. Warga bangkit menguasai seluruh rantai
+                    produksi hingga pewarnaan dan pemasaran mandiri melalui{" "}
+                    <strong>Paguyuban Batik Tulis Giriloyo</strong> dan{" "}
+                    <strong>Gazebo Wisata</strong> (berdiri 2008) hingga menjuarai UN Tourism 2024.
                   </p>
                 </div>
               </div>
@@ -552,8 +427,7 @@ export default function StudiKasusPage() {
                 2. Penghargaan Resmi Terverifikasi
               </h2>
               <p className="text-xs text-[#5A4A3F]">
-                Prestasi nyata yang membawa 40.512 wisatawan/tahun dan tuntutan standar layanan
-                digital dwibahasa
+                Rekam jejak yang membawa puluhan ribu tamu wisata setiap tahun ke Wukirsari
               </p>
             </div>
           </div>
@@ -579,19 +453,61 @@ export default function StudiKasusPage() {
           </div>
         </section>
 
-        {/* SECTION 3: ALUR JUALAN SAAT INI & KENAPA JUAL KAIN LEMBARAN */}
-        <section id="alur-jualan" className="scroll-mt-20 space-y-5">
+        {/* SECTION 3: TEMUAN RISET LAPANGAN PRIMER (10 DES 2026) */}
+        <section id="temuan-lapangan" className="scroll-mt-20 space-y-5">
           <div className="flex items-center gap-2.5">
             <div className="jelly-badge-mint flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl">
+              <ShieldCheck className="h-4.5 w-4.5" />
+            </div>
+            <div>
+              <h2 className="font-editorial text-2xl font-semibold text-[#1E1510]">
+                3. Temuan Riset Lapangan Primer (10 Desember 2026)
+              </h2>
+              <p className="text-xs text-[#5A4A3F]">
+                Hasil kunjungan &amp; wawancara langsung di Gazebo Paguyuban Giriloyo dengan 2
+                pengurus inti (kode anonim W1 &amp; W2 sesuai kaidah privasi)
+              </p>
+            </div>
+          </div>
+
+          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+            {FIELD_STATS.map((item) => (
+              <div key={item.label} className="liquid-glass p-5">
+                <p className={`font-mono-num text-2xl font-bold ${item.accent}`}>{item.value}</p>
+                <p className="mt-1 text-sm font-semibold text-[#1E1510]">{item.label}</p>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#5A4A3F]">{item.note}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            {FIELD_VALIDATIONS.map((v) => (
+              <article key={v.title} className="liquid-glass space-y-2 p-5">
+                <span className="jelly-badge-indigo inline-flex rounded-full px-3 py-0.5 text-[11px] font-bold">
+                  {v.tag}
+                </span>
+                <h3 className="font-editorial text-lg font-semibold leading-snug text-[#1E1510]">
+                  {v.title}
+                </h3>
+                <p className="text-xs leading-relaxed text-[#5A4A3F]">{v.body}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* SECTION 4: ALUR JUALAN SAAT INI & KENAPA JUAL KAIN LEMBARAN */}
+        <section id="alur-jualan" className="scroll-mt-20 space-y-5">
+          <div className="flex items-center gap-2.5">
+            <div className="jelly-badge-indigo flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl">
               <Store className="h-4.5 w-4.5" />
             </div>
             <div>
               <h2 className="font-editorial text-2xl font-semibold text-[#1E1510]">
-                3. Konsep &amp; Alur Penjualan Saat Ini (4 Kanal Riil)
+                4. Mengapa Kain Lembaran &amp; Alur Penjualan Riil di Lapangan
               </h2>
               <p className="text-xs text-[#5A4A3F]">
-                Memahami interaksi jual-beli harian pembatik agar SANGGIT masuk ke alur kerja mereka,
-                bukan memaksa kebiasaan baru
+                SANGGIT dirancang masuk ke kebiasaan kerja pengurus dan pembatik, bukan memaksa
+                sistem baru yang rumit
               </p>
             </div>
           </div>
@@ -603,24 +519,24 @@ export default function StudiKasusPage() {
             </h3>
             <div className="mt-3 grid gap-3 sm:grid-cols-3">
               <div className="liquid-subcard p-3.5">
-                <p className="text-xs font-bold text-[#9C5525]">Waktu Pembuatan 1–1,5 Bulan</p>
+                <p className="text-xs font-bold text-[#9C5525]">Proses Tulis Manual 2–3 Bulan</p>
                 <p className="mt-1 text-xs leading-relaxed text-[#5A4A3F]">
-                  Satu lembar batik tulis tangan asli (katun primisima atau sutra) dikerjakan
-                  berminggu-minggu melalui 6+ tahap manual.
+                  Satu lembar kain 2,5 m × 1,05–1,10 m dikerjakan manual lewat 2× pembatikan dan 2×
+                  pewarnaan sehingga setiap lembar bersifat unik (1 kain = 1 karya).
                 </p>
               </div>
               <div className="liquid-subcard p-3.5">
-                <p className="text-xs font-bold text-[#1E3A5F]">Nilai Kain Rp350rb – Rp3jt+</p>
+                <p className="text-xs font-bold text-[#1E3A5F]">Nilai Karya Rp 800 rb – 2,5 jt</p>
                 <p className="mt-1 text-xs leading-relaxed text-[#5A4A3F]">
-                  Katun primisima umumnya Rp350rb–Rp1,5jt; pewarna alam halus &amp; sutra bisa di
-                  atas Rp2jt–Rp3jt per lembar (±200–250 × 105–115 cm).
+                  Kain tulis halus memiliki nilai seni tinggi dan sering dibeli untuk seragam acara
+                  adat, busana resmi, maupun koleksi jangka panjang.
                 </p>
               </div>
               <div className="liquid-subcard p-3.5">
                 <p className="text-xs font-bold text-[#B42318]">Risiko Modal Macet Jika Dipotong</p>
                 <p className="mt-1 text-xs leading-relaxed text-[#5A4A3F]">
-                  Kalau kain mahal sudah terlanjur dipotong jadi ukuran M lalu pembeli berukuran XL,
-                  kain tidak bisa dikembalikan jadi lembaran. Maka kain wajib dijual utuh dulu!
+                  Jika kain mahal sudah terlanjur dipotong jadi ukuran M lalu pembeli berukuran XXL,
+                  kain tidak bisa dikembalikan menjadi lembaran. Maka kain wajib dijual utuh dulu.
                 </p>
               </div>
             </div>
@@ -663,7 +579,7 @@ export default function StudiKasusPage() {
           </div>
         </section>
 
-        {/* SECTION 4: KAMUS ISTILAH BATIK */}
+        {/* SECTION 5: KAMUS ISTILAH BATIK */}
         <section id="kamus-batik" className="scroll-mt-20 space-y-4">
           <div className="flex items-center gap-2.5">
             <div className="jelly-badge-sogan flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl">
@@ -671,11 +587,11 @@ export default function StudiKasusPage() {
             </div>
             <div>
               <h2 className="font-editorial text-2xl font-semibold text-[#1E1510]">
-                4. Kamus 10 Istilah Lapangan Batik Giriloyo
+                5. Kamus 10 Istilah Batik Tulis Giriloyo
               </h2>
               <p className="text-xs text-[#5A4A3F]">
-                Bekal kosakata teknis agar langsung nyambung saat berdialog dengan ibu pembatik dan
-                penjahit desa
+                Kosakata autentik proses mencanting, pewarnaan alam, pakem Mataraman, dan teknik
+                jahit sanggit
               </p>
             </div>
           </div>
@@ -690,121 +606,123 @@ export default function StudiKasusPage() {
           </div>
         </section>
 
-        {/* SECTION 5: MATRIKS DATA PRIMER & PERTANYAAN WAJIB */}
-        <section id="data-primer" className="scroll-mt-20 space-y-5">
+        {/* SECTION 6: PETA LOKASI PUBLIK & CTA */}
+        <section id="lokasi-maps" className="scroll-mt-20 space-y-4">
           <div className="flex items-center gap-2.5">
             <div className="jelly-badge-indigo flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl">
-              <ClipboardCheck className="h-4.5 w-4.5" />
+              <MapPin className="h-4.5 w-4.5" />
             </div>
             <div>
               <h2 className="font-editorial text-2xl font-semibold text-[#1E1510]">
-                5. Matriks Data Primer: Apa yang Wajib Ditanyakan &amp; Dikumpulkan
+                Kunjungi Kampung Batik Giriloyo, Wukirsari
               </h2>
               <p className="text-xs text-[#5A4A3F]">
-                7 dimensi pembuktian mengalir (teknik Mom Test: jangan buka aplikasi di 15 menit
-                pertama!) agar klaim Slide 1–4 tak terbantahkan
+                ±13 km selatan Kota Yogyakarta (~30–40 menit) · Gazebo Wisata buka 08.00–16.00 WIB
               </p>
             </div>
           </div>
 
-          <div className="space-y-3">
-            {PRIMARY_DATA_MATRIX.map((row) => (
-              <article key={row.dim} className="liquid-glass p-4 sm:p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E3D8CA]/80 pb-2.5">
-                  <h3 className="font-editorial text-base font-semibold text-[#1E1510]">
-                    {row.dim}
-                  </h3>
-                  <span className="jelly-badge-indigo rounded-full px-3 py-0.5 text-[11px] font-semibold">
-                    {row.target}
-                  </span>
-                </div>
+          <div className="grid gap-3.5 sm:grid-cols-3">
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=Kampung+Batik+Tulis+Giriloyo+Karang+Kulon+Wukirsari+Bantul"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="liquid-glass jelly-card-hover flex flex-col justify-between p-4"
+            >
+              <div>
+                <span className="jelly-badge-indigo inline-flex rounded-full px-2.5 py-0.5 text-[10.5px] font-bold">
+                  Galeri Utama
+                </span>
+                <h3 className="font-editorial mt-2 text-base font-semibold text-[#1E1510]">
+                  Gazebo &amp; Galeri Giriloyo
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-[#5A4A3F]">
+                  Jl. Imogiri Timur KM 14, Dusun Karang Kulon, Wukirsari, Bantul.
+                </p>
+              </div>
+              <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3A5F]">
+                Buka Google Maps <ExternalLink className="h-3.5 w-3.5" />
+              </span>
+            </a>
 
-                <div className="mt-3 grid gap-3 md:grid-cols-3">
-                  <div className="liquid-subcard p-3">
-                    <p className="text-[11px] font-bold uppercase tracking-wide text-[#5A4A3F]">
-                      Hipotesis yang Diuji
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed text-[#1E1510]">{row.claim}</p>
-                  </div>
-                  <div className="rounded-2xl border border-[#9C5525]/25 bg-[#F7EADC]/65 p-3">
-                    <p className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-[#9C5525]">
-                      <MessageSquare className="h-3 w-3" />
-                      Contoh Pertanyaan Mengalir
-                    </p>
-                    <p className="mt-1 text-xs italic leading-relaxed text-[#1E1510]">
-                      &ldquo;{row.ask}&rdquo;
-                    </p>
-                  </div>
-                  <div className="rounded-2xl border border-[#1F7A4C]/25 bg-[#ECFDF3]/70 p-3">
-                    <p className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-[#1F7A4C]">
-                      <CheckCircle2 className="h-3 w-3" />
-                      Bukti Primer Wajib Kumpul
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed text-[#14532D]">{row.evidence}</p>
-                  </div>
-                </div>
-              </article>
-            ))}
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=Penjahit+Wukirsari+Imogiri+Bantul"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="liquid-glass jelly-card-hover flex flex-col justify-between p-4"
+            >
+              <div>
+                <span className="jelly-badge-sogan inline-flex rounded-full px-2.5 py-0.5 text-[10.5px] font-bold">
+                  Jejaring Mitra
+                </span>
+                <h3 className="font-editorial mt-2 text-base font-semibold text-[#1E1510]">
+                  Penjahit Lokal Wukirsari
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-[#5A4A3F]">
+                  Sekitar Karang Kulon &amp; Imogiri · jasa jahit mitra lokal ~Rp 250 rb/baju.
+                </p>
+              </div>
+              <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#9C5525]">
+                Cari di Google Maps <ExternalLink className="h-3.5 w-3.5" />
+              </span>
+            </a>
+
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=Kantor+Kalurahan+Wukirsari+Imogiri+Bantul"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="liquid-glass jelly-card-hover flex flex-col justify-between p-4"
+            >
+              <div>
+                <span className="jelly-badge-mint inline-flex rounded-full px-2.5 py-0.5 text-[10.5px] font-bold">
+                  Kalurahan &amp; BUMDes
+                </span>
+                <h3 className="font-editorial mt-2 text-base font-semibold text-[#1E1510]">
+                  Kantor Kalurahan &amp; BUMDes Wukir Raya
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-[#5A4A3F]">
+                  Dusun Nogosari I, Wukirsari (±5 menit dari Kampung Batik Giriloyo).
+                </p>
+              </div>
+              <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1F7A4C]">
+                Buka Google Maps <ExternalLink className="h-3.5 w-3.5" />
+              </span>
+            </a>
           </div>
 
-          {/* 8-Point Mandatory Field Evidence Checklist */}
-          <div className="liquid-glass p-5 sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="h-5 w-5 text-[#1F7A4C]" />
-                <h3 className="font-editorial text-xl font-semibold text-[#1E1510]">
-                  8 Aset Bukti Primer yang Wajib Dibawa Pulang (Rule 04 Safe)
-                </h3>
-              </div>
-              <span className="jelly-badge-mint rounded-full px-3 py-1 text-[11px] font-bold">
-                Wajib Anonimkan Nama &amp; Nomor Pribadi di Slide
-              </span>
+          {/* Action CTAs into live product */}
+          <div className="liquid-glass flex flex-wrap items-center justify-between gap-3 p-5">
+            <div>
+              <p className="font-editorial text-lg font-semibold text-[#1E1510]">
+                Coba Langsung Pratinjau Batik Tulis Giriloyo
+              </p>
+              <p className="text-xs text-[#5A4A3F]">
+                Putar 3D 360° tanpa install app, uji kecukupan pola jahit XXL, atau lihat deck
+                presentasi proyek.
+              </p>
             </div>
-
-            <ol className="mt-4 grid gap-2.5 sm:grid-cols-2">
-              {EVIDENCE_CHECKLIST.map((item, idx) => (
-                <li
-                  key={item}
-                  className="liquid-subcard flex items-start gap-2.5 p-3 text-xs leading-relaxed text-[#1E1510]"
-                >
-                  <span className="font-mono-num mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#1E3A5F] text-[10px] font-bold text-white">
-                    {idx + 1}
-                  </span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ol>
-
-            {/* Quick action buttons into live product */}
-            <div className="mt-6 flex flex-wrap gap-2.5 border-t border-[#E3D8CA]/80 pt-5">
+            <div className="flex flex-wrap gap-2.5">
               <Link
                 href="/reka/kain_wkr_001"
-                className="jelly-btn-primary jelly-interactive inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-5 text-xs font-semibold sm:text-sm"
+                className="jelly-btn-primary jelly-interactive inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full px-5 text-xs font-semibold sm:text-sm"
               >
                 <Sparkles className="h-4 w-4" />
-                Tes Demo 3D &amp; Try-On Sekarang
+                Studio 3D &amp; Try-On
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                href="/unggah"
-                className="jelly-btn-sogan jelly-interactive inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-5 text-xs font-semibold sm:text-sm"
-              >
-                <Camera className="h-4 w-4" />
-                Unggah Foto Kain Lapangan
-              </Link>
-              <Link
                 href="/jahit/kain_wkr_001"
-                className="jelly-btn-glass jelly-interactive inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-5 text-xs font-semibold text-[#1E1510] sm:text-sm"
+                className="jelly-btn-glass jelly-interactive inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full px-4 text-xs font-semibold text-[#1E1510] sm:text-sm"
               >
                 <Scissors className="h-4 w-4" />
-                Cek Rumus Sanggit &amp; Tech Pack
+                Cek Rumus Jahit
               </Link>
               <Link
                 href="/"
-                className="jelly-btn-glass jelly-interactive inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-5 text-xs font-semibold text-[#1E1510] sm:text-sm"
+                className="jelly-btn-glass jelly-interactive inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full px-4 text-xs font-semibold text-[#1E1510] sm:text-sm"
               >
                 <Compass className="h-4 w-4" />
-                Kembali ke Galeri
+                Kembali ke Koleksi
               </Link>
             </div>
           </div>
@@ -813,12 +731,12 @@ export default function StudiKasusPage() {
         <footer className="liquid-subcard flex items-start gap-2.5 p-4 text-xs leading-relaxed text-[#5A4A3F]">
           <Ruler className="mt-0.5 h-4 w-4 shrink-0 text-[#9C5525]" />
           <p>
-            <strong className="text-[#1E1510]">Transparansi Sumber Data:</strong> Data profil desa
-            berasal dari BPS Podes 2024 / Dashboard GSDI (Kalurahan Wukirsari, Kode{" "}
+            <strong className="text-[#1E1510]">Transparansi Sumber Data:</strong> Profil desa
+            bersumber dari BPS Podes 2024 / Peta Desa GSDI (Kalurahan Wukirsari, Kode{" "}
             <span className="font-mono-num">3402090008</span>), pengumuman resmi UN Tourism Best
-            Tourism Villages 2024, ADWI Kemenparekraf 2023, serta publikasi Paguyuban Batik Tulis
-            Giriloyo. Seluruh angka kalibrasi potong &amp; bukti wawancara lapangan wajib diisi dari
-            hasil kunjungan nyata sebelum Demo Day.
+            Tourism Villages 2024 &amp; ADWI 2023, serta wawancara lapangan langsung di Kampung
+            Batik Tulis Giriloyo pada 10 Desember 2026 bersama dua pengurus inti (ditampilkan dengan
+            kode anonim W1 dan W2 untuk menjaga privasi narasumber).
           </p>
         </footer>
       </main>
