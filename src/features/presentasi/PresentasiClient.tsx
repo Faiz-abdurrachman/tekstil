@@ -29,6 +29,7 @@ import {
   Slide7AiRigorProof,
   Slide8VillageEconomics,
   Slide9ScaleAndDemo,
+  Slide10DataSourcesAppendix,
 } from "./components/SlideViews";
 
 function subscribeCoarsePointer(onStoreChange: () => void): () => void {
@@ -216,6 +217,9 @@ export function PresentasiClient() {
           e.preventDefault();
           goToSlide(idx);
         }
+      } else if (e.key === "0" && totalSlides >= 10) {
+        e.preventDefault();
+        goToSlide(9);
       }
     };
 
@@ -248,8 +252,10 @@ export function PresentasiClient() {
         return <Slide7AiRigorProof />;
       case 7:
         return <Slide8VillageEconomics />;
-      default:
+      case 8:
         return <Slide9ScaleAndDemo />;
+      default:
+        return <Slide10DataSourcesAppendix />;
     }
   };
 

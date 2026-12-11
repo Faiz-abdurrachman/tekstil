@@ -134,7 +134,7 @@ export const SLIDES: SlideMeta[] = [
         "Galeri fisik memakai kerangka pola kaca (motif Semen Gurda) inisiatif pengurus muda (W2)",
       ],
       scriptQuote:
-        "Kemarin kami turun langsung ke Kampung Batik Giriloyo, Wukirsari. Di sana, selembar batik tulis bernilai delapan ratus ribu hingga dua setengah juta rupiah dikerjakan hingga tiga bulan. Uniknya, agar pembeli tidak bingung membayangkan kain lembaran jadi baju, pengurus galeri menempelkan kain ke selembar kerangka kaca. Kami hadir membawa inisiatif warga itu menjadi kemeja 3D interaktif.",
+        "Karya batik tulis yang dikerjakan manual tiga bulan nggak seharusnya kalah jualan online cuma karena foto datar. Di Kampung Batik Giriloyo, Wukirsari — Juara Desa Wisata Dunia 2024 — kunjungan 45.000 wisatawannya tahun ini lagi turun sehingga mereka harus ngebut online. Tapi baru 1 dari 35 pengurus yang pegang konten digital, dan buat membayangkan kain Rp 800 ribu sampai 2,5 juta jadi baju, di galeri saja masih pakai pola kaca. Gimana kalau 1 foto kain langsung berubah jadi 5 kartu jualan, baju 3D 360 derajat, dan Try-On tanpa install app? Itulah SANGGIT.",
       talkingPoints: [
         "Sambil bicara, klik swatch Sido Mukti Indigo atau Sekar Jagad di panel kanan agar juri melihat respons 3D real-time.",
         "Tekankan kita tidak menggantikan kerangka kaca fisik di toko, melainkan melengkapinya untuk pembeli online dan reseller.",
@@ -506,7 +506,49 @@ export const SLIDES: SlideMeta[] = [
           judge: "Panel Juri (Tim & Eksekusi)",
           question: "Bagaimana pembagian kerja tim kalian selama 4 hari hackathon ini?",
           answer:
-            "Kami berdua bekerja paralel lewat branch, Pull Request, dan GitHub Actions CI. Faiz memegang riset lapangan Giriloyo, arsitektur inti 3D & Try-On, audit keamanan/E2E QA, pitch deck 9 slide, dan UI Modern Keraton Atelier. Mas Faris membangun fitur Asisten Jualan /pasar, Bot Telegram /kit & /stat, sistem AI Observability /api/traces, serta hardening demo-day F1-F13 dan unit test.",
+            "Kami berdua bekerja paralel lewat branch, Pull Request, dan GitHub Actions CI. Faiz memegang riset lapangan Giriloyo, arsitektur inti 3D & Try-On, audit keamanan/E2E QA, pitch deck, dan UI Modern Keraton Atelier. Mas Faris membangun fitur Asisten Jualan /pasar, Bot Telegram 5 kartu + promo, sistem AI Observability /api/traces, serta hardening demo-day F1-F13 dan unit test.",
+        },
+      ],
+    },
+  },
+  {
+    id: 10,
+    slug: "lampiran-sumber-data-sitasi",
+    chapter: "10 Lampiran Q&A",
+    chapterShort: "Sumber Data",
+    title: "Seluruh angka bersumber dari lapangan, data resmi, dan log terukur.",
+    summary:
+      "Tabel verifikasi data primer wawancara Giriloyo (10 Des 2026), data resmi BPS Podes 2024 / GSDI, benchmark Google & Shopify, serta bukti terukur sistem SANGGIT.",
+    notes: {
+      duration: "Khusus Sesi Q&A (tekan tombol 0 atau End)",
+      storyBeat: {
+        start:
+          "Slide ini tidak perlu dibacakan di 5 menit pitch utama — simpan sebagai senjata pamungkas ketika juri menanyakan sumber angka atau validitas wawancara.",
+        turn:
+          "Saat juri bertanya sumber harga, jumlah wisatawan, 315 UMKM, atau angka 59% dan +44%, tekan tombol 0 lalu tunjuk baris yang sesuai di layar.",
+        bridge:
+          "Tegaskan bahwa seluruh rekaman suara wawancara 10 Desember 2026 serta log /api/traces siap diperiksa langsung.",
+      },
+      keyNumbers: [
+        "W1 & W2 (10 Des 2026): Rp 800 rb-2,5 jt, 2,5m x 1,05-1,10m, 2-3 bln, 100-125 ptg/bln, 45.000 tamu/th, jahit Rp 250 rb vs 500-700 rb, 1/35 pengurus digital, izin uji 1-2 kain",
+        "BPS Podes 2024 / GSDI: 315 UMKM batik, 25 penjahit, 18.563 jiwa, 16 dusun, skor digital 95/100 (solidaritasdigital.id/#desa=3402090008)",
+        "Google Official Blog (14 Jun 2023): 59% kecewa beda ekspektasi, 42% kurang terwakili model",
+        "Shopify Official: +44% add-to-cart & +27% order (Rebecca Minkoff), hingga +94% rata-rata 3D/AR",
+      ],
+      scriptQuote:
+        "Bapak-Ibu bisa lihat di slide lampiran ini, setiap angka yang kami sampaikan tadi memiliki sumber persisnya: kolom kiri adalah hasil rekaman wawancara langsung kami di Gazebo Giriloyo tanggal 10 Desember bersama narasumber W1 dan W2, sedangkan kolom kanan adalah data resmi BPS Podes 2024 / GSDI, riset Google & Shopify, serta hasil tes terukur sistem SANGGIT.",
+      talkingPoints: [
+        "Gunakan slide ini hanya saat Q&A supaya 5 menit utama tetap fokus ke cerita dan demo.",
+        "Tekankan kepatuhan Rule 04: nama asli & nomor pribadi narasumber sengaja dianonimkan sebagai W1 dan W2 di materi publik.",
+      ],
+      stageTip:
+        "Tekan angka 0 atau tombol End kapan saja di sesi Q&A untuk memunculkan tabel sitasi ini dalam sekejap.",
+      judgeQa: [
+        {
+          judge: "Panel Juri (Verifikasi Data)",
+          question: "Apakah angka 45.000 wisatawan dan omzet penjualan kain itu benar-benar dari lapangan?",
+          answer:
+            "Benar, seluruh angka kolom kiri terekam langsung dalam audio wawancara di Gazebo Paguyuban Giriloyo tanggal 10 Desember 2026 bersama dua pengurus inti (W1 & W2). Bahkan perbedaan tren omzet historis (wisata lebih besar) vs tren tahun ini (kunjungan turun sehingga kain menjadi penopang) kami catat apa adanya.",
         },
       ],
     },

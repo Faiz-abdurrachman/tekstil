@@ -890,3 +890,162 @@ export function Slide9ScaleAndDemo() {
     </div>
   );
 }
+
+/* ==========================================================================
+   SLIDE 10 (APPENDIX Q&A): TABEL SUMBER DATA & SITASI TERVERIFIKASI
+   ========================================================================== */
+const PRIMARY_CITATIONS = [
+  {
+    metric: "Rp 800 rb – 2,5 jt",
+    detail: "Harga batik tulis manual (2–3 bln; 2× batik & 2× warna)",
+    source: "W2 · 10 Des 2026",
+  },
+  {
+    metric: "2,5 m × 1,05–1,10 m",
+    detail: "Ukuran standar kain lembaran (cukup hingga XXL)",
+    source: "W2 · 10 Des 2026",
+  },
+  {
+    metric: "~100–125 ptg / bln",
+    detail: "Penjualan galeri Paguyuban (Nov: 120; puncak ~200)",
+    source: "W1 & W2 · 10 Des",
+  },
+  {
+    metric: "~45.000 tamu / th",
+    detail: "Kunjungan wisata (~4.000/bln; tahun ini menurun)",
+    source: "W2 · 10 Des 2026",
+  },
+  {
+    metric: "Rp 250 rb / baju",
+    detail: "Jasa jahit mitra desa (vs Rp 500–700 rb di luar desa)",
+    source: "W2 · 10 Des 2026",
+  },
+  {
+    metric: "1 dari 35 pengurus",
+    detail: "Penggerak digital harian; pola kaca fisik; izin uji 1–2 kain",
+    source: "W1 & W2 · 10 Des",
+  },
+] as const;
+
+const EXTERNAL_CITATIONS = [
+  {
+    tag: "BPS PODES 2024 / GSDI",
+    metric: "315 UMKM batik · 25 penjahit · 18.563 jiwa · 16 dusun · Skor 95/100",
+    source: "solidaritasdigital.id/#desa=3402090008 (Kalurahan Wukirsari)",
+  },
+  {
+    tag: "PENGHARGAAN RESMI",
+    metric: "Juara 1 ADWI 2023 & UN Tourism Best Tourism Villages 2024",
+    source: "Kemenparekraf RI & UN Tourism (Cartagena, Kolombia)",
+  },
+  {
+    tag: "GOOGLE (14 JUN 2023)",
+    metric: "59% pembeli online kecewa beda ekspektasi; 42% tak terwakili model",
+    source: "Google Official Blog — Virtual Try-On for Apparel Shopping",
+  },
+  {
+    tag: "SHOPIFY OFFICIAL",
+    metric: "+44% add-to-cart, +27% order (Rebecca Minkoff); rata-rata 3D/AR +94%",
+    source: "Shopify Enterprise Case Study & Merchant AR/3D Benchmark",
+  },
+  {
+    tag: "BUKTI SISTEM SANGGIT",
+    metric: "20/20 Eval (0% halusinasi) · 85/85 Vitest CI · Rp 0/scan 3D & cache Blob",
+    source: "evals/reports/latest-eval-report.json & /api/traces (live)",
+  },
+] as const;
+
+export function Slide10DataSourcesAppendix() {
+  return (
+    <div className="space-y-4">
+      <KeynoteHeading
+        eyebrow="10 Lampiran Q&A · Sitasi & Verifikasi"
+        title="Seluruh angka bersumber dari lapangan, data resmi, dan log terukur."
+      />
+
+      <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
+        {/* Left: Primary Field Interviews (10 Dec 2026) */}
+        <GlassPanel tone="elevated" className="flex flex-col justify-between gap-2.5 p-4 lg:col-span-6">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#059669]">
+              DATA PRIMER · WAWANCARA GIRILOYO (10 DES 2026)
+            </span>
+            <span className="rounded-full bg-[#ECFDF5] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#059669]">
+              Rekaman Asli W1 &amp; W2
+            </span>
+          </div>
+
+          <div className="divide-y divide-[#E2E8F0] overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white/90">
+            {PRIMARY_CITATIONS.map((row) => (
+              <div
+                key={row.metric}
+                className="grid grid-cols-12 items-center gap-2 px-3 py-2 text-xs"
+              >
+                <span className="col-span-4 font-mono text-[11.5px] font-extrabold text-[#0F172A]">
+                  {row.metric}
+                </span>
+                <span className="col-span-6 text-[11.5px] leading-snug text-[#334155]">
+                  {row.detail}
+                </span>
+                <span className="col-span-2 text-right font-mono text-[10px] font-semibold text-[#059669]">
+                  {row.source}
+                </span>
+              </div>
+            ))}
+          </div>
+        </GlassPanel>
+
+        {/* Right: Secondary Official Data, Global Benchmarks & System Proof */}
+        <GlassPanel tone="azure" className="flex flex-col justify-between gap-2.5 p-4 lg:col-span-6">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#0284C7]">
+              DATA RESMI, RISET ONLINE &amp; BUKTI SISTEM
+            </span>
+            <span className="rounded-full bg-white/90 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#0284C7]">
+              Dapat Diaudit
+            </span>
+          </div>
+
+          <div className="space-y-2">
+            {EXTERNAL_CITATIONS.map((item) => (
+              <div
+                key={item.tag}
+                className="rounded-xl border border-white bg-white/90 px-3 py-2 shadow-xs"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] font-extrabold tracking-[0.06em] text-[#0284C7]">
+                    {item.tag}
+                  </span>
+                  <span className="truncate font-mono text-[9.5px] text-[#64748B]">
+                    {item.source}
+                  </span>
+                </div>
+                <p className="mt-0.5 text-[11.5px] font-semibold leading-snug text-[#0F172A]">
+                  {item.metric}
+                </p>
+              </div>
+            ))}
+          </div>
+        </GlassPanel>
+      </div>
+
+      {/* Footer Ethics & Verification Strip */}
+      <GlassPanel
+        tone="subtle"
+        rounded="2xl"
+        className="flex flex-col gap-1.5 px-4 py-2 text-[11px] lg:flex-row lg:items-center lg:justify-between"
+      >
+        <div className="flex items-center gap-2 text-[#0F172A]">
+          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#0284C7]" strokeWidth={2} />
+          <span>
+            <strong className="text-[#0284C7]">Etika Rule 04:</strong> Nama &amp; kontak narasumber lapangan dianonimkan (W1 = Sekretaris Paguyuban, W2 = Pengurus Senior); rekaman asli tersedia untuk verifikasi juri.
+          </span>
+        </div>
+        <span className="font-mono text-[10px] font-bold text-[#475569]">
+          Pintasan Q&amp;A: tekan tombol 0 / End
+        </span>
+      </GlassPanel>
+    </div>
+  );
+}
+
