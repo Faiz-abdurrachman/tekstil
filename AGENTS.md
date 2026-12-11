@@ -1,6 +1,6 @@
 # AGENTS.md — Panduan Tim & Handoff Log SANGGIT (Faiz & Mas Faris)
 
-> **Terakhir diperbarui:** 11 Desember 2026 (02:10 WIB) — menuju **Demo Day 12 Desember 2026**
+> **Terakhir diperbarui:** 11 Desember 2026 (11:45 WIB) — menuju **Demo Day 12 Desember 2026**
 > **Auto-read AI:** File ini otomatis dibaca AI agent milik **Faiz** dan **Mas Faris**. Cukup baca **Tabel TL;DR** di bawah untuk sinkron dalam 10 detik tanpa baca panjang.
 
 ## 0. TL;DR Cepat untuk AI Baru (Baca Ini Saja Dulu!)
@@ -8,7 +8,7 @@
 | Komponen | Kondisi Terkini |
 |---|---|
 | **Live Production** | `https://sanggit-wukirsari.vercel.app` (deploy via `npx vercel --prod --yes`; semua env key aktif) |
-| **Riwayat PR** | **PR #1** (Mas Faris: Kit Jualan `/pasar`, Bot `/kit`/`/stat`, Tracer, F1–F13 — *merged*) · **PR #2** (Faiz: Audit `G3/G4/G5/G8/G10`, redaksi secret, tarif Des 2026, CI — *merged*) · **PR #3** (Faiz: E2E QA, fix Hydration `#418`, fix focus trap slider, trace Blob lintas-Lambda — *merged & live*) · **PR #4** (Faiz: Deck `/presentasi` V4 **9 Slide Keynote** — *merged & live*) · **PR #5** (Faiz: Rombak UI **Modern Keraton Atelier** Hybrid A+C di `/`, `/unggah`, `/reka`, `/jahit`, `/pasar`; 0 ubah logika bisnis — *open*) |
+| **Riwayat PR** | **PR #1** (Mas Faris: Kit Jualan `/pasar`, Bot `/kit`/`/stat`, Tracer, F1–F13 — *merged*) · **PR #2** (Faiz: Audit `G3/G4/G5/G8/G10`, redaksi secret, tarif Des 2026, CI — *merged*) · **PR #3** (Faiz: E2E QA, fix Hydration `#418`, fix focus trap slider, trace Blob lintas-Lambda — *merged & live*) · **PR #4** (Faiz: Deck `/presentasi` V4 **9 Slide Keynote** — *merged & live*) · **PR #5** (Faiz: UI **Modern Keraton Atelier** + wallpaper Kawung/trim Tumpal, fix TopNav bleed, fix Try-On per-engine timeout + `viton_hd` + kalibrasi fallback 2D; `/presentasi` & logika bisnis aman — *merged & live*) |
 | **Backup Rollback** | `backup/pre-faris-v3` (`2255be0`) · `backup/faris-v1-1` (`e7fb0dd`) · `backup/deck-5slide-v3` (deck 5-slide lama) |
 | **Kualitas & CI** | `pnpm test`: **39/39** lulus (9 file) · `pnpm build`: hijau · Eval: **20/20** (`0%` halusinasi) · CI aktif di `.github/workflows/ci.yml` |
 | **Data Lapangan Wajib** | Giriloyo 10 Des 2026 (W1 & W2): Kain tulis **Rp 800 rb–2,5 jt** (`2,5m × 1,05–1,10m`, 2–3 bln), jual **100–125 ptg/bln**, tamu **45.000/th**, jahit desa **Rp 250 rb** *(vs Rp 500–700 rb kota)*, **1/35** pengurus digital, izin uji pajang 1–2 kain ber-QR |
