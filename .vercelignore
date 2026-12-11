@@ -21,3 +21,10 @@
 /.git/
 /*.tsbuildinfo
 /*.log
+
+# Local raw field media & scratch folders
+/batik/
+/batik.zip
+/foto batik/
+/rekaman suara/
+/faris/
