@@ -3,12 +3,12 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   transpilePackages: ["three"],
-  serverExternalPackages: ["@gradio/client"],
+  serverExternalPackages: ["@gradio/client", "@napi-rs/canvas"],
   outputFileTracingRoot: path.join(__dirname),
   outputFileTracingIncludes: {
     "/api/fabrics/analyze": ["./prompts/**/*"],
     "/api/try-on": ["./prompts/**/*", "./public/samples/**/*"],
-    "/api/telegram/webhook": ["./prompts/**/*"],
+    "/api/telegram/webhook": ["./prompts/**/*", "./public/samples/**/*"],
     "/api/marketing/clean": ["./prompts/**/*"],
   },
   images: {

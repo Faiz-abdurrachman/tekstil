@@ -1,6 +1,6 @@
 # STATUS.md — Status Quo SANGGIT
 
-> **Diperbarui**: 11 Desember 2026 (02:10 WIB)
+> **Diperbarui**: 11 Desember 2026
 > **Ringkasan cepat lintas-tim (auto-read AI)**: lihat tabel TL;DR di bagian paling atas [`AGENTS.md`](./AGENTS.md)
 > **Dokumentasi alur**: [`docs/APP-FLOWS.md`](./docs/APP-FLOWS.md) · **Rencana kerja**: [`docs/EXECUTION-PLAN.md`](./docs/EXECUTION-PLAN.md)
 
@@ -14,8 +14,8 @@ Dokumen ini menjawab satu pertanyaan: **apa yang benar-benar berjalan sekarang, 
 |---|---|
 | Produk | Web app mobile-first bergaya **Modern Keraton Atelier**: foto kain → AI analisis → pratinjau baju 3D & Try-On → Kit Jualan `/pasar` (caption + 4 poster PNG) → kalkulator kain/*sanggit* → tech pack WA; plus bot Telegram admin & deck presentasi `/presentasi` (9 slide) |
 | Stack | Next.js 15 (App Router) · React 19 · Three.js/R3F · Gemini (`@google/genai`) · HuggingFace / fal.ai · Vercel Blob · Vitest + GitHub Actions CI |
-| Status PR | **PR #1** (Mas Faris, *merged*) · **PR #2** (Audit keamanan/tarif/CI, *merged*) · **PR #3** (Fix Hydration `#418`, focus trap slider, trace Vercel Blob, *merged & live*) · **PR #4** (Deck `/presentasi` V4 9 Slide Keynote, *merged & live*) · **PR #5** (UI Modern Keraton Atelier Hybrid A+C seluruh halaman web app, *open*) |
-| Deploy & QA Live | Live di **`https://sanggit-wukirsari.vercel.app`** — sudah diverifikasi E2E penuh + visual QA Playwright; **39/39 unit test** lulus |
+| Status PR | **PR #1** (Mas Faris, *merged*) · **PR #2** (Audit keamanan/tarif/CI, *merged*) · **PR #3** (Fix Hydration `#418`, focus trap slider, trace Vercel Blob, *merged & live*) · **PR #4** (Deck `/presentasi` V4 9 Slide Keynote, *merged & live*) · **PR #5** (UI Modern Keraton Atelier Hybrid A+C seluruh halaman web app, *merged*) · **PR #7** (Bot Telegram alur penjual 5 kartu + promo, *open*) |
+| Deploy & QA Live | Live di **`https://sanggit-wukirsari.vercel.app`** — sudah diverifikasi E2E penuh + visual QA Playwright; **85/85 unit test** lulus |
 
 ---
 
@@ -42,13 +42,17 @@ Legenda: ✅ berjalan di kode · 🟡 berjalan bila dikonfigurasi · 🧪 ada bu
 
 | Kapabilitas | Status | Bukti / Lokasi |
 |---|---|---|
-| Foto kain → analisis → review → terbit + QR | 🟡 | `src/telegram/bot-handler.ts:268–353`, `:478–567` |
-| Perintah `/katalog`, `/cek`, `/start` | ✅ | `bot-handler.ts:94–169` |
-| Asisten Jualan `/kit` + tombol pasca-terbit | 🟡 | `bot-handler.ts:171–250`, `:389–428` |
-| `/stat` ringkasan biaya & latency | ✅ | `bot-handler.ts:251–266` |
+| Foto kain → analisis → review → terbit + QR | 🟡 | `src/telegram/bot-handler.ts` |
+| Menu tombol: Tambah Kain, Pilih Kain, Cek Jahit, Bantuan | ✅ | `bot-handler.ts` (`mainMenuKeyboard`) |
+| Alur penjual sepenuhnya berbasis tombol (tanpa mengetik kode kain) | ✅🧪 | `bot-handler.ts`; PR #7 |
+| Perintah `/start`, `/help`, `/katalog`, `/kit`, `/cek`, `/stat` | ✅ | `bot-handler.ts` |
+| Kit Jualan **5 kartu** (kain asli + 4 simulasi baju) | ✅🧪 | `src/telegram/kit-render.ts`, `kit-service.ts` |
+| Harga promo 0/5/10/15% via tombol; harga web tetap awal | ✅🧪 | `bot-handler.ts`, `kit-render.ts` |
+| Unduh 5 PNG, format Story/Marketplace, link 3D | ✅ | `bot-handler.ts` (`fullKitKeyboard`) |
+| `/stat` ringkasan biaya & latency | ✅ | `bot-handler.ts` |
 | Dedup `update_id` | ✅🧪 | `src/telegram/update-dedup.ts` |
 | Webhook selalu ACK 200 + auth timing-safe | ✅ | `src/app/api/telegram/webhook/route.ts` |
-| Mode polling lokal | ✅ | `scripts/telegram-bot-polling.ts` |
+| Mode polling lokal + worker 24 jam (webhook dilepas) | ✅ | `scripts/telegram-bot-polling.ts`, `Dockerfile.bot` |
 
 ### Asisten Jualan
 
@@ -71,13 +75,13 @@ Legenda: ✅ berjalan di kode · 🟡 berjalan bila dikonfigurasi · 🧪 ada bu
 
 ---
 
-## 3. Bukti Verifikasi (terakhir dijalankan 10 Des 2026)
+## 3. Bukti Verifikasi (terakhir dijalankan 11 Des 2026)
 
 | Perintah | Hasil | Cakupan |
 |---|---|---|
-| `pnpm test` | ✅ 37/37 lulus (9 file) | cutting engine, security, caption parser, marketing templates, rate limit, tracer, pricing, prompt fallback, dedup |
-| `pnpm eval` | ✅ v2 **20/20** (v1 13/20) | **Mode offline** (guardrail simulation, tanpa `GEMINI_API_KEY`) |
+| `pnpm test` | ✅ **85/85 lulus (17 file)** | cutting engine, security, caption parser, marketing templates, rate limit, tracer, pricing, prompt fallback, dedup, llm-client, openrouter-image, kit-render, catalog-cache, telegram-network, agent |
 | `pnpm build` | ✅ hijau | Semua route termasuk `/pasar/[id]`, `/api/marketing/clean`, `/api/traces` |
+| `pnpm eval` | ✅ v2 **20/20** (v1 13/20) | **Mode offline** (guardrail simulation, tanpa `GEMINI_API_KEY`) |
 | Smoke lokal (prod server) | ✅ | `/api/traces` 200, `/pasar/kain_wkr_001` 200, `/api/marketing/clean` gagal anggun tanpa key |
 | Vercel Preview (PR #1) | ✅ (dilaporkan GitHub) | Tidak diperiksa manual di dokumen ini |
 

@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ArrowRight, Camera, Check, Loader2, RotateCw } from "lucide-react";
+import { ArrowRight, Check, Loader2, RotateCw } from "lucide-react";
 import {
   BatikTumpalTrim,
   KawungCornerWatermark,
@@ -106,13 +106,6 @@ export function HomeAtelierHero({ fabrics }: { fabrics: FabricItem[] }) {
               >
                 <span>Mulai Reka 3D</span>
                 <ArrowRight className="h-4 w-4 shrink-0" />
-              </Link>
-              <Link
-                href="/unggah"
-                className="jelly-btn-glass jelly-interactive inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold text-[#1D1612]"
-              >
-                <Camera className="h-4 w-4 shrink-0 text-[#8B4A1E]" />
-                <span>Unggah Foto Kain</span>
               </Link>
             </div>
 

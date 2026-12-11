@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Plus, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, Sparkles } from "lucide-react";
 import { HomeAtelierHero } from "@/components/HomeAtelierHero";
 import { TopNav } from "@/components/TopNav";
 import { NitikDivider } from "@/components/ui/BatikOrnaments";
@@ -71,13 +71,9 @@ export default async function HomePage() {
                 Ketuk salah satu kain untuk masuk ke Studio 3D 360°, Try-On badan, atau unduh Kit Jualan.
               </p>
             </div>
-            <Link
-              href="/unggah"
-              className="jelly-btn-glass jelly-interactive inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-[#1D1612]"
-            >
-              <Plus className="h-3.5 w-3.5 text-[#8B4A1E]" />
-              <span>Tambah Kain Baru</span>
-            </Link>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C5A059]/45 bg-[#FFFDF9]/80 px-4 py-1.5 text-xs font-medium text-[#5C4E44]">
+              Penjual menambah kain lewat Bot Telegram
+            </span>
           </div>
 
           <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
