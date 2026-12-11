@@ -237,59 +237,40 @@ export function Slide2BuyerProblem() {
             className="flex h-full flex-col justify-between gap-5 p-6"
           >
             <div className="grid grid-cols-2 gap-4">
-              {/* Offline Pola Kaca visual with descending glass stencil */}
-              <div className="relative h-[220px] overflow-hidden rounded-2xl border border-[#E5DACB] bg-[#FAF7F2]">
-                <img
-                  src="/samples/wahyu-tumurun.jpg"
-                  alt="Kain batik di balik pola kaca"
-                  className="h-full w-full object-cover"
+              {/* Real Field Photo: Pola Kaca Kemeja inside Galeri Giriloyo */}
+              <div className="relative h-[225px] overflow-hidden rounded-2xl border border-[#E5DACB] bg-[#FAF7F2]">
+                <motion.img
+                  src="/dokumentasi/pola-kaca-galeri.jpg"
+                  alt="Foto asli pola kaca kerangka kemeja di Galeri Paguyuban Giriloyo"
+                  initial={reduced ? { scale: 1 } : { scale: 1.09, y: -6 }}
+                  animate={{ scale: 1, y: 0 }}
+                  transition={{ duration: 0.85, delay: 0.14, ease: EXPO_OUT }}
+                  className="h-full w-full object-cover object-left"
                 />
-                <motion.svg
-                  viewBox="0 0 200 220"
-                  className="absolute inset-0 h-full w-full"
+                <div
                   aria-hidden="true"
-                  initial={reduced ? { opacity: 1 } : { y: -32, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ duration: 0.72, delay: 0.28, ease: EXPO_OUT }}
-                >
-                  <defs>
-                    <mask id="shirt-cutout">
-                      <rect width="200" height="220" fill="white" />
-                      <path
-                        d="M78,34 L100,48 L122,34 L152,48 L178,96 L154,110 L140,84 L140,192 L60,192 L60,84 L46,110 L22,96 L48,48 Z"
-                        fill="black"
-                      />
-                    </mask>
-                  </defs>
-                  <rect
-                    width="200"
-                    height="220"
-                    fill="rgba(255,255,255,0.78)"
-                    mask="url(#shirt-cutout)"
-                  />
-                  <path
-                    d="M78,34 L100,48 L122,34 L152,48 L178,96 L154,110 L140,84 L140,192 L60,192 L60,84 L46,110 L22,96 L48,48 Z"
-                    fill="none"
-                    stroke="#13294B"
-                    strokeWidth="2.5"
-                  />
-                </motion.svg>
-                <span className="absolute bottom-2.5 left-2.5 rounded-full bg-[#13294B] px-3 py-1 font-mono text-[10px] font-bold text-white">
-                  OFFLINE · POLA KACA (1 MODEL)
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/55 to-transparent"
+                />
+                <span className="absolute bottom-2.5 left-2.5 rounded-full bg-[#13294B]/95 px-2.5 py-1 font-mono text-[9.5px] font-bold text-white shadow-xs">
+                  FOTO GALERI · POLA KACA (1 MODEL)
                 </span>
               </div>
 
-              {/* Online Flat Cloth */}
-              <div className="relative h-[220px] overflow-hidden rounded-2xl border border-[#E5DACB] bg-[#FAF7F2]">
+              {/* Real Field Photo: Flat Raw Batik Cloth at Giriloyo */}
+              <div className="relative h-[225px] overflow-hidden rounded-2xl border border-[#E5DACB] bg-[#FAF7F2]">
                 <motion.img
-                  src="/samples/sido-mukti-indigo.jpg"
-                  alt="Foto kain datar di katalog online"
+                  src="/dokumentasi/kain-mentahan-galeri.jpg"
+                  alt="Foto asli kain batik tulis lembaran datar di Giriloyo"
                   initial={reduced ? { scale: 1 } : { scale: 1.07 }}
                   animate={{ scale: 1 }}
-                  transition={{ duration: 0.8, delay: 0.16, ease: EXPO_OUT }}
-                  className="h-full w-full object-cover opacity-90"
+                  transition={{ duration: 0.85, delay: 0.22, ease: EXPO_OUT }}
+                  className="h-full w-full object-cover"
                 />
-                <span className="absolute bottom-2.5 left-2.5 rounded-full bg-[#8B5A2B] px-3 py-1 font-mono text-[10px] font-bold text-white">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/55 to-transparent"
+                />
+                <span className="absolute bottom-2.5 left-2.5 rounded-full bg-[#8B5A2B]/95 px-2.5 py-1 font-mono text-[9.5px] font-bold text-white shadow-xs">
                   ONLINE · KAIN DATAR
                 </span>
               </div>
@@ -887,20 +868,53 @@ export function Slide7ImpactAndPilot() {
           <GlassPanel
             tone="elevated"
             rounded="3xl"
-            className="flex h-full flex-col justify-between gap-4 p-7 sm:p-8"
+            className="flex h-full flex-col justify-between gap-3.5 p-6 sm:p-7"
           >
             <span className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#8B5A2B]">
               IZIN PILOT GALERI (10 DES 2026)
             </span>
             <div>
-              <p className="text-3xl font-black leading-tight tracking-tight text-[#142235] sm:text-4xl">
+              <p className="text-2xl font-black leading-tight tracking-tight text-[#142235] sm:text-[28px]">
                 Uji pajang 1-2 kain ber-QR di Galeri Giriloyo.
               </p>
-              <p className="mt-3 text-sm font-semibold text-[#525D6B]">
-                Arsitektur siap dipakai ulang untuk Tenun Lurik Klaten dan Batik Kulon Progo.
+              <p className="mt-1.5 text-xs font-semibold text-[#525D6B] sm:text-sm">
+                Siap dipakai ulang untuk Tenun Lurik Klaten dan Batik Kulon Progo.
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+
+            {/* Real Field Documentation Strip (10 Des 2026) */}
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="relative h-[108px] overflow-hidden rounded-2xl border border-[#E5DACB] bg-[#FAF7F2]">
+                <img
+                  src="/dokumentasi/plang-giriloyo.jpg"
+                  alt="Gerbang Kampung Batik Giriloyo Wukirsari"
+                  className="h-full w-full object-cover"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/60 to-transparent"
+                />
+                <span className="absolute bottom-1.5 left-2 font-mono text-[9px] font-bold text-white">
+                  Kampung Batik Giriloyo
+                </span>
+              </div>
+              <div className="relative h-[108px] overflow-hidden rounded-2xl border border-[#E5DACB] bg-[#FAF7F2]">
+                <img
+                  src="/dokumentasi/galeri-rak-giriloyo.jpg"
+                  alt="Rak pajangan kain tulis di Galeri Paguyuban Giriloyo"
+                  className="h-full w-full object-cover"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/60 to-transparent"
+                />
+                <span className="absolute bottom-1.5 left-2 font-mono text-[9px] font-bold text-white">
+                  Rak Galeri · Lokasi Pilot
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
               <Link
                 href="/"
                 target="_blank"
