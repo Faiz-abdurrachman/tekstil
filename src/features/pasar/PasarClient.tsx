@@ -4,6 +4,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { ArrowLeft, Check, Copy, Download, Sparkles } from "lucide-react";
+import { TopNav } from "@/components/TopNav";
+import { BatikTumpalTrim, KawungCornerWatermark } from "@/components/ui/BatikOrnaments";
 import type { FabricItem } from "@/core/types";
 import { buildMarketingKit, formatRupiah, motifDisplayName } from "@/core/marketing-templates";
 
@@ -296,28 +298,49 @@ export function PasarClient({ fabric }: { fabric: FabricItem }) {
   ];
 
   return (
-    <div className="min-h-screen">
-      <main className="mx-auto max-w-3xl px-4 py-8">
+    <div className="relative min-h-screen">
+      <TopNav />
+      <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
         <Link
           href={`/reka/${fabric.id}`}
-          className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-[#5A4A3F]"
+          className="jelly-btn-glass jelly-interactive mb-5 inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-[#1D1612]"
         >
-          <ArrowLeft className="h-4 w-4" /> Kembali ke pratinjau 3D
+          <ArrowLeft className="h-3.5 w-3.5" /> Kembali ke Studio 3D
         </Link>
 
-        <header className="liquid-glass mb-6 p-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#A97C50]">
-            Asisten Jualan · {fabric.code}
-          </p>
-          <h1 className="font-editorial mt-2 text-2xl font-semibold text-[#1E1510]">{motif}</h1>
-          <p className="mt-1 text-sm text-[#5A4A3F]">
-            {dims} · {dye} · {price}
-          </p>
+        <header className="liquid-glass relative mb-6 overflow-hidden">
+          <BatikTumpalTrim height={6} />
+          <div className="relative p-6 sm:p-7">
+            <KawungCornerWatermark
+              className="absolute -right-6 -bottom-6 h-52 w-52"
+              opacity={0.2}
+            />
+            <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="font-mono-num text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#8B4A1E]">
+                  Asisten Jualan · {fabric.code}
+                </p>
+                <h1 className="font-editorial mt-1.5 text-3xl font-semibold text-[#1D1612] sm:text-4xl">
+                  {motif}
+                </h1>
+                <p className="font-mono-num mt-1 text-xs text-[#5C4E44]">
+                  {dims} · {dye} · <strong className="text-[#1D1612]">{price}</strong>
+                </p>
+              </div>
+              <img
+                src={fabric.texture_image_url}
+                alt={motif}
+                className="h-16 w-16 shrink-0 rounded-2xl border border-[#C5A059]/45 object-cover shadow-xs"
+              />
+            </div>
+          </div>
         </header>
 
         <section className="liquid-glass mb-6 p-6">
-          <h2 className="font-editorial text-lg font-semibold text-[#1E1510]">Kartu Gambar Siap-Post</h2>
-          <p className="mt-1 text-sm text-[#5A4A3F]">
+          <h2 className="font-editorial text-2xl font-semibold text-[#1D1612]">
+            Kartu Gambar Siap-Post
+          </h2>
+          <p className="mt-1 text-sm text-[#5C4E44]">
             Motif 100% dari foto asli kain. Unduh, lalu posting langsung ke Instagram/Shopee/WhatsApp.
           </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -326,61 +349,61 @@ export function PasarClient({ fabric }: { fabric: FabricItem }) {
                 key={card.kind}
                 onClick={() => void downloadCard(card.kind)}
                 disabled={busyCard !== null}
-                className="jelly-btn-glass jelly-interactive flex min-h-[52px] items-center justify-between gap-3 rounded-2xl px-4 text-left text-sm font-semibold text-[#1E1510] disabled:opacity-60"
+                className="jelly-btn-glass jelly-interactive flex min-h-[54px] items-center justify-between gap-3 rounded-2xl px-4 text-left text-sm font-semibold text-[#1D1612] disabled:opacity-60"
               >
                 <span>
                   {card.label}
-                  <span className="block text-xs font-normal text-[#7A6A5D]">{card.hint}</span>
+                  <span className="block text-xs font-normal text-[#5C4E44]">{card.hint}</span>
                 </span>
-                <Download className="h-4 w-4" />
+                <Download className="h-4 w-4 text-[#8B4A1E]" />
               </button>
             ))}
           </div>
-          {cardError && <p className="mt-3 text-sm text-[#B4482E]">{cardError}</p>}
+          {cardError && <p className="mt-3 text-sm text-[#A9281D]">{cardError}</p>}
         </section>
 
         <section className="liquid-glass mb-6 p-6">
-          <h2 className="font-editorial text-lg font-semibold text-[#1E1510]">Caption Siap-Copy</h2>
+          <h2 className="font-editorial text-2xl font-semibold text-[#1D1612]">Caption Siap-Copy</h2>
           <div className="mt-4 space-y-4">
             {captionBlocks.map((block) => (
-              <div key={block.key} className="rounded-2xl border border-[#E8DCCB] bg-white/70 p-4">
+              <div key={block.key} className="rounded-2xl border border-[#C5A059]/30 bg-[#FFFDF9]/85 p-4">
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#A97C50]">
+                  <p className="font-mono-num text-[11px] font-semibold uppercase tracking-wide text-[#8B4A1E]">
                     {block.title}
                   </p>
                   <button
                     onClick={() => void copyText(block.key, block.text)}
-                    className="jelly-btn-glass inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[#1E1510]"
+                    className="jelly-btn-glass inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-[#1D1612]"
                   >
-                    {copied === block.key ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copied === block.key ? <Check className="h-3.5 w-3.5 text-[#1E6B47]" /> : <Copy className="h-3.5 w-3.5" />}
                     {copied === block.key ? "Tersalin" : "Copy"}
                   </button>
                 </div>
-                <pre className="mt-2 whitespace-pre-wrap font-sans text-sm leading-relaxed text-[#3C2F26]">
+                <pre className="mt-2 whitespace-pre-wrap font-sans text-sm leading-relaxed text-[#1D1612]/90">
                   {block.text}
                 </pre>
               </div>
             ))}
-            <div className="rounded-2xl border border-[#E8DCCB] bg-white/70 p-4">
+            <div className="rounded-2xl border border-[#C5A059]/30 bg-[#FFFDF9]/85 p-4">
               <div className="flex items-center justify-between gap-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-[#A97C50]">Hashtag</p>
+                <p className="font-mono-num text-[11px] font-semibold uppercase tracking-wide text-[#8B4A1E]">Hashtag</p>
                 <button
                   onClick={() => void copyText("hashtags", kit.hashtags)}
-                  className="jelly-btn-glass inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[#1E1510]"
+                  className="jelly-btn-glass inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-[#1D1612]"
                 >
-                  {copied === "hashtags" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copied === "hashtags" ? <Check className="h-3.5 w-3.5 text-[#1E6B47]" /> : <Copy className="h-3.5 w-3.5" />}
                   {copied === "hashtags" ? "Tersalin" : "Copy"}
                 </button>
               </div>
-              <p className="mt-2 text-sm text-[#3C2F26]">{kit.hashtags}</p>
+              <p className="mt-2 text-sm text-[#1D1612]/90">{kit.hashtags}</p>
             </div>
           </div>
         </section>
 
         <section className="liquid-glass mb-6 p-6">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="flex items-center gap-2 font-editorial text-lg font-semibold text-[#1E1510]">
-              <Sparkles className="h-4 w-4 text-[#A97C50]" /> Foto Clean AI
+            <h2 className="flex items-center gap-2 font-editorial text-2xl font-semibold text-[#1D1612]">
+              <Sparkles className="h-4 w-4 text-[#8B4A1E]" /> Foto Clean AI
             </h2>
             <span className="rounded-full border border-[#E8DCCB] bg-white/80 px-2.5 py-0.5 text-[11px] font-medium text-[#7A6A5D]">
               Opsional · butuh Gemini Billing aktif

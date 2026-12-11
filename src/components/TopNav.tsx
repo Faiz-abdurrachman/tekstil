@@ -10,13 +10,13 @@ import {
   AlertTriangle,
   Camera,
   CheckCircle2,
-  Grid,
   Loader2,
   RefreshCw,
   X,
 } from "lucide-react";
+import { BatikTumpalTrim } from "@/components/ui/BatikOrnaments";
 import { LiquidModal } from "@/components/ui/LiquidPrimitives";
-import { JELLY_SPRING, jellyPillProps } from "@/lib/jelly";
+import { JELLY_SPRING } from "@/lib/jelly";
 
 interface HealthPayload {
   ok: boolean;
@@ -69,32 +69,42 @@ export function TopNav() {
   return (
     <>
       <header className="liquid-nav sticky top-0 z-30">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
-          <Link href="/" className="group flex min-w-0 items-center gap-2.5">
+        <BatikTumpalTrim height={7} />
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+          {/* Editorial Keraton Brand Signature */}
+          <Link href="/" className="group flex min-w-0 shrink items-center gap-2 overflow-hidden sm:gap-2.5">
             <motion.div
-              whileHover={jellyPillProps.whileHover}
-              whileTap={jellyPillProps.whileTap}
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.96 }}
               transition={JELLY_SPRING}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-[#C8894B]/40 bg-gradient-to-br from-[#FFFDF9] to-[#F3E9DC] p-1 shadow-[0_6px_16px_-6px_rgba(30,21,16,0.22),inset_0_1px_1px_rgba(255,255,255,0.9)] sm:h-10 sm:w-10"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#C5A059]/45 bg-[#FFFDF9] p-1 shadow-[0_4px_12px_-6px_rgba(29,22,18,0.22)] sm:h-10 sm:w-10"
             >
               <img
                 src="/brand/sanggit-mark.png"
                 alt="Logo SANGGIT"
-                className="h-7 w-7 object-contain sm:h-8 sm:w-8"
+                className="h-6 w-6 object-contain sm:h-8 sm:w-8"
               />
             </motion.div>
-            <div className="min-w-0 leading-tight">
-              <span className="font-editorial block whitespace-nowrap text-base font-semibold tracking-[0.05em] text-[#1E1510] sm:text-lg">
-                SANGGIT
-              </span>
-              <span className="block truncate text-[10px] font-medium text-[#5A4A3F] sm:text-[11px]">
-                Batik Tulis Giriloyo
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="min-w-0 leading-none">
+                <span className="font-editorial block truncate text-lg font-bold tracking-[0.05em] text-[#1D1612] sm:text-2xl">
+                  SANGGIT
+                </span>
+                <span className="mt-0.5 block truncate text-[9px] font-semibold tracking-[0.12em] uppercase text-[#8B4A1E] sm:hidden">
+                  Giriloyo
+                </span>
+              </div>
+              <span
+                className="hidden h-5 w-px bg-[#C5A059]/45 sm:block"
+                aria-hidden="true"
+              />
+              <span className="hidden text-[10px] font-semibold tracking-[0.18em] uppercase text-[#5C4E44] sm:block">
+                Atelier Batik Tulis Giriloyo
               </span>
             </div>
           </Link>
 
-          <nav className="flex shrink-0 items-center gap-2">
-            {/* Only surface diagnostic alert button if a real backend/API problem occurs */}
+          <nav className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             {hasRealIssue && (
               <button
                 type="button"
@@ -103,9 +113,10 @@ export function TopNav() {
                   fetchHealth();
                 }}
                 title="Ada kendala koneksi sistem"
-                className="jelly-btn-glass jelly-interactive inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-[#B42318]"
+                aria-label={isBackendDown ? "Status Offline" : "Cek API"}
+                className="jelly-btn-glass jelly-interactive inline-flex h-8 w-8 shrink-0 items-center justify-center gap-1.5 rounded-full text-xs font-semibold text-[#A9281D] sm:h-9 sm:w-auto sm:px-3"
               >
-                <span className="h-2 w-2 rounded-full bg-[#B42318]" />
+                <span className="h-2 w-2 shrink-0 rounded-full bg-[#A9281D]" />
                 <span className="hidden sm:inline">
                   {isBackendDown ? "Offline" : "Cek API"}
                 </span>
@@ -114,26 +125,41 @@ export function TopNav() {
 
             <Link
               href="/"
-              className={`jelly-interactive inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition-colors sm:h-10 sm:px-4 sm:text-sm ${
+              className={`relative inline-flex h-9 items-center whitespace-nowrap rounded-full px-2.5 text-xs font-semibold transition-colors sm:px-3.5 sm:text-[13px] ${
                 pathname === "/"
-                  ? "jelly-btn-glass text-[#1E1510]"
-                  : "text-[#5A4A3F] hover:bg-white/60 hover:text-[#1E1510]"
+                  ? "text-[#1D1612]"
+                  : "text-[#5C4E44] hover:text-[#1D1612]"
               }`}
             >
-              <Grid className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-              <span>Galeri</span>
+              <span>Koleksi</span>
+              {pathname === "/" && (
+                <span className="absolute right-2.5 bottom-1 left-2.5 h-[1.5px] rounded-full bg-[#C5A059] sm:right-3 sm:left-3" />
+              )}
+            </Link>
+
+            <Link
+              href="/studi-kasus"
+              className={`relative hidden h-9 items-center whitespace-nowrap rounded-full px-3 text-[13px] font-semibold transition-colors md:inline-flex ${
+                pathname === "/studi-kasus"
+                  ? "text-[#1D1612]"
+                  : "text-[#5C4E44] hover:text-[#1D1612]"
+              }`}
+            >
+              <span>Warisan Desa</span>
+              {pathname === "/studi-kasus" && (
+                <span className="absolute right-3 bottom-1 left-3 h-[1.5px] rounded-full bg-[#C5A059]" />
+              )}
             </Link>
 
             <Link
               href="/unggah"
-              className={`jelly-interactive inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold sm:h-10 sm:px-4 sm:text-sm ${
+              className={`jelly-interactive inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold sm:h-10 sm:px-5 sm:text-[13px] ${
                 pathname === "/unggah" ? "jelly-btn-sogan" : "jelly-btn-primary"
               }`}
             >
-              <span className="relative z-10 inline-flex items-center gap-1.5">
-                <Camera className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-                <span>Unggah Kain</span>
-              </span>
+              <Camera className="h-3.5 w-3.5 shrink-0" />
+              <span className="sm:hidden">Unggah</span>
+              <span className="hidden sm:inline">Unggah Kain</span>
             </Link>
           </nav>
         </div>
@@ -148,15 +174,15 @@ export function TopNav() {
         <div className="space-y-4 p-5 sm:p-6">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Activity className="h-4.5 w-4.5 text-[#1E3A5F]" />
-              <h2 className="font-editorial text-lg font-semibold text-[#1E1510]">
+              <Activity className="h-4.5 w-4.5 text-[#1B3654]" />
+              <h2 className="font-editorial text-xl font-semibold text-[#1D1612]">
                 Status Sistem SANGGIT
               </h2>
             </div>
             <button
               type="button"
               onClick={() => setStatusModalOpen(false)}
-              className="jelly-btn-glass inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#5A4A3F]"
+              className="jelly-btn-glass inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#5C4E44]"
               aria-label="Tutup diagnostik"
             >
               <X className="h-4 w-4" />
@@ -164,46 +190,46 @@ export function TopNav() {
           </div>
 
           {offlineError ? (
-            <div className="rounded-2xl border border-[#B42318]/35 bg-[#FEF3F2] p-3.5 text-xs text-[#7A271A]">
+            <div className="rounded-2xl border border-[#A9281D]/35 bg-[#FEF3F2] p-3.5 text-xs text-[#7A271A]">
               <p className="font-bold">Koneksi Server Terputus</p>
               <p className="mt-1 leading-relaxed">{offlineError}</p>
             </div>
           ) : health?.services ? (
             <div className="space-y-2.5 text-xs">
               <div className="liquid-subcard flex items-center justify-between p-3">
-                <span className="font-semibold text-[#1E1510]">Cloud &amp; QR Lintas HP</span>
-                <span className="inline-flex items-center gap-1 font-semibold text-[#1F7A4C]">
+                <span className="font-semibold text-[#1D1612]">Cloud &amp; QR Lintas HP</span>
+                <span className="inline-flex items-center gap-1 font-semibold text-[#1E6B47]">
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   {health.blob_storage_ready ? "Vercel Blob Aktif" : "Lokal"}
                 </span>
               </div>
               <div className="liquid-subcard flex items-center justify-between p-3">
-                <span className="font-semibold text-[#1E1510]">Gemini Vision (Analisis Foto)</span>
+                <span className="font-semibold text-[#1D1612]">Gemini Vision (Analisis Foto)</span>
                 {health.services.gemini_vision.ready ? (
-                  <span className="inline-flex items-center gap-1 font-semibold text-[#1F7A4C]">
+                  <span className="inline-flex items-center gap-1 font-semibold text-[#1E6B47]">
                     <CheckCircle2 className="h-3.5 w-3.5" /> Siap
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 font-semibold text-[#B42318]">
+                  <span className="inline-flex items-center gap-1 font-semibold text-[#A9281D]">
                     <AlertCircle className="h-3.5 w-3.5" /> API Key Kosong
                   </span>
                 )}
               </div>
               <div className="liquid-subcard flex items-center justify-between p-3">
-                <span className="font-semibold text-[#1E1510]">Bot Telegram</span>
+                <span className="font-semibold text-[#1D1612]">Bot Telegram</span>
                 {health.services.telegram_bot.ready ? (
-                  <span className="inline-flex items-center gap-1 font-semibold text-[#1F7A4C]">
+                  <span className="inline-flex items-center gap-1 font-semibold text-[#1E6B47]">
                     <CheckCircle2 className="h-3.5 w-3.5" /> Aktif
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 font-semibold text-[#B4690E]">
+                  <span className="inline-flex items-center gap-1 font-semibold text-[#A6600E]">
                     <AlertTriangle className="h-3.5 w-3.5" /> Share Link
                   </span>
                 )}
               </div>
             </div>
           ) : (
-            <div className="flex items-center justify-center py-6 text-xs text-[#5A4A3F]">
+            <div className="flex items-center justify-center py-6 text-xs text-[#5C4E44]">
               <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Mengecek status sistem...
             </div>
           )}

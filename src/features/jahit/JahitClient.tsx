@@ -21,6 +21,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { TopNav } from "@/components/TopNav";
+import { BatikTumpalTrim, ParangDiagonalWatermark } from "@/components/ui/BatikOrnaments";
 import { JellyButton, LiquidTabBar } from "@/components/ui/LiquidPrimitives";
 import { SystemAlertCard } from "@/components/ui/SystemAlertCard";
 import { calculateFabricCutting, FIT_LABELS, MODEL_LABELS } from "@/core/cutting-engine";
@@ -385,36 +386,47 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
       <TopNav />
 
       <main className="mx-auto max-w-5xl space-y-5 px-4 py-5 sm:px-6">
-        {/* Compact Header */}
+        {/* Editorial Tailor Atelier Header */}
         <div className="flex items-center gap-3">
           <Link
             href={`/reka/${fabric.id}`}
-            className="jelly-btn-glass jelly-interactive flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#1E1510]"
+            className="jelly-btn-glass jelly-interactive flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#1D1612]"
             aria-label="Kembali ke Baju 3D"
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div className="min-w-0">
-            <h1 className="font-editorial truncate text-xl font-semibold text-[#1E1510] sm:text-2xl">
-              Cek Ukuran &amp; Pesan Jahit
+            <p className="font-mono-num text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8B4A1E]">
+              Lembar Ukur Penjahit · 0% AI
+            </p>
+            <h1 className="font-editorial truncate text-2xl font-semibold text-[#1D1612] sm:text-3xl">
+              Cek Ukuran &amp; <em className="font-medium italic text-[#8B4A1E]">Pesan Jahit</em>
             </h1>
-            <p className="font-mono-num truncate text-xs text-[#5A4A3F]">
+            <p className="font-mono-num truncate text-xs text-[#5C4E44]">
               {fabric.motif_name} · {fabric.length_cm * orderSheets}×{fabric.width_cm} cm
             </p>
           </div>
         </div>
 
         <div className="grid gap-5 lg:grid-cols-12">
-          {/* LEFT: Compact 3D Summary + Download PNG */}
+          {/* LEFT: Compact 3D Pedestal Summary + Download PNG */}
           <div className="space-y-3 lg:col-span-4">
-            <div className="liquid-glass p-2">
-              <div className="relative z-10 h-[270px] overflow-hidden rounded-[18px] sm:h-[310px]">
-                <GarmentCanvas
-                  ref={canvasRef}
-                  textureUrl={fabric.texture_image_url}
-                  config={reka}
-                  autoRotate={false}
-                />
+            <div className="liquid-glass overflow-hidden">
+              <BatikTumpalTrim height={5} />
+              <div className="p-2.5">
+                <div className="atelier-pedestal relative z-10 h-[270px] overflow-hidden rounded-[18px] sm:h-[310px]">
+                  <ParangDiagonalWatermark
+                    className="absolute -right-8 -bottom-8 h-56 w-56"
+                    opacity={0.135}
+                  />
+                  <GarmentCanvas
+                    ref={canvasRef}
+                    textureUrl={fabric.texture_image_url}
+                    config={reka}
+                    autoRotate={false}
+                    className="relative z-[1] !bg-transparent"
+                  />
+                </div>
               </div>
             </div>
 
@@ -460,13 +472,13 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
             <section className="liquid-glass space-y-4 p-5">
               <div className="relative z-10 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-sm font-bold text-[#1E1510]">1. Pilih Ukuran Badan</h2>
+                  <h2 className="text-sm font-bold text-[#1D1612]">1. Pilih Ukuran Badan</h2>
                   <button
                     type="button"
                     onClick={() =>
                       setSizeMode((m) => (m === "standard" ? "custom" : "standard"))
                     }
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#1E3A5F] hover:underline"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#C5A059]/45 bg-[#FFFDF9] px-3 text-xs font-semibold text-[#1B3654] transition-colors hover:border-[#1B3654]"
                   >
                     <Ruler className="h-3.5 w-3.5" />
                     {sizeMode === "standard" ? "Pakai meteran sendiri" : "Kembali ke S–XXL"}
@@ -484,7 +496,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
                         transition={JELLY_SPRING}
                         onClick={() => setSizeCode(sz)}
                         className={`h-11 rounded-full text-sm font-bold ${
-                          sizeCode === sz ? "jelly-btn-sogan" : "jelly-btn-glass text-[#1E1510]"
+                          sizeCode === sz ? "jelly-btn-sogan" : "jelly-btn-glass text-[#1D1612]"
                         }`}
                       >
                         <span className="relative z-10">{sz}</span>
@@ -494,30 +506,30 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
                 ) : (
                   <div className="grid grid-cols-3 gap-2.5">
                     <div>
-                      <span className="text-[11px] text-[#5A4A3F]">Lingkar Dada (cm)</span>
+                      <span className="text-[11px] text-[#5C4E44]">Lingkar Dada (cm)</span>
                       <input
                         type="number"
                         value={chestCm}
                         onChange={(e) => setChestCm(Number(e.target.value) || 100)}
-                        className="font-mono-num mt-1 h-10 w-full rounded-xl border border-white/90 bg-white/80 px-3 text-sm font-semibold focus:border-[#1E3A5F] focus:outline-none"
+                        className="font-mono-num mt-1 h-10 w-full rounded-xl border border-[#C5A059]/45 bg-[#FFFDF9] px-3 text-sm font-semibold text-[#1D1612] focus:border-[#1B3654] focus:outline-none"
                       />
                     </div>
                     <div>
-                      <span className="text-[11px] text-[#5A4A3F]">Panjang Baju (cm)</span>
+                      <span className="text-[11px] text-[#5C4E44]">Panjang Baju (cm)</span>
                       <input
                         type="number"
                         value={lengthCm}
                         onChange={(e) => setLengthCm(Number(e.target.value) || 72)}
-                        className="font-mono-num mt-1 h-10 w-full rounded-xl border border-white/90 bg-white/80 px-3 text-sm font-semibold focus:border-[#1E3A5F] focus:outline-none"
+                        className="font-mono-num mt-1 h-10 w-full rounded-xl border border-[#C5A059]/45 bg-[#FFFDF9] px-3 text-sm font-semibold text-[#1D1612] focus:border-[#1B3654] focus:outline-none"
                       />
                     </div>
                     <div>
-                      <span className="text-[11px] text-[#5A4A3F]">Lengan (cm)</span>
+                      <span className="text-[11px] text-[#5C4E44]">Lengan (cm)</span>
                       <input
                         type="number"
                         value={sleeveCm}
                         onChange={(e) => setSleeveCm(Number(e.target.value) || 60)}
-                        className="font-mono-num mt-1 h-10 w-full rounded-xl border border-white/90 bg-white/80 px-3 text-sm font-semibold focus:border-[#1E3A5F] focus:outline-none"
+                        className="font-mono-num mt-1 h-10 w-full rounded-xl border border-[#C5A059]/45 bg-[#FFFDF9] px-3 text-sm font-semibold text-[#1D1612] focus:border-[#1B3654] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -530,7 +542,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
                     onChange={(e) =>
                       setReka((p) => ({ ...p, model_type: e.target.value as GarmentModelType }))
                     }
-                    className="h-10 rounded-xl border border-white/90 bg-white/80 px-3 text-xs font-semibold text-[#1E1510] focus:border-[#1E3A5F] focus:outline-none"
+                    className="h-10 rounded-[18px] border border-[#C5A059]/40 bg-[#FFFDF9] px-3 text-xs font-semibold text-[#1D1612] focus:border-[#1B3654] focus:outline-none"
                   >
                     {GARMENT_MODELS.map((m) => (
                       <option key={m.type} value={m.type}>
@@ -540,26 +552,26 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
                   </select>
 
                   <label className="liquid-subcard flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-xs">
-                    <span className="font-semibold text-[#1E1510]">Sanggit</span>
+                    <span className="font-semibold text-[#1D1612]">Sanggit</span>
                     <input
                       type="checkbox"
                       checked={reka.sanggit_enabled}
                       onChange={(e) =>
                         setReka((p) => ({ ...p, sanggit_enabled: e.target.checked }))
                       }
-                      className="h-4 w-4 accent-[#1E3A5F]"
+                      className="h-4 w-4 accent-[#1B3654]"
                     />
                   </label>
 
                   <label className="liquid-subcard flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-xs">
-                    <span className="font-semibold text-[#1E1510]">Kombinasi Polos</span>
+                    <span className="font-semibold text-[#1D1612]">Kombinasi Polos</span>
                     <input
                       type="checkbox"
                       checked={reka.combo_solid_enabled}
                       onChange={(e) =>
                         setReka((p) => ({ ...p, combo_solid_enabled: e.target.checked }))
                       }
-                      className="h-4 w-4 accent-[#1E3A5F]"
+                      className="h-4 w-4 accent-[#1B3654]"
                     />
                   </label>
                 </div>
@@ -568,6 +580,9 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
 
             {/* STEP 2: DETERMINISTIC VERDICT (0% AI) */}
             <section className={`rounded-[24px] border-2 p-5 backdrop-blur-xl ${statusStyles.wrap}`}>
+              <p className="font-mono-num mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#5C4E44]">
+                2. Hasil Cek Kecukupan Kain · 0% AI
+              </p>
               <div className="flex items-start gap-3">
                 <div
                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${statusStyles.badge}`}
@@ -737,15 +752,15 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
                 )}
 
                 {/* Collapsible WA Message Preview */}
-                <div className="border-t border-[#E3D8CA]/75 pt-3">
+                <div className="border-t border-[#C5A059]/28 pt-2">
                   <button
                     type="button"
                     onClick={() => setShowWaPreview((v) => !v)}
-                    className="flex w-full items-center justify-between text-xs font-semibold text-[#5A4A3F] hover:text-[#1E1510]"
+                    className="flex min-h-[38px] w-full items-center justify-between py-2 text-xs font-semibold text-[#5C4E44] hover:text-[#1D1612]"
                   >
                     <span>Lihat isi pesan untuk penjahit</span>
                     <ChevronDown
-                      className={`h-4 w-4 transition-transform ${
+                      className={`h-4 w-4 shrink-0 transition-transform ${
                         showWaPreview ? "rotate-180" : ""
                       }`}
                     />

@@ -90,36 +90,40 @@ export async function compositeGarmentOnBody(params: {
   const neckY = lm.neck_base[1] * outH;
 
   const shoulderWidth = Math.max(outW * 0.16, Math.hypot(srX - slX, srY - slY));
-  const torsoHeight = Math.max(outH * 0.22, ((hlY + hrY) * 0.5) - ((slY + srY) * 0.5));
+  const torsoHeight = Math.max(outH * 0.2, (hlY + hrY) * 0.5 - (slY + srY) * 0.5);
 
-  // Calibrated to v6 sculpted 3D garment geometry (full shoulder + outer sleeve coverage)
+  // Calibrated to v6 sculpted 3D garment alpha bounds (covers real shoulders cleanly without oversizing)
   const widthFactorByModel: Record<GarmentModelType, number> = {
-    kemeja_panjang: 1.74,
-    kemeja_pendek: 1.66,
-    outer_modern: 1.82,
-    tunik_dress: 1.74,
+    kemeja_panjang: 1.56,
+    kemeja_pendek: 1.5,
+    outer_modern: 1.58,
+    tunik_dress: 1.54,
   };
   const heightFactorByModel: Record<GarmentModelType, number> = {
-    kemeja_panjang: 1.24,
-    kemeja_pendek: 1.16,
-    outer_modern: 1.30,
-    tunik_dress: 1.68,
+    kemeja_panjang: 1.15,
+    kemeja_pendek: 1.1,
+    outer_modern: 1.18,
+    tunik_dress: 1.46,
   };
   const fitMultiplier =
-    params.fitStyle === "slim" ? 0.94 : params.fitStyle === "relaxed" ? 1.07 : 1.0;
+    params.fitStyle === "slim" ? 0.94 : params.fitStyle === "relaxed" ? 1.06 : 1.0;
 
-  const drawW = shoulderWidth * widthFactorByModel[params.modelType] * fitMultiplier;
+  const rawDrawW = shoulderWidth * widthFactorByModel[params.modelType] * fitMultiplier;
+  // Guard against noisy/uncalibrated landmarks blowing the shirt up past realistic human width
+  const drawW = Math.min(outW * 0.56, rawDrawW);
   const aspectH = drawW * (cropH / cropW);
   const targetH = torsoHeight * heightFactorByModel[params.modelType];
   // Preserve sculpted v6 garment proportion (never squash collar/shoulders vertically)
   const drawH =
     params.modelType === "tunik_dress"
-      ? Math.min(aspectH * 1.22, Math.max(aspectH * 0.96, targetH))
-      : Math.min(aspectH * 1.14, Math.max(aspectH * 0.96, targetH));
+      ? Math.min(aspectH * 1.18, Math.max(aspectH * 0.94, targetH))
+      : Math.min(aspectH * 1.1, Math.max(aspectH * 0.94, targetH));
 
-  // Anchor front collar slightly higher around collarbone so shoulder seams cover existing shirt
+  // Anchor front collar cleanly at collarbone base so the neckline NEVER climbs onto the chin/face
+  const shoulderMidY = (slY + srY) * 0.5;
+  const neckAnchorY = Math.max(neckY, shoulderMidY - torsoHeight * 0.14);
   const centerX = neckX * 0.5 + ((slX + srX) * 0.5) * 0.5;
-  const topY = Math.max(0, neckY - drawH * 0.072);
+  const topY = Math.max(0, neckAnchorY - drawH * 0.026);
   const angleRad = ((lm.torso_tilt_deg || 0) * Math.PI) / 180;
 
   // 4. Composite with subtle natural contact shadow for realistic body depth

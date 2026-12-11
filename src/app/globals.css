@@ -1,46 +1,55 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   SANGGIT — WARM BATIK SUNLIT PEARL · LIQUID GLASS + AGAR-AGAR JELLY ENGINE
-   Adapted from liquid-glass-jelly-ui skill for Wukirsari Batik Tulis Craft:
-   Indigo Nila Keraton (#1E3A5F) + Cokelat Sogan (#9C5525) + Krem Kapas (#F6F1E8)
+   SANGGIT — MODERN KERATON ATELIER DESIGN SYSTEM (HYBRID KONSEP A + C)
+   Color Psychology for Authentic Yogyakarta Hand-Drawn Batik Tulis:
+   - Krem Mori (#FAF6F0): unbleached cotton calm, museum paper slow craft
+   - Tinta Malam (#1D1612): heated beeswax espresso, WCAG AAA warm authority
+   - Indigo Nila (#1B3654): natural tom indigo dye, high-ticket trust & anchor
+   - Cokelat Sogan (#8B4A1E): Yogyakarta Keraton bark heritage & craft warmth
+   - Emas Prada (#C5A059): brushed antique gold 1px hairlines & luxury seal
    ========================================================================== */
 
 :root {
-  --bg-canvas: #f6f1e8;
-  --bg-surface: #ffffff;
-  --bg-subtle: #eee5d8;
+  --bg-canvas: #faf6f0;
+  --bg-surface: #fffdf9;
+  --bg-subtle: #f3ece2;
+  --bg-pedestal: #f0e8dc;
 
-  /* High-Contrast Warm Ink (WCAG AAA on light sunlit glass) */
-  --ink-primary: #1e1510;
-  --ink-secondary: #5a4a3f;
-  --ink-muted: #5a4a3f;
-  --ink-tertiary: #7d6b5e;
+  /* High-Contrast Warm Beeswax Ink (WCAG AAA on Mori paper) */
+  --ink-primary: #1d1612;
+  --ink-secondary: #5c4e44;
+  --ink-muted: #5c4e44;
+  --ink-tertiary: #847467;
 
-  /* Brand Accent 1: Indigo Nila Keraton */
-  --brand-indigo: #1e3a5f;
-  --accent: #1e3a5f;
-  --accent-rgb: 30, 58, 95;
-  --accent-light: #355f94;
-  --accent-deep: #142844;
+  /* Brand Accent 1: Indigo Nila Keraton (Trust & Primary Action) */
+  --brand-indigo: #1b3654;
+  --accent: #1b3654;
+  --accent-rgb: 27, 54, 84;
+  --accent-light: #274a72;
+  --accent-deep: #13273e;
 
-  /* Brand Accent 2: Cokelat Sogan Wukirsari */
-  --brand-sogan: #9c5525;
-  --sogan-rgb: 156, 85, 37;
-  --sogan-light: #bd6d36;
-  --sogan-deep: #7b4018;
+  /* Brand Accent 2: Cokelat Sogan Wukirsari (Heritage & Craft) */
+  --brand-sogan: #8b4a1e;
+  --sogan-rgb: 139, 74, 30;
+  --sogan-light: #a45b2a;
+  --sogan-deep: #6b3714;
+
+  /* Brand Accent 3: Emas Prada Tipis (1px Borders, Active Rings, Provenance Seals) */
+  --brand-gold: #c5a059;
+  --gold-rgb: 197, 160, 89;
 
   /* Semantic Status */
-  --status-ok: #1f7a4c;
-  --status-warn: #b4690e;
-  --status-danger: #b42318;
-  --border-hair: #e3d8ca;
+  --status-ok: #1e6b47;
+  --status-warn: #a6600e;
+  --status-danger: #a9281d;
+  --border-hair: #e4d8c6;
 
-  /* Ambient Warm Refraction Orbs (visible behind frosted glass cards) */
-  --orb-1: rgba(54, 102, 168, 0.24);        /* Soft Indigo Mist */
-  --orb-2: rgba(218, 134, 62, 0.24);        /* Sunlit Sogan Amber */
-  --orb-3: rgba(196, 154, 108, 0.22);       /* Warm Kapas Sand */
-  --orb-3-secondary: rgba(38, 152, 118, 0.14); /* Gentle Pandan Leaf */
+  /* Whisper-Quiet Studio Ambient Light Washes */
+  --orb-1: rgba(27, 54, 84, 0.08);
+  --orb-2: rgba(197, 160, 89, 0.13);
+  --orb-3: rgba(139, 74, 30, 0.08);
+  --orb-3-secondary: rgba(30, 107, 71, 0.05);
 }
 
 @layer base {
@@ -52,10 +61,9 @@
 
   body {
     background:
-      radial-gradient(1000px 560px at 12% -6%, rgba(54, 102, 168, 0.16), transparent 62%),
-      radial-gradient(880px 520px at 88% 8%, rgba(218, 134, 62, 0.17), transparent 60%),
-      radial-gradient(860px 520px at 50% 96%, rgba(196, 154, 108, 0.16), transparent 64%),
-      linear-gradient(180deg, #fbf7f0 0%, #f4ede2 52%, #f8f3eb 100%);
+      radial-gradient(960px 540px at 8% -4%, rgba(27, 54, 84, 0.07), transparent 62%),
+      radial-gradient(860px 520px at 92% 6%, rgba(197, 160, 89, 0.12), transparent 60%),
+      linear-gradient(180deg, #fcf9f4 0%, #f7f1e8 54%, #faf6f0 100%);
     color: var(--ink-primary);
     font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -70,7 +78,8 @@
 }
 
 .font-editorial {
-  font-family: "Newsreader", Georgia, "Times New Roman", serif;
+  font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  letter-spacing: -0.012em;
 }
 
 .font-mono-num {
@@ -82,333 +91,252 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Primary Liquid Glass Surface (Main Cards & Panels) */
+/* Primary Modern Keraton Atelier Surface (Crisp Matte Paper + 1px Prada Gold Hairline) */
 .liquid-glass {
   position: relative;
-  border-radius: 26px;
+  border-radius: 24px;
   background: linear-gradient(
-    155deg,
-    rgba(255, 253, 249, 0.82) 0%,
-    rgba(255, 251, 245, 0.62) 54%,
-    rgba(247, 241, 232, 0.74) 100%
+    160deg,
+    rgba(255, 253, 249, 0.96) 0%,
+    rgba(250, 246, 239, 0.92) 100%
   );
-  backdrop-filter: blur(24px) saturate(185%);
-  -webkit-backdrop-filter: blur(24px) saturate(185%);
-  border: 1px solid rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(var(--gold-rgb), 0.36);
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
-    inset 0 -2px 4px rgba(var(--sogan-rgb), 0.07),
-    inset 1.5px 0 1px rgba(255, 255, 255, 0.65),
-    0 16px 38px -14px rgba(62, 42, 24, 0.14),
-    0 3px 10px -2px rgba(30, 21, 16, 0.05);
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 18px 40px -22px rgba(45, 30, 18, 0.14),
+    0 2px 8px -2px rgba(29, 22, 18, 0.04);
 }
 
-.liquid-glass::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: linear-gradient(
-    132deg,
-    rgba(255, 255, 255, 0.56) 0%,
-    rgba(255, 255, 255, 0.14) 26%,
-    rgba(255, 255, 255, 0) 52%
-  );
-}
-
-/* Nested Liquid Jelly Cushion (Stat Tiles, Sub-controls, Info Docks) */
+/* Nested Warm Mori Linen Sub-panel */
 .liquid-subcard {
   position: relative;
-  border-radius: 20px;
-  background: linear-gradient(
-    158deg,
-    rgba(255, 253, 250, 0.78) 0%,
-    rgba(245, 238, 228, 0.54) 100%
-  );
-  backdrop-filter: blur(16px) saturate(170%);
-  -webkit-backdrop-filter: blur(16px) saturate(170%);
-  border: 1px solid rgba(255, 255, 255, 0.86);
+  border-radius: 18px;
+  background: rgba(248, 243, 235, 0.88);
+  border: 1px solid rgba(var(--gold-rgb), 0.28);
   box-shadow:
-    inset 0 1.5px 0.5px rgba(255, 255, 255, 0.96),
-    inset 0 -1.5px 3px rgba(var(--sogan-rgb), 0.06),
-    0 6px 18px -8px rgba(62, 42, 24, 0.11);
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 4px 14px -8px rgba(45, 30, 18, 0.08);
 }
 
-/* Sticky Frosted Liquid Navigation Bar */
+/* Sticky Editorial Atelier Top Navigation (Opaque Mori so scrolled text never bleeds through) */
 .liquid-nav {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 253, 249, 0.84) 0%,
-    rgba(248, 242, 234, 0.70) 100%
-  );
-  backdrop-filter: blur(26px) saturate(195%);
-  -webkit-backdrop-filter: blur(26px) saturate(195%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.88);
-  box-shadow:
-    inset 0 -1px 0 rgba(var(--sogan-rgb), 0.08),
-    0 8px 28px -14px rgba(56, 38, 22, 0.14);
+  background: rgba(252, 249, 244, 0.98);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border-bottom: 1px solid rgba(var(--gold-rgb), 0.38);
+  box-shadow: 0 8px 24px -16px rgba(45, 30, 18, 0.18);
 }
 
-/* Sticky Bottom Frosted Action Dock */
+/* Sticky Bottom Action Dock */
 .liquid-dock-bottom {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 253, 249, 0.82) 0%,
-    rgba(248, 242, 234, 0.92) 100%
-  );
-  backdrop-filter: blur(26px) saturate(195%);
-  -webkit-backdrop-filter: blur(26px) saturate(195%);
-  border-top: 1px solid rgba(255, 255, 255, 0.92);
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
-    0 -10px 28px -12px rgba(56, 38, 22, 0.14);
+  background: rgba(252, 249, 244, 0.97);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border-top: 1px solid rgba(var(--gold-rgb), 0.4);
+  box-shadow: 0 -10px 26px -14px rgba(45, 30, 18, 0.14);
 }
 
-/* Concave Glass Well (Segmented Tab Tracks & Toggle Bars) */
+/* Studio Pedestal Backdrop (Warm Stone / Sunlit Linen for 3D Garments) */
+.atelier-pedestal {
+  background:
+    radial-gradient(circle at 50% 34%, rgba(255, 253, 249, 0.92) 0%, rgba(240, 232, 220, 0.78) 58%, rgba(232, 222, 207, 0.92) 100%);
+  border: 1px solid rgba(var(--gold-rgb), 0.34);
+  box-shadow: inset 0 -22px 44px -26px rgba(139, 74, 30, 0.14);
+}
+
+/* Segmented Track (Clean Archival Well) */
 .liquid-well {
-  background: linear-gradient(
-    180deg,
-    rgba(232, 223, 210, 0.62) 0%,
-    rgba(248, 243, 236, 0.72) 100%
-  );
-  backdrop-filter: blur(16px) saturate(170%);
-  -webkit-backdrop-filter: blur(16px) saturate(170%);
-  border: 1px solid rgba(255, 255, 255, 0.86);
-  box-shadow:
-    inset 0 2px 6px rgba(62, 42, 24, 0.09),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.92);
+  background: rgba(238, 230, 218, 0.78);
+  border: 1px solid rgba(var(--gold-rgb), 0.3);
+  box-shadow: inset 0 1px 3px rgba(45, 30, 18, 0.06);
 }
 
-/* Sliding Active Tab Liquid Bubble */
+/* Active Tab Pill (Crisp Matte Paper with Gold Ring) */
 .liquid-tab-bubble {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 254, 252, 0.98) 0%,
-    rgba(249, 244, 237, 0.88) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.98);
+  background: #fffdf9;
+  border: 1px solid rgba(var(--gold-rgb), 0.45);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 1),
-    inset 0 -1px 2px rgba(var(--sogan-rgb), 0.1),
-    0 5px 14px -4px rgba(62, 42, 24, 0.18),
-    0 1px 3px rgba(30, 21, 16, 0.06);
+    0 4px 12px -4px rgba(45, 30, 18, 0.14),
+    0 1px 2px rgba(29, 22, 18, 0.05);
 }
 
-/* Glossy Indigo "Agar-Agar" Primary Button */
+/* Refined Matte Indigo Nila Primary Button (Zero Plastic Gloss) */
 .jelly-btn-primary {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(
-    145deg,
-    var(--accent-light) 0%,
-    var(--accent) 52%,
-    var(--accent-deep) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.42);
-  color: #ffffff;
+  background: var(--brand-indigo);
+  border: 1px solid rgba(var(--gold-rgb), 0.35);
+  color: #faf6f0;
   box-shadow:
-    inset 0 2.5px 2px rgba(255, 255, 255, 0.48),
-    inset 0 -3px 6px rgba(10, 22, 42, 0.38),
-    0 10px 24px -6px rgba(var(--accent-rgb), 0.48),
-    0 2px 6px rgba(var(--accent-rgb), 0.22);
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 10px 22px -10px rgba(var(--accent-rgb), 0.55);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 220ms ease,
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.jelly-btn-primary::after {
-  content: "";
-  position: absolute;
-  left: 10%;
-  right: 10%;
-  top: 2px;
-  height: 44%;
-  border-radius: 9999px;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.4) 0%,
-    rgba(255, 255, 255, 0) 100%
-  );
+.jelly-btn-primary:hover {
+  background: var(--accent-deep);
+  border-color: rgba(var(--gold-rgb), 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 14px 26px -10px rgba(var(--accent-rgb), 0.62);
 }
 
-/* Glossy Warm Sogan "Agar-Agar" CTA Button */
+/* Refined Matte Cokelat Sogan Button */
 .jelly-btn-sogan {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(
-    145deg,
-    var(--sogan-light) 0%,
-    var(--brand-sogan) 52%,
-    var(--sogan-deep) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.44);
-  color: #ffffff;
+  background: var(--brand-sogan);
+  border: 1px solid rgba(var(--gold-rgb), 0.4);
+  color: #fffdf9;
   box-shadow:
-    inset 0 2.5px 2px rgba(255, 255, 255, 0.48),
-    inset 0 -3px 6px rgba(64, 28, 6, 0.36),
-    0 10px 24px -6px rgba(var(--sogan-rgb), 0.48),
-    0 2px 6px rgba(var(--sogan-rgb), 0.24);
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 10px 22px -10px rgba(var(--sogan-rgb), 0.52);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 220ms ease,
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.jelly-btn-sogan::after {
-  content: "";
-  position: absolute;
-  left: 10%;
-  right: 10%;
-  top: 2px;
-  height: 44%;
-  border-radius: 9999px;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.4) 0%,
-    rgba(255, 255, 255, 0) 100%
-  );
+.jelly-btn-sogan:hover {
+  background: var(--sogan-deep);
+  border-color: rgba(var(--gold-rgb), 0.72);
 }
 
-/* Glossy Warm Espresso Dark Jelly Button */
+/* Refined Matte Beeswax Espresso Dark Button */
 .jelly-btn-dark {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(
-    152deg,
-    rgba(64, 48, 38, 0.94) 0%,
-    rgba(36, 25, 18, 0.96) 60%,
-    rgba(24, 16, 11, 0.98) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  color: #ffffff;
-  box-shadow:
-    inset 0 2px 1.5px rgba(255, 255, 255, 0.3),
-    inset 0 -3px 5px rgba(0, 0, 0, 0.44),
-    0 10px 22px -7px rgba(30, 21, 16, 0.44);
+  background: #1d1612;
+  border: 1px solid rgba(var(--gold-rgb), 0.42);
+  color: #faf6f0;
+  box-shadow: 0 10px 20px -10px rgba(29, 22, 18, 0.5);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.jelly-btn-dark::after {
-  content: "";
-  position: absolute;
-  left: 12%;
-  right: 12%;
-  top: 2px;
-  height: 40%;
-  border-radius: 9999px;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.22) 0%,
-    rgba(255, 255, 255, 0) 100%
-  );
+.jelly-btn-dark:hover {
+  background: #2c211b;
+  border-color: rgba(var(--gold-rgb), 0.75);
 }
 
-/* Crystal Clear Warm Liquid Glass Secondary Pill Button */
+/* Crisp Mori Paper Ghost Secondary Button (1px Prada Gold Border) */
 .jelly-btn-glass {
   position: relative;
-  background: linear-gradient(
-    160deg,
-    rgba(255, 254, 251, 0.9) 0%,
-    rgba(246, 240, 232, 0.68) 100%
-  );
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 1),
-    inset 0 -1.5px 2px rgba(var(--sogan-rgb), 0.08),
-    0 6px 16px -6px rgba(62, 42, 24, 0.14),
-    0 1px 3px rgba(30, 21, 16, 0.04);
+  background: rgba(255, 253, 249, 0.92);
+  border: 1px solid rgba(var(--gold-rgb), 0.44);
+  color: var(--ink-primary);
+  box-shadow: 0 3px 10px -6px rgba(45, 30, 18, 0.14);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 220ms ease,
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .jelly-btn-glass:hover {
-  background: linear-gradient(
-    160deg,
-    rgba(255, 254, 252, 0.98) 0%,
-    rgba(247, 241, 233, 0.84) 100%
-  );
-  border-color: rgba(255, 255, 255, 1);
+  background: #ffffff;
+  border-color: rgba(var(--sogan-rgb), 0.55);
+  box-shadow: 0 8px 18px -10px rgba(45, 30, 18, 0.2);
 }
 
-/* Soft Translucent Tinted Jelly Badges */
+/* Quiet Luxury Heritage Badges */
 .jelly-badge-indigo {
-  background: linear-gradient(155deg, rgba(var(--accent-rgb), 0.14), rgba(var(--accent-rgb), 0.07));
-  border: 1px solid rgba(var(--accent-rgb), 0.26);
+  background: rgba(var(--accent-rgb), 0.08);
+  border: 1px solid rgba(var(--accent-rgb), 0.24);
   color: var(--accent-deep);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
 .jelly-badge-sogan {
-  background: linear-gradient(155deg, rgba(var(--sogan-rgb), 0.15), rgba(var(--sogan-rgb), 0.07));
-  border: 1px solid rgba(var(--sogan-rgb), 0.26);
+  background: rgba(var(--sogan-rgb), 0.09);
+  border: 1px solid rgba(var(--sogan-rgb), 0.28);
   color: var(--sogan-deep);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88);
 }
 
 .jelly-badge-mint {
-  background: linear-gradient(155deg, rgba(31, 122, 76, 0.16), rgba(31, 122, 76, 0.07));
-  border: 1px solid rgba(31, 122, 76, 0.26);
-  color: #165c39;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  background: rgba(30, 107, 71, 0.1);
+  border: 1px solid rgba(30, 107, 71, 0.28);
+  color: #155135;
 }
 
 .jelly-badge-amber {
-  background: linear-gradient(155deg, rgba(217, 119, 6, 0.18), rgba(180, 105, 14, 0.08));
-  border: 1px solid rgba(180, 105, 14, 0.28);
-  color: #8a4b08;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  background: rgba(197, 160, 89, 0.16);
+  border: 1px solid rgba(197, 160, 89, 0.44);
+  color: #7a4b12;
 }
 
 .jelly-badge-danger {
-  background: linear-gradient(155deg, rgba(180, 35, 24, 0.16), rgba(180, 35, 24, 0.07));
-  border: 1px solid rgba(180, 35, 24, 0.28);
-  color: #8f1d14;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  background: rgba(169, 40, 29, 0.09);
+  border: 1px solid rgba(169, 40, 29, 0.28);
+  color: #841c13;
 }
 
-/* Lightweight CSS-Only Jelly Squish Utility (for Server Component links & cards) */
+/* Deliberate Slow-Luxury Motion Curves (Unhurried, Smooth Easing) */
 .jelly-interactive {
-  transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.24s ease;
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms ease,
+    border-color 200ms ease,
+    background-color 200ms ease;
   will-change: transform;
 }
 
 .jelly-interactive:hover {
-  transform: translateY(-2px) scale(1.03);
+  transform: translateY(-1.5px);
 }
 
 .jelly-interactive:active {
-  transform: translateY(1.5px) scaleX(1.08) scaleY(0.88);
-  transition-duration: 0.1s;
+  transform: translateY(0.5px) scale(0.985);
+  transition-duration: 90ms;
 }
 
 .jelly-card-hover {
-  transition: transform 0.38s cubic-bezier(0.34, 1.4, 0.64, 1), box-shadow 0.28s ease;
+  transition:
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms ease,
+    box-shadow 300ms ease;
 }
 
 .jelly-card-hover:hover {
-  transform: translateY(-3px) scale(1.008);
+  transform: translateY(-3px);
+  border-color: rgba(var(--gold-rgb), 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 24px 48px -22px rgba(45, 30, 18, 0.2);
 }
 
-/* Custom range slider for tactile Warm Craft controls */
+/* Custom range slider in Keraton Indigo */
 input[type="range"] {
-  accent-color: #1e3a5f;
+  accent-color: #1b3654;
 }
 
-/* Ambient Drifting Orbs Keyframes (GPU Compositor Only) */
+/* Gentle Studio Ambient Motion */
 @keyframes float-orb-a {
   0%, 100% { transform: translate3d(0px, 0px, 0) scale(1); }
-  50% { transform: translate3d(38px, 26px, 0) scale(1.08); }
+  50% { transform: translate3d(24px, 16px, 0) scale(1.04); }
 }
 
 @keyframes float-orb-b {
   0%, 100% { transform: translate3d(0px, 0px, 0) scale(1); }
-  50% { transform: translate3d(-44px, 32px, 0) scale(0.94); }
+  50% { transform: translate3d(-28px, 20px, 0) scale(0.97); }
 }
 
 @keyframes float-orb-c {
   0%, 100% { transform: translate3d(0px, 0px, 0) scale(1); }
-  50% { transform: translate3d(28px, -30px, 0) scale(1.06); }
+  50% { transform: translate3d(18px, -18px, 0) scale(1.03); }
 }
 
-.orb-float-a { animation: float-orb-a 16s ease-in-out infinite; }
-.orb-float-b { animation: float-orb-b 20s ease-in-out infinite; }
-.orb-float-c { animation: float-orb-c 18s ease-in-out infinite; }
+.orb-float-a { animation: float-orb-a 22s ease-in-out infinite; }
+.orb-float-b { animation: float-orb-b 26s ease-in-out infinite; }
+.orb-float-c { animation: float-orb-c 24s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   .orb-float-a,
