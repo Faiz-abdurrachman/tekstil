@@ -1,15 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
-  describeDemoRoute,
   isDemoViewportExcludedPath,
   isSafeInternalRoute,
-  matchQuickRouteId,
   resolveInitialDemoMode,
   stripDemoModeParam,
 } from "./demo-viewport";
 
 describe("demo-viewport helpers", () => {
-  it("excludes /presentasi and /api routes from phone frame interception", () => {
+  it("excludes /presentasi and /api routes from portrait mobile wrapper", () => {
     expect(isDemoViewportExcludedPath("/presentasi")).toBe(true);
     expect(isDemoViewportExcludedPath("/presentasi/overview")).toBe(true);
     expect(isDemoViewportExcludedPath("/api/traces")).toBe(true);
@@ -39,7 +37,7 @@ describe("demo-viewport helpers", () => {
     expect(stripDemoModeParam("//evil.com", "?mode=mobile")).toBe("/");
   });
 
-  it("prevents nested phone frame inside iframe or on real mobile phones or /presentasi", () => {
+  it("prevents nested iframe wrapping on real mobile phones, inside iframe, and /presentasi", () => {
     expect(
       resolveInitialDemoMode({
         pathname: "/reka/kain_wkr_001",
@@ -53,8 +51,8 @@ describe("demo-viewport helpers", () => {
     expect(
       resolveInitialDemoMode({
         pathname: "/reka/kain_wkr_001",
-        search: "?mode=mobile",
-        savedMode: "mobile",
+        search: "",
+        savedMode: null,
         isDesktopWidth: false,
         isInsideIframe: false,
       })
@@ -71,7 +69,27 @@ describe("demo-viewport helpers", () => {
     ).toBe("desktop");
   });
 
-  it("respects explicit ?mode=mobile / ?mode=desktop overrides and saved session preference", () => {
+  it("defaults to full portrait mobile on desktop and respects desktop toggle & query overrides", () => {
+    expect(
+      resolveInitialDemoMode({
+        pathname: "/",
+        search: "",
+        savedMode: null,
+        isDesktopWidth: true,
+        isInsideIframe: false,
+      })
+    ).toBe("mobile");
+
+    expect(
+      resolveInitialDemoMode({
+        pathname: "/",
+        search: "",
+        savedMode: "desktop",
+        isDesktopWidth: true,
+        isInsideIframe: false,
+      })
+    ).toBe("desktop");
+
     expect(
       resolveInitialDemoMode({
         pathname: "/reka/kain_wkr_001",
@@ -91,38 +109,5 @@ describe("demo-viewport helpers", () => {
         isInsideIframe: false,
       })
     ).toBe("desktop");
-
-    expect(
-      resolveInitialDemoMode({
-        pathname: "/",
-        search: "",
-        savedMode: "mobile",
-        isDesktopWidth: true,
-        isInsideIframe: false,
-      })
-    ).toBe("mobile");
-
-    expect(
-      resolveInitialDemoMode({
-        pathname: "/",
-        search: "",
-        savedMode: null,
-        isDesktopWidth: true,
-        isInsideIframe: false,
-      })
-    ).toBe("desktop");
-  });
-
-  it("maps quick route pills and companion metadata accurately", () => {
-    expect(matchQuickRouteId("/")).toBe("koleksi");
-    expect(matchQuickRouteId("/reka/kain_wkr_001")).toBe("reka");
-    expect(matchQuickRouteId("/jahit/kain_wkr_001?model=tunik_dress")).toBe("jahit");
-    expect(matchQuickRouteId("/pasar/kain_wkr_001")).toBe("pasar");
-    expect(matchQuickRouteId("/unggah")).toBe("unggah");
-    expect(matchQuickRouteId("/studi-kasus")).toBe("studi");
-
-    expect(describeDemoRoute("/reka/kain_wkr_001").title).toContain("Studio 3D");
-    expect(describeDemoRoute("/jahit/kain_wkr_001").title).toContain("Kalkulator");
-    expect(describeDemoRoute("/pasar/kain_wkr_001").title).toContain("Kit Jualan");
   });
 });

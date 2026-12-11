@@ -10,7 +10,6 @@ import {
   AlertTriangle,
   CheckCircle2,
   Loader2,
-  Monitor,
   RefreshCw,
   Smartphone,
   X,
@@ -156,31 +155,16 @@ export function TopNav() {
             </Link>
 
             {canToggle && (
-              <div
-                role="group"
-                aria-label="Pilih tampilan layar"
-                className="ml-1 hidden items-center rounded-full border border-[#C5A059]/40 bg-[#F3ECE1] p-0.5 md:inline-flex"
+              <button
+                type="button"
+                onClick={openMobileMode}
+                data-testid="switch-to-mobile-btn"
+                title="Pindah ke tampilan Mobile Portrait"
+                className="ml-1 hidden h-8 items-center gap-1.5 rounded-full border border-[#C5A059]/45 bg-[#FFFDF9] px-3 text-[11.5px] font-semibold text-[#1D1612] transition-colors hover:border-[#8B4A1E] hover:text-[#1B3654] md:inline-flex"
               >
-                <button
-                  type="button"
-                  onClick={openMobileMode}
-                  aria-pressed="false"
-                  data-testid="switch-to-mobile-btn"
-                  title="Tampilkan dalam Mode HP (390px) untuk presentasi di laptop"
-                  className="inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold text-[#5C4E44] transition-colors hover:bg-[#FFFDF9] hover:text-[#8B4A1E]"
-                >
-                  <Smartphone className="h-3.5 w-3.5" />
-                  <span>Mode HP</span>
-                </button>
-                <button
-                  type="button"
-                  aria-pressed="true"
-                  className="inline-flex h-7 items-center gap-1.5 rounded-full bg-[#1B3654] px-2.5 text-[11px] font-semibold text-[#FAF6F0]"
-                >
-                  <Monitor className="h-3.5 w-3.5" />
-                  <span>Desktop</span>
-                </button>
-              </div>
+                <Smartphone className="h-3.5 w-3.5 text-[#8B4A1E]" />
+                <span>Mode HP</span>
+              </button>
             )}
           </nav>
         </div>
