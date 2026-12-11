@@ -9,27 +9,29 @@ import React, {
 } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, type PanInfo } from "framer-motion";
-import { ExternalLink, Layers } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { SLIDES } from "@/data/presentation-slides";
 import "./glacial-deck.css";
-import { SLIDE_VARIANTS } from "./motion";
+import {
+  APPENDIX_SLIDE_VARIANTS,
+  EXPO_OUT,
+  STORY_SLIDE_VARIANTS,
+} from "./motion";
 import { GlacialFluidBackdrop } from "./components/GlacialFluidBackdrop";
 import {
   FloatingDock,
   OverviewGrid,
-  SpeakerNotesDrawer,
+  StoryActIndicator,
 } from "./components/GlassPrimitives";
 import {
-  Slide1HeroHook,
-  Slide2ParadoxContrast,
-  Slide3FieldGapQuote,
-  Slide4ThreeStepFlow,
-  Slide5MagicTryOn,
-  Slide6SacredBoundary,
-  Slide7AiRigorProof,
-  Slide8VillageEconomics,
-  Slide9ScaleAndDemo,
-  Slide10DataSourcesAppendix,
+  Slide1AppleHook,
+  Slide2BuyerProblem,
+  Slide3SellerBottleneck,
+  Slide4SanggitSolution,
+  Slide5DemoTryOn,
+  Slide6ProofAndAiRigor,
+  Slide7ImpactAndPilot,
+  Slide8DataSourcesAppendix,
 } from "./components/SlideViews";
 
 function subscribeCoarsePointer(onStoreChange: () => void): () => void {
@@ -52,7 +54,6 @@ export function PresentasiClient() {
   const totalSlides = SLIDES.length;
   const [slideState, setSlideState] = useState({ index: 0, direction: 1 });
   const [gridOpen, setGridOpen] = useState(false);
-  const [notesOpen, setNotesOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const isTouchDevice = useSyncExternalStore(
@@ -159,7 +160,13 @@ export function PresentasiClient() {
       ) {
         return;
       }
-      if (isRangeInput && (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "PageDown" || e.key === "PageUp")) {
+      if (
+        isRangeInput &&
+        (e.key === "ArrowRight" ||
+          e.key === "ArrowLeft" ||
+          e.key === "PageDown" ||
+          e.key === "PageUp")
+      ) {
         target?.blur();
       }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -168,9 +175,6 @@ export function PresentasiClient() {
         if (gridOpen) {
           e.preventDefault();
           setGridOpen(false);
-        } else if (notesOpen) {
-          e.preventDefault();
-          setNotesOpen(false);
         }
         return;
       }
@@ -178,12 +182,6 @@ export function PresentasiClient() {
       if (e.key === "g" || e.key === "G") {
         e.preventDefault();
         setGridOpen((p) => !p);
-        return;
-      }
-
-      if (e.key === "n" || e.key === "N") {
-        e.preventDefault();
-        setNotesOpen((p) => !p);
         return;
       }
 
@@ -217,15 +215,15 @@ export function PresentasiClient() {
           e.preventDefault();
           goToSlide(idx);
         }
-      } else if (e.key === "0" && totalSlides >= 10) {
+      } else if (e.key === "0") {
         e.preventDefault();
-        goToSlide(9);
+        goToSlide(totalSlides - 1);
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [goNext, goPrev, goToSlide, gridOpen, notesOpen, toggleFullscreen, totalSlides]);
+  }, [goNext, goPrev, goToSlide, gridOpen, toggleFullscreen, totalSlides]);
 
   const handleDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     if (info.offset.x < -58 || info.velocity.x < -380) goNext();
@@ -233,67 +231,72 @@ export function PresentasiClient() {
   };
 
   const currentSlide = SLIDES[slideState.index];
+  const isAppendix = currentSlide.act === "lampiran";
 
   const renderSlide = (idx: number) => {
     switch (idx) {
       case 0:
-        return <Slide1HeroHook onNext={goNext} />;
+        return <Slide1AppleHook onNext={goNext} />;
       case 1:
-        return <Slide2ParadoxContrast />;
+        return <Slide2BuyerProblem />;
       case 2:
-        return <Slide3FieldGapQuote />;
+        return <Slide3SellerBottleneck />;
       case 3:
-        return <Slide4ThreeStepFlow />;
+        return <Slide4SanggitSolution />;
       case 4:
-        return <Slide5MagicTryOn />;
+        return <Slide5DemoTryOn />;
       case 5:
-        return <Slide6SacredBoundary />;
+        return <Slide6ProofAndAiRigor />;
       case 6:
-        return <Slide7AiRigorProof />;
-      case 7:
-        return <Slide8VillageEconomics />;
-      case 8:
-        return <Slide9ScaleAndDemo />;
+        return <Slide7ImpactAndPilot />;
       default:
-        return <Slide10DataSourcesAppendix />;
+        return <Slide8DataSourcesAppendix />;
     }
   };
 
   return (
     <div className="glacial-deck-root relative flex h-[100dvh] w-full flex-col overflow-hidden">
-      <GlacialFluidBackdrop />
+      <GlacialFluidBackdrop slideIndex={slideState.index} />
 
-      {/* Minimal Keynote Top Chrome */}
-      <header className="relative z-20 shrink-0 px-4 pt-3 pb-1 sm:px-6 sm:pt-4 lg:px-10">
+      {/* Subtle golden-sogan silk sweep pulse on slide transition */}
+      <motion.div
+        key={`sweep-${currentSlide.id}`}
+        aria-hidden="true"
+        initial={{ scaleX: 0, opacity: 0.75 }}
+        animate={{ scaleX: 1, opacity: 0 }}
+        transition={{ duration: 0.55, ease: EXPO_OUT }}
+        style={{ transformOrigin: slideState.direction >= 0 ? "left center" : "right center" }}
+        className="pointer-events-none fixed top-[5px] right-0 left-0 z-30 h-[2px] bg-gradient-to-r from-transparent via-[#8B5A2B] to-transparent"
+      />
+
+      {/* Clean Public Keynote Top Chrome (Zero private scripts or notes controls) */}
+      <header className="relative z-20 shrink-0 px-4 pt-3.5 pb-1 sm:px-6 sm:pt-4 lg:px-10">
         <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => goToSlide(0)}
-            className="inline-flex cursor-pointer items-center gap-2 py-1 text-[#0F172A] transition-colors hover:text-[#0284C7]"
+            className="inline-flex cursor-pointer items-center gap-2 py-1 text-[#142235] transition-colors hover:text-[#8B5A2B]"
           >
-            <Layers className="h-4 w-4 text-[#0284C7]" strokeWidth={1.75} />
-            <span className="text-xs font-extrabold tracking-tight sm:text-[13px]">
+            <img
+              src="/brand/sanggit-mark.png"
+              alt="SANGGIT"
+              className="h-5 w-5 rounded-md object-contain"
+            />
+            <span className="text-xs font-extrabold tracking-wide sm:text-[13px]">
               SANGGIT
             </span>
           </button>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setNotesOpen((p) => !p)}
-              className="glass-interactive rounded-full px-3 py-1 text-[11px] font-bold text-[#475569] hover:text-[#0284C7]"
-            >
-              Panduan (N)
-            </button>
-            <Link
-              href="/reka/kain_wkr_001"
-              target="_blank"
-              className="glacial-pill glass-interactive inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold text-[#0284C7]"
-            >
-              <span>Demo App</span>
-              <ExternalLink className="h-3 w-3" strokeWidth={1.75} />
-            </Link>
-          </div>
+          <StoryActIndicator activeAct={currentSlide.act} onJump={goToSlide} />
+
+          <Link
+            href="/reka/kain_wkr_001"
+            target="_blank"
+            className="glacial-pill glass-interactive inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[11px] font-bold text-[#8B5A2B]"
+          >
+            <span>Demo App</span>
+            <ExternalLink className="h-3 w-3" strokeWidth={1.75} />
+          </Link>
         </div>
       </header>
 
@@ -307,7 +310,7 @@ export function PresentasiClient() {
             <motion.section
               key={currentSlide.id}
               custom={slideState.direction}
-              variants={SLIDE_VARIANTS}
+              variants={isAppendix ? APPENDIX_SLIDE_VARIANTS : STORY_SLIDE_VARIANTS}
               initial="enter"
               animate="center"
               exit="exit"
@@ -333,8 +336,6 @@ export function PresentasiClient() {
         onNext={goNext}
         onGoTo={goToSlide}
         onOpenGrid={() => setGridOpen(true)}
-        onToggleNotes={() => setNotesOpen((p) => !p)}
-        notesOpen={notesOpen}
         isFullscreen={isFullscreen}
         onToggleFullscreen={toggleFullscreen}
       />
@@ -345,12 +346,6 @@ export function PresentasiClient() {
         currentIndex={slideState.index}
         onSelect={goToSlide}
         onClose={() => setGridOpen(false)}
-      />
-
-      <SpeakerNotesDrawer
-        open={notesOpen}
-        slide={currentSlide}
-        onClose={() => setNotesOpen(false)}
       />
     </div>
   );

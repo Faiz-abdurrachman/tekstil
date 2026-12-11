@@ -1,67 +1,40 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { animate, motion, useReducedMotion } from "framer-motion";
 import {
-  Activity,
-  ArrowRight,
-  CheckCircle2,
+  ArrowLeftRight,
   ExternalLink,
-  MoveHorizontal,
-  Quote,
-  Search,
+  MessageSquareText,
+  QrCode,
+  Scissors,
   ShieldCheck,
+  Sparkles,
 } from "lucide-react";
 import type { RekaConfig } from "@/core/types";
-import {
-  EVAL_VERIFIED_METRICS,
-  FIELD_EVIDENCE,
-  GSDI_VERIFIED_DATA,
-} from "@/data/presentation-slides";
-import { SNAPPY_SPRING } from "../motion";
-import {
-  BatikBeltMapSvg,
-  ParadoxFunnelSvg,
-  RealisticQrSvg,
-  TailorArbitrageChartSvg,
-  TailorPatternSvg,
-  VillageDisparityChartSvg,
-} from "./DeckDiagrams";
-import { GlassPanel } from "./GlassPrimitives";
+import { EXPO_OUT } from "../motion";
+import { CountUp, GlassPanel, MaskedReveal } from "./GlassPrimitives";
 
 const GarmentCanvas = dynamic(
-  () => import("@/three/GarmentCanvas").then((mod) => mod.GarmentCanvas),
-  { ssr: false }
+  () => import("@/three/GarmentCanvas").then((m) => m.GarmentCanvas),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-full w-full items-center justify-center rounded-2xl bg-[#FAF7F2]">
+        <div className="flex flex-col items-center gap-2 text-center">
+          <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#E2D6C5] border-t-[#8B5A2B]" />
+          <span className="font-mono text-[11px] font-semibold text-[#525D6B]">
+            Memuat 3D...
+          </span>
+        </div>
+      </div>
+    ),
+  }
 );
 
-interface SlideComponentProps {
-  onNext: () => void;
-}
-
-const SLIDE1_MOTIFS = [
-  {
-    id: "wahyu",
-    label: "Wahyu Tumurun",
-    texture: "/samples/wahyu-tumurun.jpg",
-    sizeLabel: "250 x 110 cm",
-  },
-  {
-    id: "sidomukti",
-    label: "Sido Mukti",
-    texture: "/samples/sido-mukti-indigo.jpg",
-    sizeLabel: "250 x 110 cm",
-  },
-  {
-    id: "sekar",
-    label: "Sekar Jagad",
-    texture: "/samples/sekar-jagad-alam.jpg",
-    sizeLabel: "250 x 105 cm",
-  },
-] as const;
-
-const SLIDE1_DEFAULT_CONFIG: RekaConfig = {
+const SLIDE1_CONFIG: RekaConfig = {
   model_type: "kemeja_panjang",
   fit_style: "regular",
   uv_offset_x: 0,
@@ -72,25 +45,13 @@ const SLIDE1_DEFAULT_CONFIG: RekaConfig = {
   combo_color_hex: "#1C1917",
 };
 
-function useHasWebGL(): boolean {
-  const [ready, setReady] = useState(false);
+const HERO_SWATCHES = [
+  { name: "Wahyu Tumurun", img: "/samples/wahyu-tumurun.jpg" },
+  { name: "Sido Mukti", img: "/samples/sido-mukti-indigo.jpg" },
+  { name: "Sekar Jagad", img: "/samples/sekar-jagad-alam.jpg" },
+] as const;
 
-  useEffect(() => {
-    try {
-      const canvas = document.createElement("canvas");
-      const ctx =
-        canvas.getContext("webgl2", { failIfMajorPerformanceCaveat: true }) ||
-        canvas.getContext("webgl", { failIfMajorPerformanceCaveat: true });
-      setReady(Boolean(ctx));
-    } catch {
-      setReady(false);
-    }
-  }, []);
-
-  return ready;
-}
-
-function KeynoteHeading({
+function AppleHeading({
   eyebrow,
   title,
   centered = false,
@@ -100,638 +61,778 @@ function KeynoteHeading({
   centered?: boolean;
 }) {
   return (
-    <div className={centered ? "mx-auto max-w-4xl text-center" : "max-w-4xl"}>
-      <span className="block font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#0284C7]">
-        {eyebrow}
-      </span>
-      <h2 className="mt-1.5 text-[28px] font-extrabold leading-[1.08] tracking-[-0.03em] text-[#0F172A] sm:text-[36px] lg:text-[42px]">
-        {title}
-      </h2>
+    <div className={centered ? "mx-auto max-w-4xl space-y-2 text-center" : "max-w-4xl space-y-2"}>
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.36, ease: EXPO_OUT }}
+        className={`flex items-center gap-2.5 ${centered ? "justify-center" : ""}`}
+      >
+        <motion.span
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: 1 }}
+          transition={{ duration: 0.45, delay: 0.05, ease: EXPO_OUT }}
+          className="h-[2px] w-6 origin-left rounded-full bg-[#8B5A2B]"
+          aria-hidden="true"
+        />
+        <p className="glacial-eyebrow">{eyebrow}</p>
+      </motion.div>
+      <MaskedReveal delay={0.07}>
+        <h2 className="glacial-h2">{title}</h2>
+      </MaskedReveal>
     </div>
   );
 }
 
 /* ==========================================================================
-   SLIDE 01: ASYMMETRIC SPLIT HERO + LIVE INTERACTIVE 3D SHIRT
+   SLIDE 01: APPLE HERO + CLOTH-UNROLL 3D BATIK
    ========================================================================== */
-export function Slide1HeroHook({ onNext }: SlideComponentProps) {
-  const [motifIdx, setMotifIdx] = useState(0);
-  const currentMotif = SLIDE1_MOTIFS[motifIdx];
-  const hasWebGL = useHasWebGL();
+export function Slide1AppleHook({ onNext }: { onNext: () => void }) {
+  const [idx, setIdx] = useState(0);
+  const reduced = useReducedMotion();
+  const current = HERO_SWATCHES[idx];
 
   return (
-    <div className="grid grid-cols-1 items-center gap-7 lg:grid-cols-12">
-      {/* Left: Pure Keynote Opening Statement */}
-      <div className="flex flex-col items-start gap-5 lg:col-span-5">
-        <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#0284C7]">
-          01 Kampung Batik Giriloyo, Wukirsari
-        </span>
+    <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
+      <div className="space-y-6 lg:col-span-6">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.38, ease: EXPO_OUT }}
+          className="flex items-center gap-2.5"
+        >
+          <motion.span
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ duration: 0.5, delay: 0.06, ease: EXPO_OUT }}
+            className="h-[2px] w-7 origin-left rounded-full bg-[#8B5A2B]"
+            aria-hidden="true"
+          />
+          <p className="glacial-eyebrow">SANGGIT · KAMPUNG BATIK GIRILOYO, WUKIRSARI</p>
+        </motion.div>
 
-        <h1 className="text-[34px] font-extrabold leading-[1.06] tracking-[-0.035em] text-[#0F172A] sm:text-[44px] lg:text-[48px]">
-          Kain tulis dua juta rupiah. Dibayangkan lewat selembar kaca.
-        </h1>
-
-        <p className="max-w-md text-[15px] leading-relaxed text-[#475569] sm:text-[16px]">
-          Pengurus galeri memakai kerangka pola kaca agar pembeli terbayang bentuk baju. SANGGIT membawanya menjadi baju 3D dan Try-On untuk semua orang.
-        </p>
-
-        <div className="flex flex-wrap items-center gap-3 pt-1">
-          <motion.button
-            type="button"
-            whileTap={{ scale: 0.96 }}
-            transition={SNAPPY_SPRING}
-            onClick={onNext}
-            className="glass-interactive inline-flex h-11 items-center gap-2 rounded-full bg-[#0284C7] px-6 text-sm font-bold text-white shadow-[0_12px_28px_-8px_rgba(2,132,199,0.5)]"
-          >
-            <span>Lihat Fakta Lapangan</span>
-            <ArrowRight className="h-4 w-4" strokeWidth={2} />
-          </motion.button>
-          <span className="font-mono text-[11px] font-semibold text-[#64748B]">
-            {FIELD_EVIDENCE.clothAvgPriceIdr} | {FIELD_EVIDENCE.clothCraftTime}
-          </span>
+        <div className="space-y-1">
+          <MaskedReveal delay={0.08}>
+            <h1 className="glacial-h1">Batik tulis 3 bulan.</h1>
+          </MaskedReveal>
+          <MaskedReveal delay={0.18}>
+            <p className="glacial-h1" style={{ color: "#8B5A2B" }}>
+              Pembeli online ragu checkout.
+            </p>
+          </MaskedReveal>
         </div>
+
+        <motion.p
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.28, ease: EXPO_OUT }}
+          className="max-w-lg text-base font-medium leading-relaxed text-[#525D6B] sm:text-lg"
+        >
+          Kain tulis <strong className="text-[#142235]">Rp 800 rb - 2,5 jt</strong> di Giriloyo.
+          Kunjungan <strong className="text-[#142235]">45.000 tamu/th</strong> sedang turun, jadi
+          jualan online makin penting.
+        </motion.p>
+
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.48, delay: 0.36, ease: EXPO_OUT }}
+          className="flex flex-wrap items-center gap-3 pt-1"
+        >
+          <button
+            type="button"
+            onClick={onNext}
+            className="glass-interactive inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#13294B] px-6 py-3 text-sm font-bold text-white shadow-[0_14px_30px_-10px_rgba(19,41,75,0.45)] hover:bg-[#1E3B68]"
+          >
+            <span>Lihat Masalahnya</span>
+          </button>
+          <span className="font-mono text-xs font-semibold text-[#8B5A2B]">
+            UN Tourism Best Village 2024
+          </span>
+        </motion.div>
       </div>
 
-      {/* Right: Hero Live Rotating Three.js Garment */}
-      <GlassPanel
-        tone="azure"
-        className="flex flex-col justify-between gap-3 p-4 sm:p-5 lg:col-span-7"
+      {/* Cloth unroll clipPath reveal for the live 3D shirt */}
+      <motion.div
+        className="lg:col-span-6"
+        initial={
+          reduced
+            ? { opacity: 0 }
+            : { clipPath: "inset(0 18% 0 18% round 28px)", opacity: 0, scale: 0.96 }
+        }
+        animate={
+          reduced
+            ? { opacity: 1 }
+            : { clipPath: "inset(0 0% 0 0% round 28px)", opacity: 1, scale: 1 }
+        }
+        transition={{ duration: 0.68, delay: 0.14, ease: EXPO_OUT }}
       >
-        <div className="relative flex h-[320px] flex-col gap-3 overflow-hidden rounded-[22px] border border-white bg-gradient-to-br from-[#F8FAFC] via-[#F0F9FF] to-[#E0F2FE] p-3.5 sm:h-[380px] sm:flex-row">
-          <div className="flex shrink-0 flex-row items-center gap-3 self-start rounded-2xl border border-white bg-white/95 p-2.5 shadow-sm sm:w-[132px] sm:flex-col sm:items-stretch sm:self-center">
-            <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl sm:h-auto sm:w-full sm:aspect-square">
-              <img
-                src={currentMotif.texture}
-                alt={`Foto kain lembaran ${currentMotif.label}`}
-                className="h-full w-full object-cover"
-              />
-            </div>
-            <div className="min-w-0 sm:px-0.5">
-              <p className="truncate text-[11px] font-extrabold text-[#0F172A]">Kain Lembaran</p>
-              <p className="font-mono text-[10px] font-semibold text-[#475569]">
-                {currentMotif.sizeLabel}
-              </p>
-            </div>
-          </div>
-
-          <div className="relative min-h-[220px] flex-1">
-            {hasWebGL ? (
-              <GarmentCanvas
-                textureUrl={currentMotif.texture}
-                config={SLIDE1_DEFAULT_CONFIG}
-                autoRotate
-                interactive
-                className="!rounded-[16px] !bg-transparent"
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center p-2">
-                <img
-                  src="/samples/tryon-pria-wahyu.jpg"
-                  alt="Pratinjau baju batik Giriloyo"
-                  className="h-72 w-52 rounded-2xl border border-white object-cover shadow-md"
-                />
-              </div>
-            )}
-            <span className="pointer-events-none absolute right-2 bottom-2 rounded-full bg-white/85 px-3 py-1 font-mono text-[10px] font-semibold text-[#475569] backdrop-blur-md">
-              Geser untuk putar 3D
+        <GlassPanel
+          tone="elevated"
+          rounded="3xl"
+          className="flex flex-col items-center justify-between p-4 sm:p-5"
+        >
+          <div className="relative h-[320px] w-full overflow-hidden rounded-[22px] bg-[#FAF7F2] sm:h-[365px]">
+            <GarmentCanvas
+              textureUrl={current.img}
+              config={SLIDE1_CONFIG}
+              autoRotate
+              className="h-full w-full"
+            />
+            <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-white/90 px-3 py-1 font-mono text-[10.5px] font-bold text-[#0F766E] shadow-xs">
+              LIVE 3D · 0% AI
             </span>
           </div>
-        </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-          <div className="flex flex-wrap items-center gap-2">
-            {SLIDE1_MOTIFS.map((m, idx) => {
-              const active = idx === motifIdx;
-              return (
+          <div className="mt-3.5 flex w-full items-center justify-between gap-3 px-1">
+            <span className="text-xs font-bold text-[#142235]">{current.name}</span>
+            <div className="flex items-center gap-2">
+              {HERO_SWATCHES.map((s, i) => (
                 <button
-                  key={m.id}
+                  key={s.name}
                   type="button"
-                  onClick={() => setMotifIdx(idx)}
-                  className={`flex cursor-pointer items-center gap-2 rounded-full border py-1 pr-3.5 pl-1 text-xs font-bold transition-all ${
-                    active
-                      ? "border-[#0284C7] bg-white text-[#0F172A] shadow-sm"
-                      : "border-white/80 bg-white/60 text-[#475569] hover:bg-white"
+                  onClick={() => setIdx(i)}
+                  aria-label={`Ganti motif ${s.name}`}
+                  className={`h-8 w-8 cursor-pointer overflow-hidden rounded-full border-2 transition-transform ${
+                    i === idx
+                      ? "scale-110 border-[#8B5A2B] ring-2 ring-[#8B5A2B]/25"
+                      : "border-white opacity-75 hover:opacity-100"
                   }`}
                 >
-                  <img
-                    src={m.texture}
-                    alt={m.label}
-                    className="h-6 w-6 rounded-full object-cover"
-                  />
-                  <span>{m.label}</span>
+                  <img src={s.img} alt={s.name} className="h-full w-full object-cover" />
                 </button>
-              );
-            })}
+              ))}
+            </div>
           </div>
-          <span className="font-mono text-[10.5px] font-bold text-[#0284C7]">
-            0% AI THREE.JS REAL-TIME
-          </span>
-        </div>
-      </GlassPanel>
+        </GlassPanel>
+      </motion.div>
     </div>
   );
 }
 
 /* ==========================================================================
-   SLIDE 02: CENTER MONUMENTAL CONTRAST ARENA (PARADOX FUNNEL)
+   SLIDE 02: MASALAH PEMBELI (POLA KACA DROP ANIMATION + 59% COUNT-UP)
    ========================================================================== */
-export function Slide2ParadoxContrast() {
+export function Slide2BuyerProblem() {
+  const reduced = useReducedMotion();
+
   return (
-    <div className="space-y-6">
-      <KeynoteHeading
-        centered
-        eyebrow="02 Paradoks Digital Giriloyo"
-        title="Peringkat satu di Google. Namun pembeli ragu belanja jarak jauh."
+    <div className="space-y-7">
+      <AppleHeading
+        eyebrow="02 · Masalah Pembeli"
+        title="Tahu dari online, tapi belinya tetap offline."
       />
 
-      <GlassPanel tone="elevated" className="mx-auto max-w-[900px] p-5 sm:p-7">
-        <ParadoxFunnelSvg />
-
-        <div className="mt-5 grid grid-cols-1 gap-4 border-t border-[#BAE6FD]/60 pt-5 sm:grid-cols-3">
-          <div className="text-center sm:text-left">
-            <p className="font-mono text-2xl font-extrabold tabular-nums text-[#0284C7] sm:text-[26px]">
-              45.000 / th
-            </p>
-            <p className="mt-0.5 text-xs font-semibold text-[#475569]">
-              Kunjungan wisatawan (tahun ini melandai, W2)
-            </p>
-          </div>
-          <div className="text-center sm:border-x sm:border-[#E2E8F0] sm:px-4">
-            <p className="font-mono text-2xl font-extrabold tabular-nums text-[#0F172A] sm:text-[26px]">
-              100 - 125 ptg
-            </p>
-            <p className="mt-0.5 text-xs font-semibold text-[#475569]">
-              Jual kain per bulan menopang desa (W1 &amp; W2)
-            </p>
-          </div>
-          <div className="text-center sm:text-right">
-            <p className="font-mono text-2xl font-extrabold tabular-nums text-[#E11D48] sm:text-[26px]">
-              59%
-            </p>
-            <p className="mt-0.5 text-xs font-semibold text-[#475569]">
-              Pembeli kecewa hasil beda dari foto datar (Google)
-            </p>
-          </div>
-        </div>
-      </GlassPanel>
-    </div>
-  );
-}
-
-/* ==========================================================================
-   SLIDE 03: EDITORIAL QUOTE SPOTLIGHT + SDM & DISPARITY GAUGE
-   ========================================================================== */
-export function Slide3FieldGapQuote() {
-  return (
-    <div className="space-y-6">
-      <KeynoteHeading
-        eyebrow="03 Celah Lapangan (Wawancara 10 Des 2026)"
-        title="Butik Jakarta sudah memakai AI untuk menjual kain desa ini."
-      />
-
-      <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
-        {/* Left: Commanding Editorial Quote Panel */}
-        <GlassPanel
-          tone="azure"
-          className="flex flex-col justify-between gap-6 p-6 sm:p-8 lg:col-span-7"
+      <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+        {/* Left: Pola Kaca drops gently over batik cloth vs flat cloth */}
+        <motion.div
+          className="lg:col-span-7"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.12, ease: EXPO_OUT }}
         >
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/90 text-[#0284C7] shadow-sm">
-            <Quote className="h-5 w-5" strokeWidth={2} />
-          </div>
-
-          <blockquote className="text-[20px] font-bold leading-[1.4] tracking-[-0.015em] text-[#0F172A] sm:text-[24px]">
-            &ldquo;{FIELD_EVIDENCE.quoteBoutiqueAiGap.text}&rdquo;
-          </blockquote>
-
-          <div className="flex items-center justify-between border-t border-[#7DD3FC]/60 pt-4">
-            <span className="font-mono text-xs font-bold text-[#0284C7]">
-              {FIELD_EVIDENCE.quoteBoutiqueAiGap.speaker}
-            </span>
-            <span className="font-mono text-[11px] font-semibold text-[#475569]">
-              Data Primer Anonim (Rule 04)
-            </span>
-          </div>
-        </GlassPanel>
-
-        {/* Right: Stark Human Resource & Tailor Ratio Proof */}
-        <div className="flex flex-col justify-between gap-4 lg:col-span-5">
-          <GlassPanel tone="coral" rounded="2xl" className="flex items-center justify-between gap-4 p-5 sm:p-6">
-            <div>
-              <span className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#E11D48]">
-                KAPASITAS PROMOSI DESA
-              </span>
-              <p className="mt-1 text-sm font-bold leading-snug text-[#0F172A]">
-                Baru 1 anak muda pegang konten harian dari 35 pengurus senior.
-              </p>
-            </div>
-            <p className="shrink-0 font-mono text-4xl font-extrabold tabular-nums text-[#E11D48]">
-              1 / 35
-            </p>
-          </GlassPanel>
-
-          <GlassPanel tone="default" rounded="2xl" className="flex flex-1 flex-col justify-center p-5">
-            <VillageDisparityChartSvg />
-          </GlassPanel>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ==========================================================================
-   SLIDE 04: FULL-WIDTH 3-STAGE ARCHITECTURAL SOLUTION FLOW
-   ========================================================================== */
-export function Slide4ThreeStepFlow() {
-  return (
-    <div className="space-y-6">
-      <KeynoteHeading
-        eyebrow="04 Solusi SANGGIT"
-        title="Foto sepuluh detik. Jadi baju 3D, Try-On, dan Kit Jualan."
-      />
-
-      <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-3">
-        {/* Stage 1: Photo -> QR & Sales Kit */}
-        <GlassPanel tone="default" className="flex flex-col justify-between gap-4 p-5">
-          <div className="relative flex h-[210px] items-center justify-center overflow-hidden rounded-[20px] border border-white bg-gradient-to-br from-[#F8FAFC] to-[#E0F2FE] p-4">
-            <div className="-rotate-6 overflow-hidden rounded-xl border-2 border-white shadow-[0_14px_28px_-10px_rgba(15,23,42,0.25)]">
-              <img
-                src="/samples/sido-mukti-indigo.jpg"
-                alt="Foto kain batik Sido Mukti Indigo"
-                className="h-32 w-28 object-cover"
-              />
-            </div>
-            <div className="mx-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#0284C7] shadow-sm">
-              <ArrowRight className="h-4 w-4" strokeWidth={2.2} />
-            </div>
-            <div className="rotate-3 rounded-2xl border border-[#E2E8F0] bg-white p-2.5 shadow-[0_14px_28px_-10px_rgba(2,132,199,0.24)]">
-              <div className="h-24 w-24">
-                <RealisticQrSvg />
-              </div>
-              <p className="mt-1.5 text-center font-mono text-[9px] font-bold text-[#0F172A]">
-                5 KARTU + QR
-              </p>
-            </div>
-          </div>
-
-          <div>
-            <p className="font-mono text-[11px] font-bold text-[#0284C7]">01 PENJUAL &amp; RESELLER</p>
-            <h3 className="mt-1 text-xl font-extrabold text-[#0F172A]">Bot Telegram Berbasis Tombol</h3>
-            <p className="mt-1 text-xs font-medium text-[#475569]">
-              Kirim 1 foto → 5 kartu baju + promo 0–15%, caption IG/TikTok/WA/Shopee, dan stiker QR.
-            </p>
-          </div>
-        </GlassPanel>
-
-        {/* Stage 2: Buyer 3D & Try-On without App */}
-        <GlassPanel tone="azure" className="flex flex-col justify-between gap-4 p-5">
-          <div className="relative h-[210px] overflow-hidden rounded-[20px] border border-white bg-[#F1F5F9]">
-            <img
-              src="/samples/tryon-pria-wahyu.jpg"
-              alt="Pratinjau kemeja batik Wahyu Tumurun pada tubuh pembeli"
-              className="h-full w-full object-cover object-top"
-            />
-            <span className="absolute right-3 bottom-3 rounded-full bg-[#0284C7]/90 px-3 py-1 font-mono text-[10px] font-bold text-white shadow-sm backdrop-blur-sm">
-              Browser 4G Tanpa App
-            </span>
-          </div>
-
-          <div>
-            <p className="font-mono text-[11px] font-bold text-[#0284C7]">02 PEMBELI</p>
-            <h3 className="mt-1 text-xl font-extrabold text-[#0F172A]">Putar 3D &amp; Try-On</h3>
-            <p className="mt-1 text-xs font-medium text-[#475569]">
-              Tanpa install aplikasi, dilengkapi cerita makna motif bahasa Indonesia dan Inggris.
-            </p>
-          </div>
-        </GlassPanel>
-
-        {/* Stage 3: Village Tailor Pattern + WA Krama */}
-        <GlassPanel tone="emerald" className="flex flex-col justify-between gap-4 p-5">
-          <div className="flex h-[210px] items-center justify-center rounded-[20px] border border-white bg-white/95 p-3">
-            <TailorPatternSvg compact />
-          </div>
-
-          <div>
-            <p className="font-mono text-[11px] font-bold text-[#059669]">03 PENJAHIT DESA</p>
-            <h3 className="mt-1 text-xl font-extrabold text-[#0F172A]">Pola 250 cm + WA Krama</h3>
-            <p className="mt-1 text-xs font-medium text-[#475569]">
-              Rumus pasti memastikan cukup hingga XXL lalu mengirim pola ke WA penjahit.
-            </p>
-          </div>
-        </GlassPanel>
-      </div>
-    </div>
-  );
-}
-
-/* ==========================================================================
-   SLIDE 05: MAGIC MOMENT - FULL-STAGE INTERACTIVE TRY-ON SLIDER + LIVE DEMO
-   ========================================================================== */
-export function Slide5MagicTryOn() {
-  const [pos, setPos] = useState(38);
-
-  return (
-    <div className="grid grid-cols-1 items-center gap-7 lg:grid-cols-12">
-      {/* Left: Clean Statement + Live Demo Launchpad */}
-      <div className="flex flex-col items-start gap-5 lg:col-span-5">
-        <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#0284C7]">
-          05 Momen Ajaib &amp; Demo Live
-        </span>
-
-        <h2 className="text-[32px] font-extrabold leading-[1.07] tracking-[-0.03em] text-[#0F172A] sm:text-[40px] lg:text-[44px]">
-          Pembeli melihat batik di badan sebelum gunting menyentuh kain.
-        </h2>
-
-        <p className="max-w-md text-[15px] leading-relaxed text-[#475569]">
-          Geser pratinjau langsung di layar ini, lalu buka aplikasi live untuk menguji alur penuh dari unggah kain hingga Kit Jualan.
-        </p>
-
-        <div className="flex flex-wrap items-center gap-2.5 pt-1">
-          <Link
-            href="/reka/kain_wkr_001"
-            target="_blank"
-            className="glass-interactive inline-flex h-11 items-center gap-2 rounded-full bg-[#0284C7] px-5 text-sm font-bold text-white shadow-[0_12px_28px_-8px_rgba(2,132,199,0.5)]"
+          <GlassPanel
+            tone="elevated"
+            rounded="3xl"
+            className="flex h-full flex-col justify-between gap-5 p-6"
           >
-            <span>Buka Demo 3D &amp; Try-On</span>
-            <ExternalLink className="h-4 w-4" strokeWidth={2} />
-          </Link>
-          <Link
-            href="/unggah"
-            target="_blank"
-            className="glacial-pill glass-interactive inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-bold text-[#0F172A]"
-          >
-            <span>Unggah Kain</span>
-            <ExternalLink className="h-3.5 w-3.5 text-[#0284C7]" strokeWidth={2} />
-          </Link>
-        </div>
-      </div>
-
-      {/* Right: Tall Command-Stage Interactive Before/After Slider */}
-      <GlassPanel tone="azure" className="p-4 sm:p-5 lg:col-span-7">
-        <div
-          onPointerDown={(e) => e.stopPropagation()}
-          onTouchStart={(e) => e.stopPropagation()}
-          className="relative h-[340px] w-full select-none overflow-hidden rounded-[22px] border border-white bg-[#F1F5F9] shadow-md sm:h-[420px]"
-        >
-          {/* After: Real SANGGIT Try-On Output */}
-          <img
-            src="/samples/tryon-pria-wahyu.jpg"
-            alt="Sesudah Try-On Batik Wahyu Tumurun Wukirsari"
-            className="pointer-events-none h-full w-full object-cover object-top"
-          />
-
-          {/* Before: Original Plain Shirt Photo */}
-          <div
-            className="pointer-events-none absolute inset-0 overflow-hidden"
-            style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}
-          >
-            <img
-              src="/samples/model-pria.jpg"
-              alt="Sebelum Try-On kaus polos"
-              className="h-full w-full object-cover object-top"
-            />
-          </div>
-
-          {/* Glacial Slider Handle */}
-          <div
-            className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow-[0_0_12px_rgba(15,23,42,0.5)]"
-            style={{ left: `${pos}%` }}
-          >
-            <div className="absolute top-1/2 left-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-[#0284C7] text-white shadow-lg">
-              <MoveHorizontal className="h-5 w-5" strokeWidth={2.2} />
-            </div>
-          </div>
-
-          <span className="pointer-events-none absolute top-3.5 left-3.5 rounded-full bg-[#0F172A]/80 px-3 py-1 font-mono text-[10.5px] font-bold text-white backdrop-blur-sm sm:px-3.5 sm:text-[11px]">
-            Sebelum<span className="hidden sm:inline"> (Foto Polos)</span>
-          </span>
-          <span className="pointer-events-none absolute top-3.5 right-3.5 rounded-full bg-[#0284C7]/90 px-3 py-1 font-mono text-[10.5px] font-bold text-white shadow-sm backdrop-blur-sm sm:px-3.5 sm:text-[11px]">
-            Batik<span className="hidden sm:inline"> Wahyu Tumurun</span>
-          </span>
-
-          <input
-            type="range"
-            min={5}
-            max={95}
-            value={pos}
-            onChange={(e) => setPos(Number(e.target.value))}
-            onPointerUp={(e) => e.currentTarget.blur()}
-            onMouseUp={(e) => e.currentTarget.blur()}
-            onTouchEnd={(e) => e.currentTarget.blur()}
-            aria-label="Geser perbandingan sebelum dan sesudah Try-On batik"
-            className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
-          />
-        </div>
-      </GlassPanel>
-    </div>
-  );
-}
-
-/* ==========================================================================
-   SLIDE 06: 2-COLUMN SACRED BOUNDARY (AI INPUT VS 0% AI HERITAGE & MATH)
-   ========================================================================== */
-export function Slide6SacredBoundary() {
-  return (
-    <div className="space-y-6">
-      <KeynoteHeading
-        eyebrow="06 Batas Tegas Arsitektur"
-        title="AI merapikan foto miring. Motif dan meteran terkunci nol persen AI."
-      />
-
-      <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-2">
-        {/* Left: AI Boundary */}
-        <GlassPanel tone="azure" className="flex flex-col justify-between gap-5 p-6">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-xs font-bold text-[#0284C7]">LAPIS AI (PINTU MASUK)</span>
-            <span className="rounded-full bg-white/85 px-3 py-0.5 font-mono text-[10.5px] font-bold text-[#0284C7]">
-              Gemini Vision + VTON
-            </span>
-          </div>
-
-          <div className="flex h-[185px] items-center justify-center gap-4 rounded-[20px] border border-white bg-white/90 p-4">
-            <div className="-rotate-6 overflow-hidden rounded-xl border border-[#CBD5E1] opacity-75">
-              <img
-                src="/samples/sekar-jagad-alam.jpg"
-                alt="Foto kain miring sebelum dirapikan"
-                className="h-28 w-24 object-cover brightness-75"
-              />
-            </div>
-            <ArrowRight className="h-5 w-5 shrink-0 text-[#0284C7]" strokeWidth={2.2} />
-            <div className="relative overflow-hidden rounded-xl border-2 border-[#0284C7] shadow-md">
-              <img
-                src="/samples/sekar-jagad-alam.jpg"
-                alt="Foto kain lurus siap katalog dua bahasa"
-                className="h-32 w-28 object-cover"
-              />
-              <span className="absolute right-2 bottom-2 rounded-md bg-[#0284C7] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
-                ID / EN
-              </span>
-            </div>
-          </div>
-
-          <div className="space-y-1">
-            <h3 className="text-xl font-extrabold text-[#0F172A]">Rapikan Input Berantakan</h3>
-            <p className="text-sm leading-relaxed text-[#475569]">
-              Meluruskan foto miring, menolak gambar buram, menulis filosofi dua bahasa, dan simulasi gaya Try-On.
-            </p>
-          </div>
-        </GlassPanel>
-
-        {/* Right: 0% AI Sacred Core */}
-        <GlassPanel tone="elevated" className="flex flex-col justify-between gap-5 p-6">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-xs font-bold text-[#059669]">INTI 0% AI (DETERMINISTIK)</span>
-            <span className="rounded-full bg-[#ECFDF5] px-3 py-0.5 font-mono text-[10.5px] font-bold text-[#059669]">
-              Three.js + TypeScript
-            </span>
-          </div>
-
-          <div className="grid h-[185px] grid-cols-12 gap-3 rounded-[20px] border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-            <div className="relative col-span-6 flex items-center justify-center overflow-hidden rounded-xl">
-              <img
-                src="/samples/wahyu-tumurun.jpg"
-                alt="Tekstur asli batik tulis"
-                className="h-full w-full object-cover opacity-55"
-              />
-              <div className="absolute flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-[3px] border-[#0F172A] shadow-lg">
+            <div className="grid grid-cols-2 gap-4">
+              {/* Offline Pola Kaca visual with descending glass stencil */}
+              <div className="relative h-[220px] overflow-hidden rounded-2xl border border-[#E5DACB] bg-[#FAF7F2]">
                 <img
                   src="/samples/wahyu-tumurun.jpg"
-                  alt="Perbesaran piksel canting asli"
-                  className="h-full w-full scale-150 object-cover"
+                  alt="Kain batik di balik pola kaca"
+                  className="h-full w-full object-cover"
                 />
-                <div className="absolute right-1 bottom-1 rounded-full bg-white p-1 text-[#0F172A] shadow-sm">
-                  <Search className="h-3 w-3" strokeWidth={2.2} />
-                </div>
+                <motion.svg
+                  viewBox="0 0 200 220"
+                  className="absolute inset-0 h-full w-full"
+                  aria-hidden="true"
+                  initial={reduced ? { opacity: 1 } : { y: -32, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ duration: 0.72, delay: 0.28, ease: EXPO_OUT }}
+                >
+                  <defs>
+                    <mask id="shirt-cutout">
+                      <rect width="200" height="220" fill="white" />
+                      <path
+                        d="M78,34 L100,48 L122,34 L152,48 L178,96 L154,110 L140,84 L140,192 L60,192 L60,84 L46,110 L22,96 L48,48 Z"
+                        fill="black"
+                      />
+                    </mask>
+                  </defs>
+                  <rect
+                    width="200"
+                    height="220"
+                    fill="rgba(255,255,255,0.78)"
+                    mask="url(#shirt-cutout)"
+                  />
+                  <path
+                    d="M78,34 L100,48 L122,34 L152,48 L178,96 L154,110 L140,84 L140,192 L60,192 L60,84 L46,110 L22,96 L48,48 Z"
+                    fill="none"
+                    stroke="#13294B"
+                    strokeWidth="2.5"
+                  />
+                </motion.svg>
+                <span className="absolute bottom-2.5 left-2.5 rounded-full bg-[#13294B] px-3 py-1 font-mono text-[10px] font-bold text-white">
+                  OFFLINE · POLA KACA (1 MODEL)
+                </span>
+              </div>
+
+              {/* Online Flat Cloth */}
+              <div className="relative h-[220px] overflow-hidden rounded-2xl border border-[#E5DACB] bg-[#FAF7F2]">
+                <motion.img
+                  src="/samples/sido-mukti-indigo.jpg"
+                  alt="Foto kain datar di katalog online"
+                  initial={reduced ? { scale: 1 } : { scale: 1.07 }}
+                  animate={{ scale: 1 }}
+                  transition={{ duration: 0.8, delay: 0.16, ease: EXPO_OUT }}
+                  className="h-full w-full object-cover opacity-90"
+                />
+                <span className="absolute bottom-2.5 left-2.5 rounded-full bg-[#8B5A2B] px-3 py-1 font-mono text-[10px] font-bold text-white">
+                  ONLINE · KAIN DATAR
+                </span>
               </div>
             </div>
 
-            <div className="col-span-6 flex flex-col justify-between rounded-xl border border-white bg-white p-3 font-mono">
-              <div className="flex items-center justify-between text-[11px] font-bold text-[#0F172A]">
-                <span>XL Sanggit</span>
-                <span className="text-[#059669]">CUKUP</span>
-              </div>
-              <p className="text-2xl font-extrabold tabular-nums text-[#0F172A]">250 cm</p>
-              <p className="rounded-lg bg-[#ECFDF5] px-2.5 py-1.5 text-[10px] font-bold text-[#059669]">
-                WA Krama &amp; Kit 0% AI
+            <p className="text-lg font-bold leading-snug text-[#142235]">
+              Di galeri ada pola kaca buat lihat bentukan kemeja. Di katalog online, pembeli cuma
+              lihat kain datar.
+            </p>
+          </GlassPanel>
+        </motion.div>
+
+        {/* Right: Single Giant Google 59% CountUp */}
+        <motion.div
+          className="lg:col-span-5"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.54, delay: 0.22, ease: EXPO_OUT }}
+        >
+          <GlassPanel
+            tone="azure"
+            rounded="3xl"
+            className="flex h-full flex-col justify-between p-7"
+          >
+            <span className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#8B5A2B]">
+              GOOGLE OFFICIAL · 2023
+            </span>
+
+            <div className="my-auto py-4">
+              <p className="text-[clamp(4.4rem,8vw,6.2rem)] font-black leading-none tracking-tight tabular-nums text-[#8B5A2B]">
+                <CountUp to={59} duration={0.75} delay={0.22} suffix="%" />
+              </p>
+              <p className="mt-4 text-lg font-bold leading-snug text-[#142235]">
+                Pembeli baju online kecewa karena hasil di badan beda dari fotonya.
               </p>
             </div>
-          </div>
 
-          <div className="space-y-1">
-            <h3 className="text-xl font-extrabold text-[#0F172A]">Kunci Keaslian &amp; Rumus</h3>
-            <p className="text-sm leading-relaxed text-[#475569]">
-              Piksel canting asli menempel di 3D tanpa karangan AI, disertai rumus potong pasti dan 4 poster Kit Jualan.
+            <p className="font-mono text-xs font-semibold text-[#525D6B]">
+              Masih ragu juga: kain 2,5 m cukup buat XL atau XXL?
             </p>
-          </div>
-        </GlassPanel>
+          </GlassPanel>
+        </motion.div>
       </div>
     </div>
   );
 }
 
 /* ==========================================================================
-   SLIDE 07: 3-MONOLITH GIANT TELEMETRY & AI ENGINEERING PROOF
+   SLIDE 03: MASALAH PENJUAL (35-DOT WAVE STAGGER + SINGLE BRONZE PULSE)
    ========================================================================== */
-export function Slide7AiRigorProof() {
-  const sdlcSteps = [
-    "01 Riset Giriloyo",
-    "02 Spec & PRD",
-    "03 Build Modular",
-    "04 Eval 14→20",
-    "05 PR + CI 85/85",
-    "06 Live E2E & Tracer",
+export function Slide3SellerBottleneck() {
+  const dots = Array.from({ length: 35 }, (_, i) => i);
+  const reduced = useReducedMotion();
+
+  return (
+    <div className="mx-auto flex max-w-4xl flex-col items-center space-y-7 text-center">
+      <AppleHeading
+        eyebrow="03 · Masalah Penjual"
+        title="Kendala utama di lapangan: promosi online."
+        centered
+      />
+
+      <motion.div
+        className="w-full"
+        initial={{ opacity: 0, y: 20, scale: 0.985 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.52, delay: 0.12, ease: EXPO_OUT }}
+      >
+        <GlassPanel
+          tone="elevated"
+          rounded="3xl"
+          className="flex w-full flex-col items-center gap-6 px-8 py-9 sm:px-12"
+        >
+          <div className="flex items-baseline justify-center gap-3 font-mono">
+            <motion.span
+              initial={reduced ? { opacity: 1 } : { scale: 0.72, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.55, delay: 0.2, ease: EXPO_OUT }}
+              className="text-[clamp(4.2rem,8.5vw,6.5rem)] font-black leading-none tracking-tight text-[#8B5A2B]"
+            >
+              1
+            </motion.span>
+            <span className="text-4xl font-bold text-[#94A3B8] sm:text-5xl">/</span>
+            <span className="text-[clamp(3.6rem,7vw,5.4rem)] font-black leading-none tracking-tight text-[#13294B]">
+              <CountUp to={35} from={1} duration={0.68} delay={0.18} />
+            </span>
+          </div>
+
+          <p className="max-w-xl text-xl font-bold leading-snug text-[#142235] sm:text-2xl">
+            Baru 1 dari 35 pengurus yang rutin mengurus konten jualan harian.
+          </p>
+
+          {/* 35-dot wave stagger: dot 0 blooms bronze while 34 ripple in softly */}
+          <div
+            className="flex flex-wrap items-center justify-center gap-1.5 pt-1 sm:gap-2"
+            aria-label="1 dari 35 pengurus aktif digital"
+          >
+            {dots.map((d) =>
+              d === 0 ? (
+                <span key={d} className="relative flex h-3.5 w-3.5 items-center justify-center">
+                  {!reduced && (
+                    <motion.span
+                      className="absolute inset-0 rounded-full bg-[#8B5A2B]/40"
+                      initial={{ scale: 1, opacity: 0 }}
+                      animate={{ scale: [1, 2.1, 1], opacity: [0.55, 0, 0.55] }}
+                      transition={{ duration: 2.2, delay: 0.55, repeat: Infinity, ease: "easeInOut" }}
+                    />
+                  )}
+                  <motion.span
+                    initial={reduced ? { scale: 1 } : { scale: 0, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ duration: 0.45, delay: 0.26, ease: EXPO_OUT }}
+                    className="relative h-3.5 w-3.5 rounded-full bg-[#8B5A2B] ring-4 ring-[#8B5A2B]/25"
+                  />
+                </span>
+              ) : (
+                <motion.span
+                  key={d}
+                  initial={reduced ? { opacity: 1 } : { scale: 0.4, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{
+                    duration: 0.28,
+                    delay: reduced ? 0 : 0.16 + d * 0.013,
+                    ease: EXPO_OUT,
+                  }}
+                  className="h-2.5 w-2.5 rounded-full bg-[#E5DDD0]"
+                />
+              )
+            )}
+          </div>
+
+          <p className="font-mono text-xs font-semibold text-[#525D6B]">
+            Mayoritas pembatik ibu-ibu · 315 UMKM batik Wukirsari · butuh cara promosi cepat
+          </p>
+        </GlassPanel>
+      </motion.div>
+    </div>
+  );
+}
+
+/* ==========================================================================
+   SLIDE 04: SOLUSI SANGGIT (BENANG CANTING SVG FLOW LINE + 3 PILLARS)
+   ========================================================================== */
+export function Slide4SanggitSolution() {
+  const reduced = useReducedMotion();
+  const pillars = [
+    {
+      num: "01",
+      role: "PENJUAL",
+      title: "Bot: 5 Gambar & Promo",
+      desc: "Kirim 1 foto kain lalu tekan tombol. Keluar 1 kain asli, 4 model baju, promo, dan caption IG, TikTok, WA, Shopee.",
+      icon: MessageSquareText,
+      tone: "elevated" as const,
+      color: "text-[#13294B]",
+      bg: "bg-[#13294B]/8",
+    },
+    {
+      num: "02",
+      role: "PEMBELI",
+      title: "Link / QR ke 3D & Try-On",
+      desc: "Pembeli online klik link, tamu galeri scan QR. Putar baju 3D 4 model (motif 100% asli) dan coba Try-On di HP.",
+      icon: QrCode,
+      tone: "azure" as const,
+      color: "text-[#8B5A2B]",
+      bg: "bg-[#8B5A2B]/12",
+    },
+    {
+      num: "03",
+      role: "PENJAHIT DESA",
+      title: "Cek XXL ke WA Penjahit",
+      desc: "Rumus potong 0% AI cek kain 2,5 m cukup sampai XXL, lalu kirim detail order ke WA penjahit desa.",
+      icon: Scissors,
+      tone: "emerald" as const,
+      color: "text-[#0F766E]",
+      bg: "bg-[#0F766E]/12",
+    },
   ];
 
   return (
-    <div className="space-y-4">
-      <KeynoteHeading
-        centered
-        eyebrow="07 SDLC &amp; Bukti Rekayasa AI"
-        title="Dibangun disiplin: teruji, bebas halusinasi, dan terlacak penuh."
+    <div className="space-y-6">
+      <AppleHeading
+        eyebrow="04 · Solusi SANGGIT"
+        title="Dari 1 foto kain, materi promosi dan ruang coba 3D langsung jadi."
       />
 
-      {/* Compact SDLC Pipeline Strip (Zero-Slop Engineering Discipline) */}
-      <GlassPanel
-        tone="subtle"
-        rounded="2xl"
-        className="mx-auto flex max-w-[920px] flex-wrap items-center justify-center gap-1.5 px-3 py-2.5 sm:gap-2"
-      >
-        {sdlcSteps.map((step, idx) => (
-          <React.Fragment key={step}>
-            <span className="rounded-full border border-[#BAE6FD] bg-white/95 px-2.5 py-1 font-mono text-[10.5px] font-bold text-[#0F172A] shadow-2xs">
-              {step}
-            </span>
-            {idx < sdlcSteps.length - 1 && (
-              <ArrowRight className="h-3 w-3 shrink-0 text-[#0284C7]" strokeWidth={2.2} />
-            )}
-          </React.Fragment>
-        ))}
-      </GlassPanel>
-
-      <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-3">
-        <GlassPanel
-          tone="azure"
-          className="flex flex-col items-center justify-between gap-3 p-5 text-center sm:p-6"
+      {/* Benang Canting animated SVG flow thread connecting the 3 pillars */}
+      <div className="relative">
+        <svg
+          viewBox="0 0 1000 32"
+          fill="none"
+          aria-hidden="true"
+          className="pointer-events-none mb-2 hidden h-6 w-full lg:block"
         >
-          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#0284C7]">
-            GOLDEN DATASET EVAL
-          </span>
-          <p className="font-mono text-[44px] font-extrabold leading-none tabular-nums text-[#0F172A] lg:text-[50px]">
-            {EVAL_VERIFIED_METRICS.v2Score}
-          </p>
-          <p className="text-xs font-bold text-[#0F172A] sm:text-sm">
-            Naik dari {EVAL_VERIFIED_METRICS.v1Score} dengan 0% halusinasi pakem
-          </p>
-        </GlassPanel>
+          <motion.path
+            d="M 160 16 C 300 4, 380 28, 500 16 C 620 4, 700 28, 840 16"
+            stroke="#8B5A2B"
+            strokeOpacity="0.45"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeDasharray="4 6"
+            initial={{ pathLength: reduced ? 1 : 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: 0.9, delay: 0.16, ease: EXPO_OUT }}
+          />
+          {[160, 500, 840].map((cx, i) => (
+            <motion.circle
+              key={cx}
+              cx={cx}
+              cy={16}
+              r={5}
+              fill={i === 0 ? "#13294B" : i === 1 ? "#8B5A2B" : "#0F766E"}
+              initial={{ scale: reduced ? 1 : 0, opacity: reduced ? 1 : 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.35, delay: 0.14 + i * 0.16, ease: EXPO_OUT }}
+            />
+          ))}
+        </svg>
 
-        <GlassPanel
-          tone="emerald"
-          className="flex flex-col items-center justify-between gap-3 p-5 text-center sm:p-6"
-        >
-          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#059669]">
-            VITEST + GITHUB CI
-          </span>
-          <p className="font-mono text-[44px] font-extrabold leading-none tabular-nums text-[#0F172A] lg:text-[50px]">
-            {EVAL_VERIFIED_METRICS.unitTestsPassed}
-          </p>
-          <p className="text-xs font-bold text-[#0F172A] sm:text-sm">
-            Tes otomatis rumus, agent Telegram, kit 5 kartu &amp; keamanan
-          </p>
-        </GlassPanel>
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+          {pillars.map((p, idx) => {
+            const Icon = p.icon;
+            return (
+              <motion.div
+                key={p.num}
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.1 + idx * 0.12, ease: EXPO_OUT }}
+              >
+                <GlassPanel
+                  tone={p.tone}
+                  rounded="3xl"
+                  className="flex h-full flex-col justify-between gap-6 p-6 sm:p-7"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className={`font-mono text-xs font-extrabold tracking-[0.14em] ${p.color}`}>
+                      {p.num} · {p.role}
+                    </span>
+                    <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${p.bg} ${p.color}`}>
+                      <Icon className="h-6 w-6" strokeWidth={1.9} />
+                    </div>
+                  </div>
 
-        <GlassPanel
-          tone="elevated"
-          className="flex flex-col items-center justify-between gap-3 p-5 text-center sm:p-6"
+                  <div className="space-y-2.5">
+                    <h3 className="text-2xl font-extrabold leading-tight tracking-tight text-[#142235]">
+                      {p.title}
+                    </h3>
+                    <p className="text-sm font-medium leading-relaxed text-[#525D6B]">{p.desc}</p>
+                  </div>
+                </GlassPanel>
+              </motion.div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ==========================================================================
+   SLIDE 05: DEMO LIVE (AUTO PEEK-SWEEP INTERACTIVE TRY-ON SLIDER)
+   ========================================================================== */
+export function Slide5DemoTryOn() {
+  const reduced = useReducedMotion();
+  const [pos, setPos] = useState(reduced ? 50 : 38);
+  const userTouchedRef = useRef(false);
+  const sweepRef = useRef<ReturnType<typeof animate> | null>(null);
+
+  useEffect(() => {
+    if (reduced) return;
+    const timer = window.setTimeout(() => {
+      if (userTouchedRef.current) return;
+      sweepRef.current = animate(38, [38, 66, 50], {
+        duration: 1.15,
+        ease: EXPO_OUT,
+        onUpdate: (latest) => {
+          if (!userTouchedRef.current) setPos(Math.round(latest));
+        },
+      });
+    }, 320);
+
+    return () => {
+      window.clearTimeout(timer);
+      sweepRef.current?.stop();
+    };
+  }, [reduced]);
+
+  const handleManualMove = (nextVal: number) => {
+    userTouchedRef.current = true;
+    sweepRef.current?.stop();
+    setPos(nextVal);
+  };
+
+  return (
+    <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+      <div className="space-y-6 lg:col-span-5">
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.36, ease: EXPO_OUT }}
+          className="flex items-center gap-2.5"
         >
-          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#475569]">
-            BIAYA SCAN PEMBELI
-          </span>
-          <p className="font-mono text-[44px] font-extrabold leading-none tabular-nums text-[#0284C7] lg:text-[50px]">
-            Rp 0
-          </p>
-          <p className="text-xs font-bold text-[#0F172A] sm:text-sm">
-            3D di browser, cache Blob Rp 0 &amp; batas anggaran harian AI
-          </p>
-        </GlassPanel>
+          <span className="h-[2px] w-6 rounded-full bg-[#8B5A2B]" aria-hidden="true" />
+          <p className="glacial-eyebrow">05 · Demo Live</p>
+        </motion.div>
+
+        <div className="space-y-1">
+          <MaskedReveal delay={0.07}>
+            <h2 className="glacial-h1">Lihat di badan</h2>
+          </MaskedReveal>
+          <MaskedReveal delay={0.16}>
+            <p className="glacial-h1" style={{ color: "#8B5A2B" }}>
+              sebelum kain dipotong.
+            </p>
+          </MaskedReveal>
+        </div>
+
+        <motion.p
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.48, delay: 0.24, ease: EXPO_OUT }}
+          className="text-base font-medium leading-relaxed text-[#525D6B]"
+        >
+          Geser foto di kanan untuk lihat hasilnya, atau buka langsung aplikasinya sekarang.
+        </motion.p>
+
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.48, delay: 0.32, ease: EXPO_OUT }}
+          className="flex flex-wrap gap-3 pt-1"
+        >
+          <Link
+            href="/reka/kain_wkr_001"
+            target="_blank"
+            className="glass-interactive inline-flex items-center gap-2 rounded-full bg-[#13294B] px-5 py-3 text-sm font-bold text-white shadow-[0_14px_30px_-10px_rgba(19,41,75,0.45)] hover:bg-[#1E3B68]"
+          >
+            <Sparkles className="h-4 w-4" />
+            <span>Buka Studio 3D Live</span>
+            <ExternalLink className="h-3.5 w-3.5" />
+          </Link>
+          <Link
+            href="/jahit/kain_wkr_001"
+            target="_blank"
+            className="glacial-pill glass-interactive inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-bold text-[#142235]"
+          >
+            <span>Cek Jahit XXL</span>
+            <ExternalLink className="h-3.5 w-3.5 text-[#8B5A2B]" />
+          </Link>
+        </motion.div>
       </div>
 
+      <motion.div
+        className="lg:col-span-7"
+        initial={{ opacity: 0, scale: 0.96, y: 16 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.56, delay: 0.14, ease: EXPO_OUT }}
+      >
+        <GlassPanel tone="elevated" rounded="3xl" className="p-3 sm:p-4">
+          <div className="relative h-[370px] w-full select-none overflow-hidden rounded-[22px] bg-[#EFE9DF] sm:h-[430px]">
+            <img
+              src="/samples/model-pria.jpg"
+              alt="Foto asli pembeli sebelum Try-On"
+              className="pointer-events-none h-full w-full object-cover object-top"
+            />
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{ clipPath: `inset(0 0 0 ${pos}%)` }}
+            >
+              <img
+                src="/samples/tryon-pria-wahyu.jpg"
+                alt="Hasil Try-On Batik Wahyu Tumurun"
+                className="h-full w-full object-cover object-top"
+              />
+            </div>
+
+            <div
+              className="pointer-events-none absolute inset-y-0 w-[3px] bg-white shadow-[0_0_16px_rgba(0,0,0,0.45)]"
+              style={{ left: `${pos}%` }}
+            >
+              <div className="absolute top-1/2 left-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-[#13294B] text-white shadow-lg">
+                <ArrowLeftRight className="h-4 w-4" />
+              </div>
+            </div>
+
+            <span className="pointer-events-none absolute top-3.5 left-3.5 rounded-full bg-[#13294B]/85 px-3 py-1 text-xs font-bold text-white">
+              Foto Asli
+            </span>
+            <span className="pointer-events-none absolute top-3.5 right-3.5 rounded-full bg-[#8B5A2B] px-3 py-1 text-xs font-bold text-white">
+              Try-On · Wahyu Tumurun
+            </span>
+
+            <input
+              type="range"
+              min={8}
+              max={92}
+              value={pos}
+              onPointerDown={() => {
+                userTouchedRef.current = true;
+                sweepRef.current?.stop();
+              }}
+              onChange={(e) => handleManualMove(Number(e.target.value))}
+              onPointerUp={(e) => e.currentTarget.blur()}
+              onMouseUp={(e) => e.currentTarget.blur()}
+              onTouchEnd={(e) => e.currentTarget.blur()}
+              aria-label="Geser perbandingan sebelum dan sesudah Try-On"
+              className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
+            />
+          </div>
+        </GlassPanel>
+      </motion.div>
+    </div>
+  );
+}
+
+/* ==========================================================================
+   SLIDE 06: BUKTI & AI TEPAT GUNA (COUNT-UP METRICS + SEQUENTIAL SDLC)
+   ========================================================================== */
+const SDLC_STEPS = [
+  "Riset Giriloyo",
+  "Spec",
+  "Build",
+  "Eval 14 ke 20",
+  "CI 85/85",
+  "Live E2E",
+] as const;
+
+export function Slide6ProofAndAiRigor() {
+  const reduced = useReducedMotion();
+
+  return (
+    <div className="space-y-6">
+      <AppleHeading
+        eyebrow="06 · Mengapa 3D & AI Tepat Guna"
+        title="3D dan rumus potong 0% AI. Semua teruji dan tercatat."
+        centered
+      />
+
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+        <motion.div
+          initial={{ opacity: 0, y: 22 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.48, delay: 0.1, ease: EXPO_OUT }}
+        >
+          <GlassPanel
+            tone="azure"
+            rounded="3xl"
+            className="flex h-full flex-col items-center justify-center gap-3 px-6 py-8 text-center"
+          >
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#525D6B]">
+              KONVERSI 3D · SHOPIFY
+            </span>
+            <p className="font-mono text-[clamp(3rem,5.2vw,4.4rem)] font-black leading-none tracking-tight tabular-nums text-[#8B5A2B]">
+              <CountUp to={94} duration={0.75} delay={0.14} prefix="+" suffix="%" />
+            </p>
+            <p className="max-w-[240px] text-sm font-semibold leading-snug text-[#142235]">
+              Rata-rata konversi produk 3D/AR (+44% add-to-cart)
+            </p>
+          </GlassPanel>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 22 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.48, delay: 0.2, ease: EXPO_OUT }}
+        >
+          <GlassPanel
+            tone="emerald"
+            rounded="3xl"
+            className="flex h-full flex-col items-center justify-center gap-3 px-6 py-8 text-center"
+          >
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#525D6B]">
+              EVAL &amp; CI OTOMATIS
+            </span>
+            <p className="font-mono text-[clamp(3rem,5.2vw,4.4rem)] font-black leading-none tracking-tight tabular-nums text-[#0F766E]">
+              <CountUp to={20} from={14} duration={0.65} delay={0.24} suffix=" / 20" />
+            </p>
+            <p className="max-w-[240px] text-sm font-semibold leading-snug text-[#142235]">
+              0% salah nama motif, 85/85 tes otomatis lulus di CI
+            </p>
+          </GlassPanel>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 22 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.48, delay: 0.3, ease: EXPO_OUT }}
+        >
+          <GlassPanel
+            tone="elevated"
+            rounded="3xl"
+            className="flex h-full flex-col items-center justify-center gap-3 px-6 py-8 text-center"
+          >
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#525D6B]">
+              BIAYA SCAN 3D PEMBELI
+            </span>
+            <p className="font-mono text-[clamp(3rem,5.2vw,4.4rem)] font-black leading-none tracking-tight tabular-nums text-[#13294B]">
+              Rp 0
+            </p>
+            <p className="max-w-[240px] text-sm font-semibold leading-snug text-[#142235]">
+              Jalan di browser pembeli (0% AI), cache Blob Rp 0
+            </p>
+          </GlassPanel>
+        </motion.div>
+      </div>
+
+      {/* Sequential SDLC Pipeline Bar + Live /api/traces */}
       <GlassPanel
         tone="subtle"
         rounded="2xl"
-        className="mx-auto flex max-w-[860px] flex-col items-center justify-between gap-3 px-5 py-3 sm:flex-row"
+        className="flex flex-col items-center justify-between gap-3 px-5 py-3 sm:flex-row"
       >
-        <div className="flex items-center gap-2.5 text-xs font-semibold text-[#0F172A]">
-          <Activity className="h-4 w-4 shrink-0 text-[#0284C7]" strokeWidth={2} />
-          <span>
-            Pelacak latensi &amp; biaya tersimpan di Vercel Blob (sensor API key otomatis) + 7/7 Live E2E lulus.
-          </span>
+        <div className="flex flex-wrap items-center justify-center gap-1.5 sm:justify-start">
+          <span className="mr-1 font-mono text-[10.5px] font-extrabold text-[#8B5A2B]">SDLC</span>
+          {SDLC_STEPS.map((step, i) => (
+            <React.Fragment key={step}>
+              <motion.span
+                initial={reduced ? { opacity: 1 } : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.32, delay: 0.32 + i * 0.065, ease: EXPO_OUT }}
+                className={`rounded-full px-2.5 py-0.5 font-mono text-[10.5px] font-bold ${
+                  i >= 3
+                    ? "bg-[#E6F6F4] text-[#0F766E]"
+                    : "bg-[#F5EBDC] text-[#142235]"
+                }`}
+              >
+                {step}
+              </motion.span>
+              {i < SDLC_STEPS.length - 1 && (
+                <span className="font-mono text-[10px] text-[#94A3B8]" aria-hidden="true">
+                  &gt;
+                </span>
+              )}
+            </React.Fragment>
+          ))}
         </div>
+
         <Link
           href="/api/traces"
           target="_blank"
-          className="glacial-pill glass-interactive inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-1.5 font-mono text-[11px] font-bold text-[#0284C7]"
+          className="glacial-pill glass-interactive inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-xs font-bold text-[#8B5A2B]"
         >
           <span>/api/traces</span>
-          <ExternalLink className="h-3 w-3" strokeWidth={2} />
+          <ExternalLink className="h-3 w-3" />
         </Link>
       </GlassPanel>
     </div>
@@ -739,191 +840,142 @@ export function Slide7AiRigorProof() {
 }
 
 /* ==========================================================================
-   SLIDE 08: HERO ARBITRAGE CHART CENTERPIECE + 2 CALM ANCHOR CARDS
+   SLIDE 07: DAMPAK DESA & IZIN PILOT (CALM KEYNOTE FINALE)
    ========================================================================== */
-export function Slide8VillageEconomics() {
+export function Slide7ImpactAndPilot() {
   return (
-    <div className="space-y-4">
-      <KeynoteHeading
-        eyebrow="08 Ekonomi Desa Giriloyo"
-        title="Pembeli hemat separuh ongkos jahit. Nilai tambahnya tinggal di desa."
+    <div className="space-y-6">
+      <AppleHeading
+        eyebrow="07 · Dampak Desa & Langkah Selanjutnya"
+        title="Ongkos jahit lebih hemat, uangnya tetap berputar di desa."
+        centered
       />
 
-      <GlassPanel tone="elevated" className="p-4 sm:p-5">
-        <div className="mx-auto max-w-[960px]">
-          <TailorArbitrageChartSvg />
-        </div>
-      </GlassPanel>
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <GlassPanel tone="azure" rounded="2xl" className="flex items-center justify-between gap-4 p-4 sm:px-5">
-          <div>
-            <p className="font-mono text-[11px] font-bold uppercase text-[#0284C7]">KAIN TETAP UTUH</p>
-            <p className="mt-0.5 text-sm font-bold text-[#0F172A]">
-              Kain {FIELD_EVIDENCE.clothAvgPriceIdr} baru dipotong setelah pembeli sepakat (W2).
-            </p>
-          </div>
-          <span className="shrink-0 font-mono text-2xl font-extrabold text-[#0284C7]">0% Stok</span>
-        </GlassPanel>
-
-        <GlassPanel tone="emerald" rounded="2xl" className="flex items-center justify-between gap-4 p-4 sm:px-5">
-          <div>
-            <p className="font-mono text-[11px] font-bold uppercase text-[#059669]">
-              KEBERLANJUTAN KOLEKTIF
-            </p>
-            <p className="mt-0.5 text-sm font-bold text-[#0F172A]">
-              Kas Paguyuban &amp; {GSDI_VERIFIED_DATA.bumdesUnits} tanpa potong komisi reseller.
-            </p>
-          </div>
-          <span className="shrink-0 font-mono text-2xl font-extrabold text-[#059669]">+44% Acuan</span>
-        </GlassPanel>
-      </div>
-    </div>
-  );
-}
-
-/* ==========================================================================
-   SLIDE 09: REGIONAL MAP + PILOT APPROVAL & LIVE DEMO LAUNCHPAD
-   ========================================================================== */
-export function Slide9ScaleAndDemo() {
-  return (
-    <div className="space-y-4">
-      <KeynoteHeading
-        eyebrow="09 Pilot Lapangan, Roadmap &amp; Tim"
-        title="Diizinkan uji pajang di Giriloyo. Siap direplikasi ke sentra lain."
-      />
-
-      <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
-        {/* Left: Regional Replication Map */}
-        <GlassPanel tone="emerald" className="flex flex-col justify-between gap-2.5 p-4 lg:col-span-6">
-          <div className="flex items-center justify-between px-1">
-            <span className="font-mono text-xs font-bold text-[#059669]">
-              REPLIKASI SENTRA KAIN LEMBARAN
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.12, ease: EXPO_OUT }}
+        >
+          <GlassPanel
+            tone="emerald"
+            rounded="3xl"
+            className="flex h-full flex-col justify-between gap-4 p-7 sm:p-8"
+          >
+            <span className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#0F766E]">
+              JAHIT MITRA DESA WUKIRSARI
             </span>
-            <span className="font-mono text-[11px] font-semibold text-[#0F172A]">
-              Peta GSDI DIY - Klaten
-            </span>
-          </div>
-          <div className="my-auto rounded-[18px] border border-white bg-white/95 p-2">
-            <BatikBeltMapSvg />
-          </div>
-        </GlassPanel>
-
-        {/* Right: Gallery Pilot Approval + Live App Launchpad */}
-        <div className="flex flex-col justify-between gap-3.5 lg:col-span-6">
-          <GlassPanel tone="azure" className="flex flex-1 flex-col justify-center gap-2 p-5">
-            <div className="flex items-center gap-2 font-mono text-[11px] font-bold text-[#0284C7]">
-              <CheckCircle2 className="h-4 w-4" strokeWidth={2} />
-              <span>IZIN PILOT GALERI (10 DES 2026)</span>
+            <div>
+              <p className="font-mono text-[clamp(3.2rem,5.8vw,4.8rem)] font-black leading-none tracking-tight text-[#0F766E]">
+                <CountUp to={250} duration={0.75} delay={0.16} prefix="Rp " suffix=" rb" />
+              </p>
+              <p className="mt-3 text-lg font-bold text-[#142235]">
+                Separuh tarif luar desa (Rp 500-700 rb per baju).
+              </p>
             </div>
-            <p className="text-lg font-extrabold leading-snug text-[#0F172A]">
-              {FIELD_EVIDENCE.pilotCommitment.scope}
-            </p>
-            <p className="text-xs font-medium text-[#475569]">
-              Bulan 1 pilot 14 hari → Bulan 2 stok live reseller &amp; embed web → Bulan 3 B2B &amp; replikasi Klaten/Kulon Progo.
+            <p className="text-sm font-medium text-[#525D6B]">
+              25 penjahit lokal desa ikut menerima pesanan rapi lewat WhatsApp.
             </p>
           </GlassPanel>
+        </motion.div>
 
-          <GlassPanel tone="elevated" className="flex flex-col justify-center gap-2.5 p-5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#0F172A]">
-                COBA APLIKASI LIVE SEKARANG
-              </span>
-              <span className="font-mono text-[10px] font-semibold text-[#475569]">
-                Tim: Faiz &amp; M. Faris
-              </span>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.52, delay: 0.22, ease: EXPO_OUT }}
+        >
+          <GlassPanel
+            tone="elevated"
+            rounded="3xl"
+            className="flex h-full flex-col justify-between gap-4 p-7 sm:p-8"
+          >
+            <span className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#8B5A2B]">
+              IZIN PILOT GALERI (10 DES 2026)
+            </span>
+            <div>
+              <p className="text-3xl font-black leading-tight tracking-tight text-[#142235] sm:text-4xl">
+                Uji pajang 1-2 kain ber-QR di Galeri Giriloyo.
+              </p>
+              <p className="mt-3 text-sm font-semibold text-[#525D6B]">
+                Arsitektur siap dipakai ulang untuk Tenun Lurik Klaten dan Batik Kulon Progo.
+              </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <Link
                 href="/"
                 target="_blank"
-                className="glass-interactive inline-flex items-center gap-1.5 rounded-full bg-[#0284C7] px-3.5 py-2 text-xs font-bold text-white shadow-sm"
+                className="glass-interactive inline-flex items-center gap-1.5 rounded-full bg-[#13294B] px-4 py-2 font-mono text-xs font-bold text-white"
               >
-                <span>1. Galeri</span>
-                <ExternalLink className="h-3 w-3" strokeWidth={2} />
+                <span>sanggit-wukirsari.vercel.app</span>
+                <ExternalLink className="h-3 w-3" />
               </Link>
-              <Link
-                href="/reka/kain_wkr_001"
-                target="_blank"
-                className="glass-interactive inline-flex items-center gap-1.5 rounded-full bg-[#059669] px-3.5 py-2 text-xs font-bold text-white shadow-sm"
-              >
-                <span>2. Reka 3D</span>
-                <ExternalLink className="h-3 w-3" strokeWidth={2} />
-              </Link>
-              <Link
-                href="/pasar/kain_wkr_001"
-                target="_blank"
-                className="glacial-pill glass-interactive inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-[#0F172A]"
-              >
-                <span>3. Kit Jualan</span>
-                <ExternalLink className="h-3 w-3 text-[#0284C7]" strokeWidth={2} />
-              </Link>
-              <Link
-                href="/api/traces"
-                target="_blank"
-                className="glacial-pill glass-interactive inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 font-mono text-xs font-bold text-[#0284C7]"
-              >
-                <span>Tracer</span>
-                <ExternalLink className="h-3 w-3" strokeWidth={2} />
-              </Link>
+              <span className="font-mono text-xs font-bold text-[#525D6B]">
+                Tim: Faiz &amp; M. Faris
+              </span>
             </div>
           </GlassPanel>
-        </div>
+        </motion.div>
       </div>
 
-      {/* Single-Line Mandatory Honesty Disclosure */}
-      <GlassPanel
-        tone="subtle"
-        rounded="2xl"
-        className="flex flex-col gap-1.5 px-4 py-2.5 text-[11px] lg:flex-row lg:items-center lg:justify-between"
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45, delay: 0.34, ease: EXPO_OUT }}
       >
-        <div className="flex items-start gap-2 text-[#0F172A]">
-          <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#059669]" strokeWidth={2} />
-          <span>
-            <strong className="text-[#059669]">Teruji Live:</strong> Bot Telegram 5 Kartu + Promo, 3D, Try-On, Kit /pasar, Jahit WA, 85 tes &amp; 20 eval.
+        <GlassPanel
+          tone="subtle"
+          rounded="2xl"
+          className="flex flex-col items-center justify-between gap-2 px-5 py-2.5 text-[11px] sm:flex-row"
+        >
+          <div className="flex items-center gap-2 text-[#142235]">
+            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#0F766E]" />
+            <span>
+              <strong className="text-[#0F766E]">Live:</strong> Bot 5 Kartu + Promo, 3D, Try-On, Jahit WA, Kit /pasar, /api/traces.{" "}
+              <strong className="text-[#8B5A2B]">Jujur:</strong> Foto Clean AI menunggu billing.
+            </span>
+          </div>
+          <span className="font-mono text-[10.5px] font-bold text-[#8B5A2B]">
+            Sumber data: tekan 0
           </span>
-        </div>
-        <div className="text-[#475569] lg:border-l lg:border-[#CBD5E1] lg:pl-4">
-          <strong className="text-[#E11D48]">Keterbukaan:</strong> Try-On simulasi gaya (detail mengacu ke 3D), Foto Clean AI menunggu billing, narasumber anonim (Rule 04).
-        </div>
-      </GlassPanel>
+        </GlassPanel>
+      </motion.div>
     </div>
   );
 }
 
 /* ==========================================================================
-   SLIDE 10 (APPENDIX Q&A): TABEL SUMBER DATA & SITASI TERVERIFIKASI
+   SLIDE 08 (LAMPIRAN Q&A): SUMBER DATA & TAUTAN LANGSUNG TERVERIFIKASI
    ========================================================================== */
 const PRIMARY_CITATIONS = [
   {
-    metric: "Rp 800 rb – 2,5 jt",
-    detail: "Harga batik tulis manual (2–3 bln; 2× batik & 2× warna)",
-    source: "W2 · 10 Des 2026",
+    metric: "Rp 800 rb - 2,5 jt",
+    detail: "Harga batik tulis manual (2-3 bln; 2x batik & 2x warna)",
+    source: "W2 · 10 Des",
   },
   {
-    metric: "2,5 m × 1,05–1,10 m",
-    detail: "Ukuran standar kain lembaran (cukup hingga XXL)",
-    source: "W2 · 10 Des 2026",
+    metric: "2,5 m x 1,05-1,10 m",
+    detail: "Ukuran standar kain lembaran (cukup sampai XXL)",
+    source: "W2 · 10 Des",
   },
   {
-    metric: "~100–125 ptg / bln",
+    metric: "~100-125 ptg / bln",
     detail: "Penjualan galeri Paguyuban (Nov: 120; puncak ~200)",
-    source: "W1 & W2 · 10 Des",
+    source: "W1 & W2",
   },
   {
     metric: "~45.000 tamu / th",
     detail: "Kunjungan wisata (~4.000/bln; tahun ini menurun)",
-    source: "W2 · 10 Des 2026",
+    source: "W2 · 10 Des",
   },
   {
     metric: "Rp 250 rb / baju",
-    detail: "Jasa jahit mitra desa (vs Rp 500–700 rb di luar desa)",
-    source: "W2 · 10 Des 2026",
+    detail: "Jasa jahit mitra desa (vs Rp 500-700 rb di luar desa)",
+    source: "W2 · 10 Des",
   },
   {
     metric: "1 dari 35 pengurus",
-    detail: "Penggerak digital harian; pola kaca fisik; izin uji 1–2 kain",
-    source: "W1 & W2 · 10 Des",
+    detail: "Penggerak digital harian; pola kaca fisik; izin uji 1-2 kain",
+    source: "W1 & W2",
   },
 ] as const;
 
@@ -931,63 +983,69 @@ const EXTERNAL_CITATIONS = [
   {
     tag: "BPS PODES 2024 / GSDI",
     metric: "315 UMKM batik · 25 penjahit · 18.563 jiwa · 16 dusun · Skor 95/100",
-    source: "solidaritasdigital.id/#desa=3402090008 (Kalurahan Wukirsari)",
+    sourceLabel: "solidaritasdigital.id/#desa=3402090008",
+    href: "https://solidaritasdigital.id/#desa=3402090008",
   },
   {
-    tag: "PENGHARGAAN RESMI",
-    metric: "Juara 1 ADWI 2023 & UN Tourism Best Tourism Villages 2024",
-    source: "Kemenparekraf RI & UN Tourism (Cartagena, Kolombia)",
+    tag: "UN TOURISM 2024",
+    metric: "Desa Wukirsari terpilih Best Tourism Villages 2024 (Kolombia) & Juara 1 ADWI 2023",
+    sourceLabel: "tourism-villages.unwto.org/wukirsari",
+    href: "https://tourism-villages.unwto.org/en/villages/wukirsari-indonesia/",
   },
   {
-    tag: "GOOGLE (14 JUN 2023)",
-    metric: "59% pembeli online kecewa beda ekspektasi; 42% tak terwakili model",
-    source: "Google Official Blog — Virtual Try-On for Apparel Shopping",
+    tag: "GOOGLE OFFICIAL (14 JUN 2023)",
+    metric: "59% pembeli online kecewa beda ekspektasi; 42% kurang terwakili model",
+    sourceLabel: "blog.google/ai-virtual-try-on-google-shopping",
+    href: "https://blog.google/products-and-platforms/products/shopping/ai-virtual-try-on-google-shopping/",
   },
   {
-    tag: "SHOPIFY OFFICIAL",
-    metric: "+44% add-to-cart, +27% order (Rebecca Minkoff); rata-rata 3D/AR +94%",
-    source: "Shopify Enterprise Case Study & Merchant AR/3D Benchmark",
-  },
-  {
-    tag: "BUKTI SISTEM SANGGIT",
-    metric: "20/20 Eval (0% halusinasi) · 85/85 Vitest CI · Rp 0/scan 3D & cache Blob",
-    source: "evals/reports/latest-eval-report.json & /api/traces (live)",
+    tag: "SHOPIFY OFFICIAL (3D & AR)",
+    metric: "+44% add-to-cart, +27% order (Rebecca Minkoff); rata-rata konversi 3D/AR +94%",
+    sourceLabel: "shopify.com/blog/ar-shopping",
+    href: "https://www.shopify.com/blog/ar-shopping",
   },
 ] as const;
 
-export function Slide10DataSourcesAppendix() {
+export function Slide8DataSourcesAppendix() {
   return (
     <div className="space-y-4">
-      <KeynoteHeading
-        eyebrow="10 Lampiran Q&A · Sitasi & Verifikasi"
-        title="Seluruh angka bersumber dari lapangan, data resmi, dan log terukur."
-      />
+      <div className="max-w-4xl space-y-1.5">
+        <p className="glacial-eyebrow">08 · Lampiran Q&amp;A (Sumber Data &amp; Tautan Langsung)</p>
+        <h2 className="glacial-h2">
+          Semua angka berasal dari lapangan, data resmi, dan log sistem.
+        </h2>
+      </div>
 
       <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
-        {/* Left: Primary Field Interviews (10 Dec 2026) */}
+        {/* Left: Primary Field Data */}
         <GlassPanel tone="elevated" className="flex flex-col justify-between gap-2.5 p-4 lg:col-span-6">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#059669]">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#0F766E]">
               DATA PRIMER · WAWANCARA GIRILOYO (10 DES 2026)
             </span>
-            <span className="rounded-full bg-[#ECFDF5] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#059669]">
-              Rekaman Asli W1 &amp; W2
-            </span>
+            <Link
+              href="/studi-kasus"
+              target="_blank"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#E6F6F4] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#0F766E] transition-colors hover:bg-[#D1EFEA]"
+            >
+              <span>Buka Ringkasan</span>
+              <ExternalLink className="h-2.5 w-2.5" />
+            </Link>
           </div>
 
-          <div className="divide-y divide-[#E2E8F0] overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white/90">
+          <div className="divide-y divide-[#EFE7DB] overflow-hidden rounded-2xl border border-[#EFE7DB] bg-white">
             {PRIMARY_CITATIONS.map((row) => (
               <div
                 key={row.metric}
                 className="grid grid-cols-12 items-center gap-2 px-3 py-2 text-xs"
               >
-                <span className="col-span-4 font-mono text-[11.5px] font-extrabold text-[#0F172A]">
+                <span className="col-span-4 font-mono text-[11.5px] font-extrabold text-[#142235]">
                   {row.metric}
                 </span>
-                <span className="col-span-6 text-[11.5px] leading-snug text-[#334155]">
+                <span className="col-span-5 text-[11.5px] leading-snug text-[#475569] sm:col-span-6">
                   {row.detail}
                 </span>
-                <span className="col-span-2 text-right font-mono text-[10px] font-semibold text-[#059669]">
+                <span className="col-span-3 whitespace-nowrap text-right font-mono text-[10px] font-semibold text-[#0F766E] sm:col-span-2">
                   {row.source}
                 </span>
               </div>
@@ -995,57 +1053,90 @@ export function Slide10DataSourcesAppendix() {
           </div>
         </GlassPanel>
 
-        {/* Right: Secondary Official Data, Global Benchmarks & System Proof */}
+        {/* Right: Clickable External Sources & System Evidence */}
         <GlassPanel tone="azure" className="flex flex-col justify-between gap-2.5 p-4 lg:col-span-6">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#0284C7]">
-              DATA RESMI, RISET ONLINE &amp; BUKTI SISTEM
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#8B5A2B]">
+              SUMBER RESMI, RISET ONLINE &amp; BUKTI SISTEM
             </span>
-            <span className="rounded-full bg-white/90 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#0284C7]">
-              Dapat Diaudit
+            <span className="shrink-0 rounded-full bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#8B5A2B]">
+              Klik untuk buka
             </span>
           </div>
 
           <div className="space-y-2">
             {EXTERNAL_CITATIONS.map((item) => (
-              <div
+              <a
                 key={item.tag}
-                className="rounded-xl border border-white bg-white/90 px-3 py-2 shadow-xs"
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group block rounded-xl border border-[#EFE7DB] bg-white/95 px-3 py-2 transition-all hover:border-[#8B5A2B]/55 hover:bg-white hover:shadow-xs"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[10px] font-extrabold tracking-[0.06em] text-[#0284C7]">
+                  <span className="font-mono text-[10px] font-extrabold tracking-[0.06em] text-[#8B5A2B]">
                     {item.tag}
                   </span>
-                  <span className="truncate font-mono text-[9.5px] text-[#64748B]">
-                    {item.source}
+                  <span className="inline-flex min-w-0 items-center gap-1 font-mono text-[9.5px] font-semibold text-[#13294B] underline-offset-2 group-hover:text-[#8B5A2B] group-hover:underline">
+                    <span className="truncate">{item.sourceLabel}</span>
+                    <ExternalLink className="h-2.5 w-2.5 shrink-0" />
                   </span>
                 </div>
-                <p className="mt-0.5 text-[11.5px] font-semibold leading-snug text-[#0F172A]">
+                <p className="mt-0.5 text-[11.5px] font-semibold leading-snug text-[#142235]">
                   {item.metric}
                 </p>
-              </div>
+              </a>
             ))}
+
+            {/* System Evidence Card with direct links to both Eval Report JSON & live /api/traces */}
+            <div className="rounded-xl border border-[#EFE7DB] bg-white/95 px-3 py-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-mono text-[10px] font-extrabold tracking-[0.06em] text-[#0F766E]">
+                  BUKTI SISTEM SANGGIT
+                </span>
+                <div className="flex items-center gap-2.5">
+                  <a
+                    href="https://github.com/Faiz-abdurrachman/tekstil/blob/main/evals/reports/latest-eval-report.json"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-mono text-[9.5px] font-bold text-[#13294B] underline-offset-2 hover:text-[#8B5A2B] hover:underline"
+                  >
+                    <span>Eval 20/20 (GitHub)</span>
+                    <ExternalLink className="h-2.5 w-2.5" />
+                  </a>
+                  <Link
+                    href="/api/traces"
+                    target="_blank"
+                    className="inline-flex items-center gap-1 font-mono text-[9.5px] font-bold text-[#0F766E] underline-offset-2 hover:underline"
+                  >
+                    <span>/api/traces</span>
+                    <ExternalLink className="h-2.5 w-2.5" />
+                  </Link>
+                </div>
+              </div>
+              <p className="mt-0.5 text-[11.5px] font-semibold leading-snug text-[#142235]">
+                20/20 Eval (0% salah motif) · 85/85 Vitest CI · Rp 0/scan 3D &amp; cache Blob
+              </p>
+            </div>
           </div>
         </GlassPanel>
       </div>
 
-      {/* Footer Ethics & Verification Strip */}
       <GlassPanel
         tone="subtle"
         rounded="2xl"
         className="flex flex-col gap-1.5 px-4 py-2 text-[11px] lg:flex-row lg:items-center lg:justify-between"
       >
-        <div className="flex items-center gap-2 text-[#0F172A]">
-          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#0284C7]" strokeWidth={2} />
+        <div className="flex items-center gap-2 text-[#142235]">
+          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#8B5A2B]" />
           <span>
-            <strong className="text-[#0284C7]">Etika Rule 04:</strong> Nama &amp; kontak narasumber lapangan dianonimkan (W1 = Sekretaris Paguyuban, W2 = Pengurus Senior); rekaman asli tersedia untuk verifikasi juri.
+            <strong className="text-[#8B5A2B]">Rule 04:</strong> Narasumber lapangan dianonimkan (W1 = Sekretaris Paguyuban, W2 = Pengurus Senior). Rekaman asli tersedia saat Q&amp;A.
           </span>
         </div>
-        <span className="font-mono text-[10px] font-bold text-[#475569]">
-          Pintasan Q&amp;A: tekan tombol 0 / End
+        <span className="font-mono text-[10px] font-bold text-[#525D6B]">
+          Pintasan Q&amp;A: tekan 0 / End
         </span>
       </GlassPanel>
     </div>
   );
 }
-
