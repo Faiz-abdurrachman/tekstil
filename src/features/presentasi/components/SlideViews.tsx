@@ -368,16 +368,16 @@ export function Slide4ThreeStepFlow() {
                 <RealisticQrSvg />
               </div>
               <p className="mt-1.5 text-center font-mono text-[9px] font-bold text-[#0F172A]">
-                QR + KIT IG
+                5 KARTU + QR
               </p>
             </div>
           </div>
 
           <div>
-            <p className="font-mono text-[11px] font-bold text-[#0284C7]">01 ADMIN &amp; RESELLER</p>
-            <h3 className="mt-1 text-xl font-extrabold text-[#0F172A]">Foto HP atau Telegram</h3>
+            <p className="font-mono text-[11px] font-bold text-[#0284C7]">01 PENJUAL &amp; RESELLER</p>
+            <h3 className="mt-1 text-xl font-extrabold text-[#0F172A]">Bot Telegram Berbasis Tombol</h3>
             <p className="mt-1 text-xs font-medium text-[#475569]">
-              Langsung terbit stiker QR galeri dan 4 kartu Kit Jualan IG, WA, dan Shopee.
+              Kirim 1 foto → 5 kartu baju + promo 0–15%, caption IG/TikTok/WA/Shopee, dan stiker QR.
             </p>
           </div>
         </GlassPanel>
@@ -632,57 +632,84 @@ export function Slide6SacredBoundary() {
    SLIDE 07: 3-MONOLITH GIANT TELEMETRY & AI ENGINEERING PROOF
    ========================================================================== */
 export function Slide7AiRigorProof() {
+  const sdlcSteps = [
+    "01 Riset Giriloyo",
+    "02 Spec & PRD",
+    "03 Build Modular",
+    "04 Eval 14→20",
+    "05 PR + CI 85/85",
+    "06 Live E2E & Tracer",
+  ];
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <KeynoteHeading
         centered
-        eyebrow="07 Bukti Rekayasa AI"
-        title="Terukur, lolos uji kualitas, dan terlacak di setiap panggilan AI."
+        eyebrow="07 SDLC &amp; Bukti Rekayasa AI"
+        title="Dibangun disiplin: teruji, bebas halusinasi, dan terlacak penuh."
       />
 
-      <div className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-3">
+      {/* Compact SDLC Pipeline Strip (Zero-Slop Engineering Discipline) */}
+      <GlassPanel
+        tone="subtle"
+        rounded="2xl"
+        className="mx-auto flex max-w-[920px] flex-wrap items-center justify-center gap-1.5 px-3 py-2.5 sm:gap-2"
+      >
+        {sdlcSteps.map((step, idx) => (
+          <React.Fragment key={step}>
+            <span className="rounded-full border border-[#BAE6FD] bg-white/95 px-2.5 py-1 font-mono text-[10.5px] font-bold text-[#0F172A] shadow-2xs">
+              {step}
+            </span>
+            {idx < sdlcSteps.length - 1 && (
+              <ArrowRight className="h-3 w-3 shrink-0 text-[#0284C7]" strokeWidth={2.2} />
+            )}
+          </React.Fragment>
+        ))}
+      </GlassPanel>
+
+      <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-3">
         <GlassPanel
           tone="azure"
-          className="flex flex-col items-center justify-between gap-4 p-6 text-center sm:p-7"
+          className="flex flex-col items-center justify-between gap-3 p-5 text-center sm:p-6"
         >
           <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#0284C7]">
             GOLDEN DATASET EVAL
           </span>
-          <p className="font-mono text-[46px] font-extrabold leading-none tabular-nums text-[#0F172A] lg:text-[54px]">
+          <p className="font-mono text-[44px] font-extrabold leading-none tabular-nums text-[#0F172A] lg:text-[50px]">
             {EVAL_VERIFIED_METRICS.v2Score}
           </p>
-          <p className="text-sm font-bold text-[#0F172A]">
+          <p className="text-xs font-bold text-[#0F172A] sm:text-sm">
             Naik dari {EVAL_VERIFIED_METRICS.v1Score} dengan 0% halusinasi pakem
           </p>
         </GlassPanel>
 
         <GlassPanel
           tone="emerald"
-          className="flex flex-col items-center justify-between gap-4 p-6 text-center sm:p-7"
+          className="flex flex-col items-center justify-between gap-3 p-5 text-center sm:p-6"
         >
           <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#059669]">
             VITEST + GITHUB CI
           </span>
-          <p className="font-mono text-[46px] font-extrabold leading-none tabular-nums text-[#0F172A] lg:text-[54px]">
+          <p className="font-mono text-[44px] font-extrabold leading-none tabular-nums text-[#0F172A] lg:text-[50px]">
             {EVAL_VERIFIED_METRICS.unitTestsPassed}
           </p>
-          <p className="text-sm font-bold text-[#0F172A]">
-            Tes otomatis rumus, template jualan, dan keamanan
+          <p className="text-xs font-bold text-[#0F172A] sm:text-sm">
+            Tes otomatis rumus, agent Telegram, kit 5 kartu &amp; keamanan
           </p>
         </GlassPanel>
 
         <GlassPanel
           tone="elevated"
-          className="flex flex-col items-center justify-between gap-4 p-6 text-center sm:p-7"
+          className="flex flex-col items-center justify-between gap-3 p-5 text-center sm:p-6"
         >
           <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#475569]">
             BIAYA SCAN PEMBELI
           </span>
-          <p className="font-mono text-[46px] font-extrabold leading-none tabular-nums text-[#0284C7] lg:text-[54px]">
+          <p className="font-mono text-[44px] font-extrabold leading-none tabular-nums text-[#0284C7] lg:text-[50px]">
             Rp 0
           </p>
-          <p className="text-sm font-bold text-[#0F172A]">
-            3D &amp; Kit di browser plus {EVAL_VERIFIED_METRICS.fallbackModels} cadangan
+          <p className="text-xs font-bold text-[#0F172A] sm:text-sm">
+            3D di browser, cache Blob Rp 0 &amp; batas anggaran harian AI
           </p>
         </GlassPanel>
       </div>
@@ -690,12 +717,12 @@ export function Slide7AiRigorProof() {
       <GlassPanel
         tone="subtle"
         rounded="2xl"
-        className="mx-auto flex max-w-[820px] flex-col items-center justify-between gap-3 px-5 py-3.5 sm:flex-row"
+        className="mx-auto flex max-w-[860px] flex-col items-center justify-between gap-3 px-5 py-3 sm:flex-row"
       >
         <div className="flex items-center gap-2.5 text-xs font-semibold text-[#0F172A]">
           <Activity className="h-4 w-4 shrink-0 text-[#0284C7]" strokeWidth={2} />
           <span>
-            Pelacak latensi &amp; estimasi biaya tersimpan di Vercel Blob dengan sensor otomatis API key.
+            Pelacak latensi &amp; biaya tersimpan di Vercel Blob (sensor API key otomatis) + 7/7 Live E2E lulus.
           </span>
         </div>
         <Link
@@ -762,7 +789,7 @@ export function Slide9ScaleAndDemo() {
   return (
     <div className="space-y-4">
       <KeynoteHeading
-        eyebrow="09 Pilot Lapangan &amp; Replikasi Regional"
+        eyebrow="09 Pilot Lapangan, Roadmap &amp; Tim"
         title="Diizinkan uji pajang di Giriloyo. Siap direplikasi ke sentra lain."
       />
 
@@ -793,27 +820,32 @@ export function Slide9ScaleAndDemo() {
               {FIELD_EVIDENCE.pilotCommitment.scope}
             </p>
             <p className="text-xs font-medium text-[#475569]">
-              Uji lapangan 14 hari mengukur scan turis, tautan reseller WA, dan order ke 25 penjahit lokal.
+              Bulan 1 pilot 14 hari → Bulan 2 stok live reseller &amp; embed web → Bulan 3 B2B &amp; replikasi Klaten/Kulon Progo.
             </p>
           </GlassPanel>
 
           <GlassPanel tone="elevated" className="flex flex-col justify-center gap-2.5 p-5">
-            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#0F172A]">
-              COBA APLIKASI LIVE SEKARANG
-            </span>
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#0F172A]">
+                COBA APLIKASI LIVE SEKARANG
+              </span>
+              <span className="font-mono text-[10px] font-semibold text-[#475569]">
+                Tim: Faiz &amp; M. Faris
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
               <Link
-                href="/unggah"
+                href="/"
                 target="_blank"
-                className="glass-interactive inline-flex items-center gap-1.5 rounded-full bg-[#0284C7] px-4 py-2 text-xs font-bold text-white shadow-sm"
+                className="glass-interactive inline-flex items-center gap-1.5 rounded-full bg-[#0284C7] px-3.5 py-2 text-xs font-bold text-white shadow-sm"
               >
-                <span>1. Unggah</span>
+                <span>1. Galeri</span>
                 <ExternalLink className="h-3 w-3" strokeWidth={2} />
               </Link>
               <Link
                 href="/reka/kain_wkr_001"
                 target="_blank"
-                className="glass-interactive inline-flex items-center gap-1.5 rounded-full bg-[#059669] px-4 py-2 text-xs font-bold text-white shadow-sm"
+                className="glass-interactive inline-flex items-center gap-1.5 rounded-full bg-[#059669] px-3.5 py-2 text-xs font-bold text-white shadow-sm"
               >
                 <span>2. Reka 3D</span>
                 <ExternalLink className="h-3 w-3" strokeWidth={2} />
@@ -821,7 +853,7 @@ export function Slide9ScaleAndDemo() {
               <Link
                 href="/pasar/kain_wkr_001"
                 target="_blank"
-                className="glacial-pill glass-interactive inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-[#0F172A]"
+                className="glacial-pill glass-interactive inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-[#0F172A]"
               >
                 <span>3. Kit Jualan</span>
                 <ExternalLink className="h-3 w-3 text-[#0284C7]" strokeWidth={2} />
@@ -829,7 +861,7 @@ export function Slide9ScaleAndDemo() {
               <Link
                 href="/api/traces"
                 target="_blank"
-                className="glacial-pill glass-interactive inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-mono text-xs font-bold text-[#0284C7]"
+                className="glacial-pill glass-interactive inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 font-mono text-xs font-bold text-[#0284C7]"
               >
                 <span>Tracer</span>
                 <ExternalLink className="h-3 w-3" strokeWidth={2} />
@@ -848,7 +880,7 @@ export function Slide9ScaleAndDemo() {
         <div className="flex items-start gap-2 text-[#0F172A]">
           <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#059669]" strokeWidth={2} />
           <span>
-            <strong className="text-[#059669]">Teruji Live:</strong> Upload, QR Cloud, 3D, Try-On + fallback, Kit Jualan, Bot Telegram, 39 tes &amp; 20 eval.
+            <strong className="text-[#059669]">Teruji Live:</strong> Bot Telegram 5 Kartu + Promo, 3D, Try-On, Kit /pasar, Jahit WA, 85 tes &amp; 20 eval.
           </span>
         </div>
         <div className="text-[#475569] lg:border-l lg:border-[#CBD5E1] lg:pl-4">

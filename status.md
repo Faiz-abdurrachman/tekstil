@@ -1,8 +1,8 @@
 # STATUS.md — Status Quo SANGGIT
 
-> **Diperbarui**: 11 Desember 2026
+> **Diperbarui**: 11 Desember 2026 (21:50 WIB)
 > **Ringkasan cepat lintas-tim (auto-read AI)**: lihat tabel TL;DR di bagian paling atas [`AGENTS.md`](./AGENTS.md)
-> **Dokumentasi alur**: [`docs/APP-FLOWS.md`](./docs/APP-FLOWS.md) · **Rencana kerja**: [`docs/EXECUTION-PLAN.md`](./docs/EXECUTION-PLAN.md)
+> **Proposal lengkap 7 bab**: [`docs/PROPOSAL-SANGGIT-HACKATHON.md`](./docs/PROPOSAL-SANGGIT-HACKATHON.md) · **Alur Bot Penjual**: [`docs/TELEGRAM-SELLER-FLOW.md`](./docs/TELEGRAM-SELLER-FLOW.md) · **Dokumentasi alur**: [`docs/APP-FLOWS.md`](./docs/APP-FLOWS.md)
 
 Dokumen ini menjawab satu pertanyaan: **apa yang benar-benar berjalan sekarang, apa yang bergantung konfigurasi, dan apa yang belum ada.** Setiap klaim “jalan” diberi titik rujukan kode. “Teruji” hanya dipakai bila ada bukti eksekusi.
 
@@ -12,10 +12,10 @@ Dokumen ini menjawab satu pertanyaan: **apa yang benar-benar berjalan sekarang, 
 
 | Aspek | Keadaan |
 |---|---|
-| Produk | Web app mobile-first bergaya **Modern Keraton Atelier**: foto kain → AI analisis → pratinjau baju 3D & Try-On → Kit Jualan `/pasar` (caption + 4 poster PNG) → kalkulator kain/*sanggit* → tech pack WA; plus bot Telegram admin & deck presentasi `/presentasi` (9 slide) |
-| Stack | Next.js 15 (App Router) · React 19 · Three.js/R3F · Gemini (`@google/genai`) · HuggingFace / fal.ai · Vercel Blob · Vitest + GitHub Actions CI |
-| Status PR | **PR #1** (Mas Faris, *merged*) · **PR #2** (Audit keamanan/tarif/CI, *merged*) · **PR #3** (Fix Hydration `#418`, focus trap slider, trace Vercel Blob, *merged & live*) · **PR #4** (Deck `/presentasi` V4 9 Slide Keynote, *merged & live*) · **PR #5** (UI Modern Keraton Atelier Hybrid A+C seluruh halaman web app, *merged*) · **PR #7** (Bot Telegram alur penjual 5 kartu + promo, *open*) |
-| Deploy & QA Live | Live di **`https://sanggit-wukirsari.vercel.app`** — sudah diverifikasi E2E penuh + visual QA Playwright; **85/85 unit test** lulus |
+| Produk | Web app mobile-first bergaya **Modern Keraton Atelier**: pratinjau baju 3D & Try-On → Kit Jualan `/pasar` (caption + 4 poster PNG) → kalkulator kain/*sanggit* → tech pack WA; plus **Bot Telegram penjual berbasis tombol (5 kartu + promo 0/5/10/15% + IG/TikTok/WA/Shopee)** & deck presentasi `/presentasi` (9 slide) |
+| Stack | Next.js 15 (App Router) · React 19 · Three.js/R3F · Gemini (`@google/genai`) · OpenRouter / LLM Agent · HuggingFace / fal.ai · Vercel Blob · Vitest + GitHub Actions CI |
+| Status PR | **PR #1** (Mas Faris, *merged*) · **PR #2** (Audit keamanan/tarif/CI, *merged*) · **PR #3** (Fix Hydration `#418`, focus trap slider, trace Vercel Blob, *merged & live*) · **PR #4** (Deck `/presentasi` V4 9 Slide Keynote, *merged & live*) · **PR #5** (UI Modern Keraton Atelier + Batik Kawung/Tumpal + fix TopNav bleed + kalibrasi Try-On Neural & fallback, *merged & live*) · **PR #7** (Mas Faris: Bot Telegram penjual 5 kartu + promo + OpenRouter cache + `Dockerfile.bot`, *merged*) · **PR #6** (Proposal 7 bab `docs/PROPOSAL-SANGGIT-HACKATHON.md` + sinkronisasi PPT `/presentasi`, *merged & live*) |
+| Deploy & QA Live | Live di **`https://sanggit-wukirsari.vercel.app`** — **7/7 Live E2E lulus** (0 console/HTTP error) · **`pnpm test` 85/85 lulus (17 file)** · `pnpm build` hijau |
 
 ---
 
