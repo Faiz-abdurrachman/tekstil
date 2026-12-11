@@ -430,14 +430,14 @@ export const SLIDES: SlideMeta[] = [
       keyNumbers: [
         "Ongkos jahit mitra lokal Giriloyo Rp 250.000 per baju vs Rp 500 - 700 rb di luar desa (hemat lebih dari 50%, W2)",
         "0% stok mati untuk kain Rp 800 rb - Rp 2,5 jt karena kain baru dipotong setelah deal",
-        "Acuan dampak 3D industri fesyen: +44% masuk keranjang dan +27% pembelian (Shopify / Rebecca Minkoff) sebagai target ukur pilot",
-        "Dikelola kolektif lewat kas Paguyuban dan BUMDes Wukir Raya (3 unit usaha) tanpa potongan komisi jualan warga",
+        "KPI Pilot 14 hari: waktu buat katalog+poster turun >90% (~25 mnt -> <1 mnt), >=30 scan QR, 0% salah klaim pewarna",
+        "Model bisnis 2 lapis: gratis/iuran kolektif BUMDes Rp 100-150 rb/bln untuk desa + Freemium Pro Rp 99-249 rb/bln untuk butik komersial",
       ],
       scriptQuote:
         "Dari sisi ekonomi, warga mengungkap fakta menarik: ongkos jahit kualitas rapi di penjahit desa hanya dua ratus lima puluh ribu rupiah, separuh dari tarif lima ratus hingga tujuh ratus ribu di luar kota. Kain jutaan rupiah tetap utuh tanpa stok mati, dan ongkos jahit ikut berputar ke dua puluh lima penjahit lokal.",
       talkingPoints: [
         "Soroti batang hijau Rp 250 ribu vs batang abu-abu Rp 500 - 700 ribu sebagai argumen terkuat bagi BPD HIPMI DIY.",
-        "Jelaskan secara jujur bahwa angka +44% dari riset Shopify adalah target acuan yang akan diukur selama pilot 14 hari.",
+        "Jelaskan secara jujur bahwa angka +44% dari riset Shopify adalah target acuan, sedangkan KPI langsung pilot 14 hari adalah waktu produksi katalog <1 menit, scan QR, dan pesanan jahit lokal.",
       ],
       stageTip:
         "Kontak mata langsung ke juri bisnis/HIPMI DIY saat menyebut penghematan 50% dan nol stok mati.",
@@ -446,7 +446,13 @@ export const SLIDES: SlideMeta[] = [
           judge: "BPD HIPMI DIY (Ekawati / Roviandi)",
           question: "Dari mana keberlanjutan biaya operasional setelah hackathon selesai?",
           answer:
-            "Scan QR, pemutaran 3D, kalkulator potong, dan Kit Jualan berjalan Rp 0 per pembeli di browser. AI Vision hanya dipanggil sekali saat kain masuk galeri (kuota gratis 500 kain per hari). Jika suatu hari naik ke tier berbayar, kas Paguyuban atau BUMDes Wukir Raya mudah menanggung biaya receh per bulan tanpa memotong margin pembatik.",
+            "Scan QR, pemutaran 3D, kalkulator potong, dan Kit Jualan berjalan Rp 0 per pembeli di browser. AI Vision hanya dipanggil sekali saat kain masuk galeri (kuota gratis 500 kain/hari; tarif berbayar hanya ~Rp 5.000 untuk 200 kain/bulan). Skema keberlanjutannya 2 lapis: inti gratis atau iuran kolektif Paguyuban/BUMDes Wukir Raya Rp 100-150 rb/bln bila mengaktifkan Try-On kilat berbayar, disubsidi paket Pro Rp 99-249 rb/bln untuk butik komersial.",
+        },
+        {
+          judge: "Panel Juri (KPI & Operasional)",
+          question: "Apa KPI terukur kalian di pilot 14 hari, dan celah operasional apa yang belum diselesaikan MVP?",
+          answer:
+            "KPI 14 hari: waktu bikin katalog+4 poster turun >90% (dari ~25 menit ke <1 menit), minimal 30 scan QR/link 3D, 0% salah klaim pewarna, dan 1-2 konversi ukur jahit desa. Secara jujur, dua hal yang belum ada di MVP adalah status stok live (terjual/booked antar reseller) dan kalkulator seragam B2B multi-ukuran — keduanya masuk Roadmap Bulan 2 dan 3.",
         },
       ],
     },
@@ -465,15 +471,15 @@ export const SLIDES: SlideMeta[] = [
         start:
           "Sampaikan komitmen nyata yang sudah kami kunci di lokasi pada 10 Des 2026: Pengurus Senior Paguyuban menyetujui uji pajang 1 sampai 2 kain ber-QR langsung di rak Galeri Giriloyo.",
         turn:
-          "Karena sistem agnostik terhadap dimensi kain, setelah pilot 14 hari di Wukirsari, arsitektur yang sama siap direplikasi ke sentra Tenun Lurik Cawas/Pedan Klaten dan Batik Gulurejo Kulon Progo sesuai peta desa GSDI.",
+          "Jelaskan peta jalan 3 bulan yang disiplin: Bulan 1 pilot 14 hari & evaluasi Go/No-Go di Giriloyo, Bulan 2 fitur stok live reseller + embed di batikgiriloyo.id, Bulan 3 modul B2B seragam & replikasi ke Lurik Klaten dan Batik Kulon Progo.",
         bridge:
           "Sampaikan keterbukaan status sistem dengan tenang, lalu tutup tepat sebelum menit kelima.",
       },
       keyNumbers: [
-        "Izin uji pajang tatap muka (10 Des 2026): 1 - 2 kain ber-QR di rak Galeri Paguyuban Giriloyo (W2)",
-        "Cakupan replikasi langsung sesuai peta potensi desa GSDI: DIY, Magelang, dan Klaten",
-        "Teruji live: Upload, QR Cloud, 3D 4 model, Try-On + fallback, Kit Jualan, Bot Telegram, Tracer /api/traces",
-        "Keterbukaan jujur: Try-On adalah simulasi gaya (detail motif mengacu ke 3D), Foto Clean AI opsional menunggu billing Gemini, data narasumber anonim (Rule 04)",
+        "Bulan 1: Pilot 14 hari 2-5 kain ber-QR di Galeri Giriloyo + evaluasi Go/No-Go (target 80% pengurus bisa unggah <2 mnt)",
+        "Bulan 2: Status stok live (tersedia/dipesan/terjual) untuk reseller lepas + embed widget ke batikgiriloyo.id",
+        "Bulan 3: Modul B2B seragam multi-ukuran + replikasi ke Tenun Lurik Cawas/Pedan Klaten & Batik Gulurejo Kulon Progo",
+        "Tim 2 orang (PR + CI): Faiz Abdurrachman (riset lapangan, 3D/Try-On, UI Atelier, pitch) & Muhammad Faris Abdurrohman (Kit Jualan /pasar, Bot Telegram, Tracer & hardening F1-F13)",
       ],
       scriptQuote:
         "Per kemarin, pengurus senior Paguyuban Giriloyo telah mengizinkan kami menguji pajang kain ber-QR langsung di rak galeri mereka. Setelah uji lapangan empat belas hari di Wukirsari, arsitektur yang sama siap direplikasi ke sentra Lurik Klaten dan Batik Kulon Progo. Terima kasih, kami siap berdiskusi.",
@@ -486,9 +492,15 @@ export const SLIDES: SlideMeta[] = [
       judgeQa: [
         {
           judge: "Panel Juri Gabungan",
-          question: "Apa yang paling cepat bisa juri coba sendiri dari HP sekarang juga?",
+          question: "Mana bagian yang 100% live dan mana yang masih simulasi/mock saat ini?",
           answer:
-            "Juri dapat langsung memindai QR atau membuka sanggit-wukirsari.vercel.app di HP untuk memutar kemeja 3D, mengunduh 4 poster Kit Jualan di /pasar, menghitung pola sanggit di /jahit, serta mengecek span AI live di /api/traces.",
+            "Yang 100% live: Upload + Gemini Vision, 3D 360 derajat, QR Cloud Vercel Blob, Try-On Neural HF + fallback, Kit Jualan 4 poster PNG + caption, Kalkulator Potong + Tech Pack PNG, Bot Telegram, dan Tracer /api/traces. Yang masih simulasi/terbatas: 3 kontak penjahit & 7 kain awal pakai data sampel anonim (Rule 04), WA berupa tautan deep-link siap kirim tanpa payment gateway, dan Foto Clean AI off karena akun Gemini masih Free Tier.",
+        },
+        {
+          judge: "Panel Juri (Tim & Eksekusi)",
+          question: "Bagaimana pembagian kerja tim kalian selama 4 hari hackathon ini?",
+          answer:
+            "Kami berdua bekerja paralel lewat branch, Pull Request, dan GitHub Actions CI. Faiz memegang riset lapangan Giriloyo, arsitektur inti 3D & Try-On, audit keamanan/E2E QA, pitch deck 9 slide, dan UI Modern Keraton Atelier. Mas Faris membangun fitur Asisten Jualan /pasar, Bot Telegram /kit & /stat, sistem AI Observability /api/traces, serta hardening demo-day F1-F13 dan unit test.",
         },
       ],
     },
