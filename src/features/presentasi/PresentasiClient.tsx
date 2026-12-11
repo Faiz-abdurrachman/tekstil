@@ -12,12 +12,16 @@ import { AnimatePresence, motion, type PanInfo } from "framer-motion";
 import { ExternalLink } from "lucide-react";
 import { SLIDES } from "@/data/presentation-slides";
 import "./glacial-deck.css";
-import { SLIDE_VARIANTS } from "./motion";
+import {
+  APPENDIX_SLIDE_VARIANTS,
+  EXPO_OUT,
+  STORY_SLIDE_VARIANTS,
+} from "./motion";
 import { GlacialFluidBackdrop } from "./components/GlacialFluidBackdrop";
 import {
   FloatingDock,
   OverviewGrid,
-  SpeakerNotesDrawer,
+  StoryActIndicator,
 } from "./components/GlassPrimitives";
 import {
   Slide1AppleHook,
@@ -50,7 +54,6 @@ export function PresentasiClient() {
   const totalSlides = SLIDES.length;
   const [slideState, setSlideState] = useState({ index: 0, direction: 1 });
   const [gridOpen, setGridOpen] = useState(false);
-  const [notesOpen, setNotesOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const isTouchDevice = useSyncExternalStore(
@@ -157,7 +160,13 @@ export function PresentasiClient() {
       ) {
         return;
       }
-      if (isRangeInput && (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "PageDown" || e.key === "PageUp")) {
+      if (
+        isRangeInput &&
+        (e.key === "ArrowRight" ||
+          e.key === "ArrowLeft" ||
+          e.key === "PageDown" ||
+          e.key === "PageUp")
+      ) {
         target?.blur();
       }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -166,9 +175,6 @@ export function PresentasiClient() {
         if (gridOpen) {
           e.preventDefault();
           setGridOpen(false);
-        } else if (notesOpen) {
-          e.preventDefault();
-          setNotesOpen(false);
         }
         return;
       }
@@ -176,12 +182,6 @@ export function PresentasiClient() {
       if (e.key === "g" || e.key === "G") {
         e.preventDefault();
         setGridOpen((p) => !p);
-        return;
-      }
-
-      if (e.key === "n" || e.key === "N") {
-        e.preventDefault();
-        setNotesOpen((p) => !p);
         return;
       }
 
@@ -223,7 +223,7 @@ export function PresentasiClient() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [goNext, goPrev, goToSlide, gridOpen, notesOpen, toggleFullscreen, totalSlides]);
+  }, [goNext, goPrev, goToSlide, gridOpen, toggleFullscreen, totalSlides]);
 
   const handleDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     if (info.offset.x < -58 || info.velocity.x < -380) goNext();
@@ -231,6 +231,7 @@ export function PresentasiClient() {
   };
 
   const currentSlide = SLIDES[slideState.index];
+  const isAppendix = currentSlide.act === "lampiran";
 
   const renderSlide = (idx: number) => {
     switch (idx) {
@@ -255,9 +256,20 @@ export function PresentasiClient() {
 
   return (
     <div className="glacial-deck-root relative flex h-[100dvh] w-full flex-col overflow-hidden">
-      <GlacialFluidBackdrop />
+      <GlacialFluidBackdrop slideIndex={slideState.index} />
 
-      {/* Minimal Keynote Top Chrome */}
+      {/* Subtle golden-sogan silk sweep pulse on slide transition */}
+      <motion.div
+        key={`sweep-${currentSlide.id}`}
+        aria-hidden="true"
+        initial={{ scaleX: 0, opacity: 0.75 }}
+        animate={{ scaleX: 1, opacity: 0 }}
+        transition={{ duration: 0.55, ease: EXPO_OUT }}
+        style={{ transformOrigin: slideState.direction >= 0 ? "left center" : "right center" }}
+        className="pointer-events-none fixed top-[5px] right-0 left-0 z-30 h-[2px] bg-gradient-to-r from-transparent via-[#8B5A2B] to-transparent"
+      />
+
+      {/* Clean Public Keynote Top Chrome (Zero private scripts or notes controls) */}
       <header className="relative z-20 shrink-0 px-4 pt-3.5 pb-1 sm:px-6 sm:pt-4 lg:px-10">
         <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-3">
           <button
@@ -275,23 +287,16 @@ export function PresentasiClient() {
             </span>
           </button>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setNotesOpen((p) => !p)}
-              className="glass-interactive cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold text-[#525D6B] hover:text-[#8B5A2B]"
-            >
-              Panduan (N)
-            </button>
-            <Link
-              href="/reka/kain_wkr_001"
-              target="_blank"
-              className="glacial-pill glass-interactive inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold text-[#8B5A2B]"
-            >
-              <span>Demo App</span>
-              <ExternalLink className="h-3 w-3" strokeWidth={1.75} />
-            </Link>
-          </div>
+          <StoryActIndicator activeAct={currentSlide.act} onJump={goToSlide} />
+
+          <Link
+            href="/reka/kain_wkr_001"
+            target="_blank"
+            className="glacial-pill glass-interactive inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[11px] font-bold text-[#8B5A2B]"
+          >
+            <span>Demo App</span>
+            <ExternalLink className="h-3 w-3" strokeWidth={1.75} />
+          </Link>
         </div>
       </header>
 
@@ -305,7 +310,7 @@ export function PresentasiClient() {
             <motion.section
               key={currentSlide.id}
               custom={slideState.direction}
-              variants={SLIDE_VARIANTS}
+              variants={isAppendix ? APPENDIX_SLIDE_VARIANTS : STORY_SLIDE_VARIANTS}
               initial="enter"
               animate="center"
               exit="exit"
@@ -331,8 +336,6 @@ export function PresentasiClient() {
         onNext={goNext}
         onGoTo={goToSlide}
         onOpenGrid={() => setGridOpen(true)}
-        onToggleNotes={() => setNotesOpen((p) => !p)}
-        notesOpen={notesOpen}
         isFullscreen={isFullscreen}
         onToggleFullscreen={toggleFullscreen}
       />
@@ -343,12 +346,6 @@ export function PresentasiClient() {
         currentIndex={slideState.index}
         onSelect={goToSlide}
         onClose={() => setGridOpen(false)}
-      />
-
-      <SpeakerNotesDrawer
-        open={notesOpen}
-        slide={currentSlide}
-        onClose={() => setNotesOpen(false)}
       />
     </div>
   );
