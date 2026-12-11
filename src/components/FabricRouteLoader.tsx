@@ -2,7 +2,7 @@
 
 import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Camera } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import type { FabricItem } from "@/core/types";
 import { getClientFabricById } from "@/lib/client-fabric-cache";
 import { TopNav } from "@/components/TopNav";
@@ -86,13 +86,6 @@ export function FabricRouteLoader({
               >
                 <ArrowLeft className="h-4 w-4" />
                 Kembali ke Galeri
-              </Link>
-              <Link
-                href="/unggah"
-                className="jelly-btn-glass jelly-interactive inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold text-[#1E1510]"
-              >
-                <Camera className="h-4 w-4" />
-                Unggah Foto Kain
               </Link>
             </div>
           </div>

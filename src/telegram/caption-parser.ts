@@ -33,14 +33,14 @@ function parseIndonesianPriceToken(token: string): number | null {
 /**
  * 100% deterministic flexible caption parser for Telegram gallery photo uploads.
  * Examples:
- *  - "" -> 225x115, Rp 750.000, alam, ""
+ *  - "" -> 250x110, Rp 1.200.000, alam, "" (must be checked before publishing)
  *  - "250x115 850rb alam Sido Mukti"
  *  - "1.2jt sintetis 200x110 Sekar Jagad"
  */
 export function parseFabricCaption(rawCaption?: string | null): ParsedFabricCaption {
-  let length_cm = 225;
-  let width_cm = 115;
-  let price_idr = 750000;
+  let length_cm = 250;
+  let width_cm = 110;
+  let price_idr = 1200000;
   let dye_type: DyeType = "alam";
 
   const text = (rawCaption ?? "").trim();
@@ -94,6 +94,9 @@ export function parseFabricCaption(rawCaption?: string | null): ParsedFabricCapt
 export function parseEditReply(rawText: string): {
   motif_name?: string;
   price_idr?: number;
+  length_cm?: number;
+  width_cm?: number;
+  dye_type?: DyeType;
 } {
   const parts = rawText
     .split(/[,|\n]+/)
@@ -101,9 +104,20 @@ export function parseEditReply(rawText: string): {
     .filter(Boolean);
 
   let price_idr: number | undefined;
+  let length_cm: number | undefined;
+  let width_cm: number | undefined;
+  let dye_type: DyeType | undefined;
   const nameParts: string[] = [];
 
   for (const part of parts) {
+    const dimensions = part.match(/^(\d{3})[x×](\d{2,3})(?:cm)?$/i);
+    if (dimensions && Number(dimensions[1]) >= 120 && Number(dimensions[1]) <= 400 && Number(dimensions[2]) >= 80 && Number(dimensions[2]) <= 160) {
+      length_cm = Number(dimensions[1]);
+      width_cm = Number(dimensions[2]);
+      continue;
+    }
+    if (/^(alam|alami|natural)$/i.test(part)) { dye_type = "alam"; continue; }
+    if (/^(sintetis|sintetik|kimia)$/i.test(part)) { dye_type = "sintetis"; continue; }
     const directPrice = parseIndonesianPriceToken(part.replace(/\s+/g, ""));
     if (directPrice !== null && directPrice >= 50000 && directPrice <= 25000000) {
       price_idr = directPrice;
@@ -122,7 +136,7 @@ export function parseEditReply(rawText: string): {
   }
 
   const motif_name = nameParts.join(" ").trim() || undefined;
-  return { motif_name, price_idr };
+  return { motif_name, price_idr, length_cm, width_cm, dye_type };
 }
 
 /**

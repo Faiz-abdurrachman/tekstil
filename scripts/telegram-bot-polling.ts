@@ -1,7 +1,18 @@
 import fs from "fs";
 import path from "path";
 import { handleTelegramUpdate } from "../src/telegram/bot-handler";
-import { isTelegramConfigured, tgGetMe, tgGetUpdates } from "../src/telegram/telegram-api";
+import {
+  configureTelegramNetwork,
+  isTelegramConfigured,
+  tgGetMe,
+  tgGetUpdates,
+  tgDeleteWebhook,
+  tgGetWebhookInfo,
+} from "../src/telegram/telegram-api";
+
+// Fix flaky IPv6 (Happy Eyeballs) before any network call — see RCA in
+// docs/TELEGRAM-MARKETING-TEST.md. Must run before the first fetch.
+configureTelegramNetwork();
 
 // Auto-load .env.local so local dev/demo works with 1 command: `pnpm bot:telegram`
 const envLocalPath = path.join(process.cwd(), ".env.local");
@@ -29,6 +40,15 @@ async function main() {
   if (!me.ok) {
     console.error("[ERROR] Token TELEGRAM_BOT_TOKEN tidak valid atau koneksi gagal.");
     process.exit(1);
+  }
+
+  if (process.env.TELEGRAM_POLLING_OWNS_BOT === "1") {
+    if (!await tgDeleteWebhook()) throw new Error("Webhook gagal dinonaktifkan; polling tidak boleh berjalan bersamaan.");
+  } else {
+    const webhook = await tgGetWebhookInfo();
+    if (!webhook.ok || webhook.active) {
+      throw new Error("Webhook Telegram masih aktif atau statusnya tidak terbaca. Jalankan bot lokal dengan TELEGRAM_POLLING_OWNS_BOT=1 agar tombol bisa diterima lewat polling.");
+    }
   }
 
   console.log("===============================================================");

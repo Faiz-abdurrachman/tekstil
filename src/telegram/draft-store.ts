@@ -22,6 +22,7 @@ export interface TelegramFabricDraft {
   story_id: string;
   story_en: string;
   used_fallback?: boolean;
+  metadata_missing?: boolean;
   created_at_ms: number;
 }
 

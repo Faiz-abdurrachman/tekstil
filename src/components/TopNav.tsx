@@ -8,7 +8,6 @@ import {
   Activity,
   AlertCircle,
   AlertTriangle,
-  Camera,
   CheckCircle2,
   Loader2,
   RefreshCw,
@@ -151,16 +150,6 @@ export function TopNav() {
               )}
             </Link>
 
-            <Link
-              href="/unggah"
-              className={`jelly-interactive inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold sm:h-10 sm:px-5 sm:text-[13px] ${
-                pathname === "/unggah" ? "jelly-btn-sogan" : "jelly-btn-primary"
-              }`}
-            >
-              <Camera className="h-3.5 w-3.5 shrink-0" />
-              <span className="sm:hidden">Unggah</span>
-              <span className="hidden sm:inline">Unggah Kain</span>
-            </Link>
           </nav>
         </div>
       </header>

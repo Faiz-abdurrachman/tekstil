@@ -5,9 +5,9 @@ import { parseCekCommand, parseEditReply, parseFabricCaption } from "./caption-p
 describe("Telegram Deterministic Parsers", () => {
   it("parses empty caption with Wukirsari standard defaults", () => {
     expect(parseFabricCaption("")).toEqual({
-      length_cm: 225,
-      width_cm: 115,
-      price_idr: 750000,
+      length_cm: 250,
+      width_cm: 110,
+      price_idr: 1200000,
       dye_type: "alam",
       user_motif_hint: "",
     });
@@ -32,13 +32,20 @@ describe("Telegram Deterministic Parsers", () => {
   });
 
   it("parses quick admin edit replies (motif name and/or price)", () => {
-    expect(parseEditReply("Wahyu Tumurun Sogan, 950rb")).toEqual({
+    expect(parseEditReply("Wahyu Tumurun Sogan, 950rb")).toMatchObject({
       motif_name: "Wahyu Tumurun Sogan",
       price_idr: 950000,
     });
-    expect(parseEditReply("1100000")).toEqual({
+    expect(parseEditReply("1100000")).toMatchObject({
       motif_name: undefined,
       price_idr: 1100000,
+    });
+    expect(parseEditReply("250x110, sintetis, 1.2jt")).toMatchObject({
+      length_cm: 250,
+      width_cm: 110,
+      dye_type: "sintetis",
+      price_idr: 1200000,
+      motif_name: undefined,
     });
   });
 
