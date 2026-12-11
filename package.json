@@ -11,12 +11,14 @@
     "lint": "next lint",
     "test": "vitest run",
     "eval": "tsx evals/run-eval.ts",
-    "bot:telegram": "tsx scripts/telegram-bot-polling.ts",
+    "bot:telegram": "NODE_OPTIONS=--no-network-family-autoselection tsx scripts/telegram-bot-polling.ts",
+    "tools:marketing": "tsx scripts/test-marketing-tools.ts",
     "build:models": "blender --background --python scripts/build_garments.py"
   },
   "dependencies": {
     "@google/genai": "^1.0.0",
     "@gradio/client": "^2.9.0",
+    "@napi-rs/canvas": "^1.2.1",
     "@react-three/drei": "^10.0.0",
     "@react-three/fiber": "^9.0.0",
     "@vercel/blob": "^2.9.0",
