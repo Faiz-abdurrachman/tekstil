@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { DemoViewportShell } from "@/components/DemoViewportShell";
 import { LiquidBackdrop } from "@/components/ui/LiquidPrimitives";
 import "./globals.css";
 
@@ -31,7 +32,7 @@ export default function RootLayout({
       </head>
       <body className="relative min-h-screen text-[#1D1612] antialiased">
         <LiquidBackdrop />
-        {children}
+        <DemoViewportShell>{children}</DemoViewportShell>
       </body>
     </html>
   );

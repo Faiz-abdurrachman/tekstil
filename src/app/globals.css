@@ -350,3 +350,22 @@ input[type="range"] {
     transform: none !important;
   }
 }
+
+/* Native-feel subtle scrollbar when rendered inside the 390px Demo Phone Frame */
+html.sanggit-mobile-frame {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(139, 74, 30, 0.25) transparent;
+}
+
+html.sanggit-mobile-frame::-webkit-scrollbar {
+  width: 4px;
+}
+
+html.sanggit-mobile-frame::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html.sanggit-mobile-frame::-webkit-scrollbar-thumb {
+  background-color: rgba(139, 74, 30, 0.25);
+  border-radius: 9999px;
+}
