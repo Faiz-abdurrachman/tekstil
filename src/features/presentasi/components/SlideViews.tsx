@@ -603,16 +603,16 @@ export function Slide5DemoTryOn() {
           className="flex flex-wrap gap-3 pt-1"
         >
           <Link
-            href="/reka/kain_wkr_001"
+            href="/reka/kain_wkr_001?mode=mobile"
             target="_blank"
             className="glass-interactive inline-flex items-center gap-2 rounded-full bg-[#13294B] px-5 py-3 text-sm font-bold text-white shadow-[0_14px_30px_-10px_rgba(19,41,75,0.45)] hover:bg-[#1E3B68]"
           >
             <Sparkles className="h-4 w-4" />
-            <span>Buka Studio 3D Live</span>
+            <span>Buka Studio 3D (Mode HP)</span>
             <ExternalLink className="h-3.5 w-3.5" />
           </Link>
           <Link
-            href="/jahit/kain_wkr_001"
+            href="/jahit/kain_wkr_001?mode=mobile"
             target="_blank"
             className="glacial-pill glass-interactive inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-bold text-[#142235]"
           >

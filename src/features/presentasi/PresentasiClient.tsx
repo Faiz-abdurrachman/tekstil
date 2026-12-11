@@ -290,11 +290,11 @@ export function PresentasiClient() {
           <StoryActIndicator activeAct={currentSlide.act} onJump={goToSlide} />
 
           <Link
-            href="/reka/kain_wkr_001"
+            href="/reka/kain_wkr_001?mode=mobile"
             target="_blank"
             className="glacial-pill glass-interactive inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[11px] font-bold text-[#8B5A2B]"
           >
-            <span>Demo App</span>
+            <span>Demo HP</span>
             <ExternalLink className="h-3 w-3" strokeWidth={1.75} />
           </Link>
         </div>
