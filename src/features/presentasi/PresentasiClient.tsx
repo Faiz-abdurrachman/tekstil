@@ -23,15 +23,15 @@ import {
   OverviewGrid,
   StoryActIndicator,
 } from "./components/GlassPrimitives";
-import { ProblemPinBar } from "./components/ProblemPinBar";
 import {
-  Slide1ProblemHook,
-  Slide2FieldData,
-  Slide3SolutionFlow,
-  Slide4LiveDemoStage,
-  Slide5AiCostProof,
-  Slide6RoadmapGiriloyo,
-  Slide7DataSourcesAppendix,
+  Slide1AppleHook,
+  Slide2BuyerProblem,
+  Slide3SellerBottleneck,
+  Slide4SanggitSolution,
+  Slide5DemoTryOn,
+  Slide6ProofAndAiRigor,
+  Slide7ImpactAndPilot,
+  Slide8DataSourcesAppendix,
 } from "./components/SlideViews";
 
 function subscribeCoarsePointer(onStoreChange: () => void): () => void {
@@ -50,19 +50,9 @@ function getCoarsePointerServerSnapshot(): boolean {
   return false;
 }
 
-interface DeckState {
-  index: number;
-  beat: number;
-  direction: number;
-}
-
 export function PresentasiClient() {
   const totalSlides = SLIDES.length;
-  const [slideState, setSlideState] = useState<DeckState>({
-    index: 0,
-    beat: 0,
-    direction: 1,
-  });
+  const [slideState, setSlideState] = useState({ index: 0, direction: 1 });
   const [gridOpen, setGridOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -90,53 +80,25 @@ export function PresentasiClient() {
     (targetIndex: number) => {
       setSlideState((prev) => {
         const clamped = Math.max(0, Math.min(totalSlides - 1, targetIndex));
-        const target = SLIDES[clamped];
-        // Direct jump shows full state on data/roadmap slides; Slide 1 resets cleanly to beat 0.
-        const initialBeat = clamped === 0 ? 0 : Math.max(0, target.beats - 1);
-        if (clamped === prev.index && initialBeat === prev.beat) return prev;
-        return {
-          index: clamped,
-          beat: initialBeat,
-          direction: clamped >= prev.index ? 1 : -1,
-        };
+        if (clamped === prev.index) return prev;
+        return { index: clamped, direction: clamped > prev.index ? 1 : -1 };
       });
     },
     [totalSlides]
   );
 
-  const selectBeat = useCallback((nextBeat: number) => {
-    setSlideState((prev) => {
-      const maxBeat = Math.max(0, SLIDES[prev.index].beats - 1);
-      const clamped = Math.max(0, Math.min(maxBeat, nextBeat));
-      if (clamped === prev.beat) return prev;
-      return { ...prev, beat: clamped };
-    });
-  }, []);
-
   const goNext = useCallback(() => {
-    setSlideState((prev) => {
-      const maxBeat = Math.max(0, SLIDES[prev.index].beats - 1);
-      if (prev.beat < maxBeat) {
-        return { ...prev, beat: prev.beat + 1 };
-      }
-      if (prev.index >= totalSlides - 1) return prev;
-      return { index: prev.index + 1, beat: 0, direction: 1 };
-    });
+    setSlideState((prev) =>
+      prev.index >= totalSlides - 1
+        ? prev
+        : { index: prev.index + 1, direction: 1 }
+    );
   }, [totalSlides]);
 
   const goPrev = useCallback(() => {
-    setSlideState((prev) => {
-      if (prev.beat > 0) {
-        return { ...prev, beat: prev.beat - 1 };
-      }
-      if (prev.index <= 0) return prev;
-      const prevIdx = prev.index - 1;
-      return {
-        index: prevIdx,
-        beat: Math.max(0, SLIDES[prevIdx].beats - 1),
-        direction: -1,
-      };
-    });
+    setSlideState((prev) =>
+      prev.index <= 0 ? prev : { index: prev.index - 1, direction: -1 }
+    );
   }, []);
 
   const toggleFullscreen = useCallback(() => {
@@ -271,22 +233,24 @@ export function PresentasiClient() {
   const currentSlide = SLIDES[slideState.index];
   const isAppendix = currentSlide.act === "lampiran";
 
-  const renderSlide = (idx: number, beat: number) => {
+  const renderSlide = (idx: number) => {
     switch (idx) {
       case 0:
-        return <Slide1ProblemHook beat={beat} onAdvance={goNext} />;
+        return <Slide1AppleHook onNext={goNext} />;
       case 1:
-        return <Slide2FieldData beat={beat} />;
+        return <Slide2BuyerProblem />;
       case 2:
-        return <Slide3SolutionFlow beat={beat} onSelectBeat={selectBeat} />;
+        return <Slide3SellerBottleneck />;
       case 3:
-        return <Slide4LiveDemoStage />;
+        return <Slide4SanggitSolution />;
       case 4:
-        return <Slide5AiCostProof beat={beat} />;
+        return <Slide5DemoTryOn />;
       case 5:
-        return <Slide6RoadmapGiriloyo beat={beat} onSelectBeat={selectBeat} />;
+        return <Slide6ProofAndAiRigor />;
+      case 6:
+        return <Slide7ImpactAndPilot />;
       default:
-        return <Slide7DataSourcesAppendix />;
+        return <Slide8DataSourcesAppendix />;
     }
   };
 
@@ -305,13 +269,13 @@ export function PresentasiClient() {
         className="pointer-events-none fixed top-[5px] right-0 left-0 z-30 h-[2px] bg-gradient-to-r from-transparent via-[#8B5A2B] to-transparent"
       />
 
-      {/* Clean Public Keynote Top Chrome + Persistent Problem-Pin Thread */}
-      <header className="relative z-20 shrink-0 px-4 pt-2.5 pb-0.5 sm:px-6 lg:px-10">
+      {/* Clean Public Keynote Top Chrome (Zero private scripts or notes controls) */}
+      <header className="relative z-20 shrink-0 px-4 pt-3.5 pb-1 sm:px-6 sm:pt-4 lg:px-10">
         <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => goToSlide(0)}
-            className="inline-flex cursor-pointer items-center gap-2 py-0.5 text-[#142235] transition-colors hover:text-[#8B5A2B]"
+            className="inline-flex cursor-pointer items-center gap-2 py-1 text-[#142235] transition-colors hover:text-[#8B5A2B]"
           >
             <img
               src="/brand/sanggit-mark.png"
@@ -334,16 +298,14 @@ export function PresentasiClient() {
             <ExternalLink className="h-3 w-3" strokeWidth={1.75} />
           </Link>
         </div>
-
-        <ProblemPinBar pins={currentSlide.pins} dimmed={false} />
       </header>
 
       {/* Main Vertically Centered Stage (mobile-scrollable with bottom dock clearance) */}
       <main
         ref={stageScrollRef}
-        className="glass-scroll relative z-10 flex flex-1 flex-col overflow-x-hidden overflow-y-auto px-4 pt-0.5 pb-17 sm:px-6 sm:pb-18 lg:px-10"
+        className="glass-scroll relative z-10 flex flex-1 flex-col overflow-x-hidden overflow-y-auto px-4 pt-2 pb-22 sm:px-6 sm:pb-24 lg:px-10"
       >
-        <div className="mx-auto my-auto w-full max-w-[1200px] py-1">
+        <div className="mx-auto my-auto w-full max-w-[1200px] py-2 sm:py-3">
           <AnimatePresence mode="wait" custom={slideState.direction} initial={false}>
             <motion.section
               key={currentSlide.id}
@@ -361,7 +323,7 @@ export function PresentasiClient() {
               aria-label={`Slide ${currentSlide.id} dari ${totalSlides}: ${currentSlide.title}`}
               className="w-full"
             >
-              {renderSlide(slideState.index, slideState.beat)}
+              {renderSlide(slideState.index)}
             </motion.section>
           </AnimatePresence>
         </div>
@@ -370,9 +332,6 @@ export function PresentasiClient() {
       <FloatingDock
         slides={SLIDES}
         currentIndex={slideState.index}
-        beat={slideState.beat}
-        totalBeats={currentSlide.beats}
-        onSelectBeat={selectBeat}
         onPrev={goPrev}
         onNext={goNext}
         onGoTo={goToSlide}

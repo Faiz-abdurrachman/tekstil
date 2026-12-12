@@ -1,6 +1,6 @@
 # AGENTS.md — Panduan Tim & Handoff Log SANGGIT (Faiz & Mas Faris)
 
-> **Terakhir diperbarui:** 12 Desember 2026 (13:35 WIB) — **HARI H Demo Day 12 Desember 2026**
+> **Terakhir diperbarui:** 12 Desember 2026 (14:10 WIB) — **HARI H Demo Day 12 Desember 2026**
 > **Auto-read AI:** File ini otomatis dibaca AI agent milik **Faiz** dan **Mas Faris**. Cukup baca **Tabel TL;DR** di bawah untuk sinkron dalam 10 detik tanpa baca panjang.
 
 ## 0. TL;DR Cepat untuk AI Baru (Baca Ini Saja Dulu!)
@@ -8,8 +8,8 @@
 | Komponen | Kondisi Terkini |
 |---|---|
 | **Live Production** | `https://sanggit-wukirsari.vercel.app` (deploy via `npx vercel --prod --yes`; semua env key aktif; **7/7 Live E2E lulus**) |
-| **Riwayat PR** | **PR #1**–**#14** (*merged*; lihat git log) · **PR #15** (Mas Faris: `DemoPhoneFrame` + dock showcase + 7-slide keynote biaya `Rp 2.604` & roadmap + humanisasi copy — *merged*) · **PR #16** (Faiz: Audit penuh PR #15 → fix Bug #1 dock macet via `contentWindow.location.assign`, fix Bug #2 overflow 113px `720p` di `DemoPhoneFrame`/`DemoViewportShell`, hapus *"Butik mitra Jakarta"* & `—` di deck, munculkan Shopify `+44%/+94%` di Slide 5, 1-klik 1-slide `beats: 1`, & `0px` overflow 7/7 slide di `1280×720` — *merged & live*) |
-| **Backup Rollback** | `backup/pre-faris-v3` (`2255be0`) · `backup/faris-v1-1` (`e7fb0dd`) · `backup/deck-5slide-v3` · `backup/deck-10slide-v4` · `backup/pre-mobile-demo-toggle` (`e680a8d`) · `backup/pre-pr15-faiz` (`3bafb86`, versi PR #14 sebelum PR #15) |
+| **Riwayat PR** | **PR #1**–**#15** (*merged*) · **PR #16** (Faiz: fix Bug #1 dock macet & Bug #2 overflow `113px` `720p` di `DemoPhoneFrame`/`DemoViewportShell` — *merged*) · **PR #17** (Faiz: kembalikan deck 8-slide Apple Light + Batik Keynote asli Faiz di `/presentasi` dengan tetap menjaga `DemoPhoneFrame` + copy PR #15–16 di aplikasi utama, plus upgrade Slide 6 ke alur **0%→100% 6 fase SDLC + 3 model AI** (`GPT 6.2 Sol` / `DeepSeek v4.1 Flash` / `Gemini Neon xHigh`) + bukti 4× iterasi & 3 perbaikan bug AI, dan Slide 7 tambah toggle **Biaya Bisnis Nyata** `Pilot Rp 325 rb/bln` vs `Bisnis Penuh WA+GPU ~Rp 1,19 jt/bln` — *merged & live*) |
+| **Backup Rollback** | `backup/pre-faris-v3` (`2255be0`) · `backup/faris-v1-1` (`e7fb0dd`) · `backup/deck-5slide-v3` · `backup/deck-10slide-v4` · `backup/pre-mobile-demo-toggle` (`e680a8d`) · `backup/pre-pr15-faiz` (`3bafb86`) |
 | **Kualitas & CI** | `pnpm test`: **93/93** lulus (18 file) · `pnpm build`: hijau · Eval: **20/20** (`0%` halusinasi) · Live E2E: **7/7** lulus · CI aktif di `.github/workflows/ci.yml` |
 | **Data Lapangan Wajib** | Giriloyo 10 Des 2026 (W1 & W2): Kain tulis **Rp 800 rb–2,5 jt** (`2,5m × 1,05–1,10m`, 2–3 bln), jual **100–125 ptg/bln**, tamu **45.000/th**, jahit desa **Rp 250 rb** *(vs Rp 500–700 rb kota)*, **1/35** pengurus digital, izin uji pajang 1–2 kain ber-QR |
 | **Batasan Demo Day** | Akun Gemini masih **Free Tier** → **JANGAN klik Foto Clean AI** (kuota image-gen `0/0/0`). Bot Telegram 5 Kartu dijalankan via `TELEGRAM_POLLING_OWNS_BOT=1 pnpm bot:telegram` di 1 laptop/worker dengan `NEXT_PUBLIC_APP_URL=https://sanggit-wukirsari.vercel.app`, `BLOB_READ_WRITE_TOKEN` yang sama dengan Vercel, dan **tanpa baris `VERCEL="1"`** di `.env.local`. 3D Rp 0, Try-On HF Rp 0 (`Kemeja Pjg`/`Tunik`), Kit `/pasar`, Jahit WA, dan `/api/traces` **100% jalan**. |
