@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
+  DEFAULT_DEMO_STAGE_VARIANT,
+  DEMO_STAGE_VARIANTS,
   isDemoViewportExcludedPath,
   isSafeInternalRoute,
+  resolveDemoRouteMeta,
   resolveInitialDemoMode,
+  resolveStageVariant,
   stripDemoModeParam,
+  stripStageParam,
 } from "./demo-viewport";
 
 describe("demo-viewport helpers", () => {
@@ -109,5 +114,35 @@ describe("demo-viewport helpers", () => {
         isInsideIframe: false,
       })
     ).toBe("desktop");
+  });
+
+  it("resolves showcase stage variants with a safe default", () => {
+    expect(resolveStageVariant("galeri")).toBe("galeri");
+    expect(resolveStageVariant("atelier")).toBe("atelier");
+    expect(resolveStageVariant("unknown")).toBe(DEFAULT_DEMO_STAGE_VARIANT);
+    expect(resolveStageVariant(null)).toBe(DEFAULT_DEMO_STAGE_VARIANT);
+    expect(new Set(DEMO_STAGE_VARIANTS).size).toBe(DEMO_STAGE_VARIANTS.length);
+  });
+
+  it("strips the showcase stage param without touching real route params", () => {
+    expect(stripStageParam("/?stage=atelier")).toBe("/");
+    expect(stripStageParam("/reka/kain_wkr_001?stage=mori&fit=slim")).toBe(
+      "/reka/kain_wkr_001?fit=slim"
+    );
+    expect(stripStageParam("/reka/kain_wkr_001")).toBe("/reka/kain_wkr_001");
+    expect(stripStageParam("//evil.com")).toBe("/");
+  });
+
+  it("maps the live route to header badge and dock metadata", () => {
+    expect(resolveDemoRouteMeta("/")).toMatchObject({ id: "koleksi", step: "01" });
+    expect(resolveDemoRouteMeta("/reka/kain_wkr_001")).toMatchObject({ id: "reka", step: "02" });
+    expect(resolveDemoRouteMeta("/jahit/kain_wkr_001?model=outer")).toMatchObject({
+      id: "jahit",
+      step: "03",
+    });
+    expect(resolveDemoRouteMeta("/pasar/kain_wkr_001")).toMatchObject({ id: "pasar", step: "04" });
+    expect(resolveDemoRouteMeta("/unggah")).toMatchObject({ id: "unggah", step: "05" });
+    expect(resolveDemoRouteMeta("/studi-kasus")).toMatchObject({ id: "studi", step: "06" });
+    expect(resolveDemoRouteMeta("/tidak-ada")).toMatchObject({ id: "koleksi", step: "01" });
   });
 });
