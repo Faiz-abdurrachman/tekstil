@@ -195,7 +195,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
       ctx.fillRect(0, 0, canvas.width, 96);
       ctx.fillStyle = "#FAF7F2";
       ctx.font = "bold 30px sans-serif";
-      ctx.fillText("SANGGIT — LEMBAR KERJA PENJAHIT (TECH PACK)", 40, 50);
+      ctx.fillText("SANGGIT — LEMBAR KERJA PENJAHIT", 40, 50);
       ctx.font = "16px sans-serif";
       ctx.fillStyle = "#D6E2F0";
       ctx.fillText(
@@ -237,17 +237,17 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
 
       ctx.fillStyle = "#9C5525";
       ctx.font = "bold 16px sans-serif";
-      ctx.fillText("SPESIFIKASI POTONG (0% AI)", 798, 162);
+      ctx.fillText("SPESIFIKASI POTONG", 798, 162);
 
       const lines = [
         `Motif: ${fabric.motif_name}`,
-        `Kain: ${fabric.length_cm * orderSheets} × ${fabric.width_cm} cm (${orderSheets} lbr)`,
+        `Kain: ${fabric.length_cm * orderSheets} × ${fabric.width_cm} cm (${orderSheets} lembar)`,
         `Model: ${MODEL_LABELS[reka.model_type].id} (${FIT_LABELS[reka.fit_style ?? "regular"].id})`,
-        `Ukuran: ${sizeMode === "custom" ? `Kustom (${cutting.effective_size})` : sizeCode}`,
-        `Pola Sanggit: ${reka.sanggit_enabled ? "YA (+ekstra simetri)" : "Tidak"}`,
-        `Kombinasi Polos: ${reka.combo_solid_enabled ? `YA (${reka.combo_color_hex})` : "Full Batik"}`,
-        `Kebutuhan Kain: ${cutting.required_cm} cm`,
-        `Kain Tersedia: ${cutting.available_cm} cm`,
+        `Ukuran: ${sizeMode === "custom" ? `Khusus (${cutting.effective_size})` : sizeCode}`,
+        `Pola sanggit: ${reka.sanggit_enabled ? "Ya (+ekstra simetri)" : "Tidak"}`,
+        `Kombinasi polos: ${reka.combo_solid_enabled ? `Ya (${reka.combo_color_hex})` : "Kain batik penuh"}`,
+        `Kebutuhan kain: ${cutting.required_cm} cm`,
+        `Kain tersedia: ${cutting.available_cm} cm`,
       ];
 
       ctx.fillStyle = "#241912";
@@ -341,7 +341,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
         setTgFeedback({
           type: "share",
           errorCode: "TELEGRAM_UNAVAILABLE",
-          text: "Membuka Telegram Share Link sebagai cadangan.",
+          text: "Membuka tautan Telegram sebagai cadangan.",
           shareUrl: data.telegram_share_url,
         });
         window.open(data.telegram_share_url, "_blank", "noopener,noreferrer");
@@ -391,16 +391,16 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
           <Link
             href={`/reka/${fabric.id}`}
             className="jelly-btn-glass jelly-interactive flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#1D1612]"
-            aria-label="Kembali ke Baju 3D"
+            aria-label="Kembali ke baju 3D"
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div className="min-w-0">
             <p className="font-mono-num text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8B4A1E]">
-              Lembar Ukur Penjahit · 0% AI
+              Hitungan kain · 0% AI
             </p>
             <h1 className="font-editorial truncate text-2xl font-semibold text-[#1D1612] sm:text-3xl">
-              Cek Ukuran &amp; <em className="font-medium italic text-[#8B4A1E]">Pesan Jahit</em>
+              Cek ukuran dan <em className="font-medium italic text-[#8B4A1E]">pesan jahit</em>
             </h1>
             <p className="font-mono-num truncate text-xs text-[#5C4E44]">
               {fabric.motif_name} · {fabric.length_cm * orderSheets}×{fabric.width_cm} cm
@@ -438,15 +438,15 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#5A4A3F]">Pola Sanggit</span>
+                <span className="text-[#5A4A3F]">Pola sanggit</span>
                 <span className="font-semibold text-[#1E1510]">
                   {reka.sanggit_enabled ? "Aktif" : "Standar"}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#5A4A3F]">Kombinasi Polos</span>
+                <span className="text-[#5A4A3F]">Kombinasi polos</span>
                 <span className="font-semibold text-[#1E1510]">
-                  {reka.combo_solid_enabled ? "Ya (Hemat Kain)" : "Full Batik"}
+                  {reka.combo_solid_enabled ? "Ya (hemat kain)" : "Tidak"}
                 </span>
               </div>
             </div>
@@ -462,7 +462,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
               ) : (
                 <Download className="h-4 w-4" />
               )}
-              <span>Unduh Pola Penjahit (PNG)</span>
+              <span>Unduh pola penjahit (PNG)</span>
             </JellyButton>
           </div>
 
@@ -472,7 +472,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
             <section className="liquid-glass space-y-4 p-5">
               <div className="relative z-10 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-sm font-bold text-[#1D1612]">1. Pilih Ukuran Badan</h2>
+                  <h2 className="text-sm font-bold text-[#1D1612]">1. Pilih ukuran badan</h2>
                   <button
                     type="button"
                     onClick={() =>
@@ -481,7 +481,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
                     className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#C5A059]/45 bg-[#FFFDF9] px-3 text-xs font-semibold text-[#1B3654] transition-colors hover:border-[#1B3654]"
                   >
                     <Ruler className="h-3.5 w-3.5" />
-                    {sizeMode === "standard" ? "Pakai meteran sendiri" : "Kembali ke S–XXL"}
+                    {sizeMode === "standard" ? "Pakai ukuran sendiri" : "Kembali ke ukuran S–XXL"}
                   </button>
                 </div>
 
@@ -506,7 +506,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
                 ) : (
                   <div className="grid grid-cols-3 gap-2.5">
                     <div>
-                      <span className="text-[11px] text-[#5C4E44]">Lingkar Dada (cm)</span>
+                      <span className="text-[11px] text-[#5C4E44]">Lingkar dada (cm)</span>
                       <input
                         type="number"
                         value={chestCm}
@@ -515,7 +515,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
                       />
                     </div>
                     <div>
-                      <span className="text-[11px] text-[#5C4E44]">Panjang Baju (cm)</span>
+                      <span className="text-[11px] text-[#5C4E44]">Panjang baju (cm)</span>
                       <input
                         type="number"
                         value={lengthCm}
@@ -552,7 +552,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
                   </select>
 
                   <label className="liquid-subcard flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-xs">
-                    <span className="font-semibold text-[#1D1612]">Sanggit</span>
+                    <span className="font-semibold text-[#1D1612]">Pola sanggit</span>
                     <input
                       type="checkbox"
                       checked={reka.sanggit_enabled}
@@ -564,7 +564,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
                   </label>
 
                   <label className="liquid-subcard flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-xs">
-                    <span className="font-semibold text-[#1D1612]">Kombinasi Polos</span>
+                    <span className="font-semibold text-[#1D1612]">Kombinasi polos</span>
                     <input
                       type="checkbox"
                       checked={reka.combo_solid_enabled}
@@ -581,7 +581,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
             {/* STEP 2: DETERMINISTIC VERDICT (0% AI) */}
             <section className={`rounded-[24px] border-2 p-5 backdrop-blur-xl ${statusStyles.wrap}`}>
               <p className="font-mono-num mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#5C4E44]">
-                2. Hasil Cek Kecukupan Kain · 0% AI
+                2. Hasil cek kecukupan kain
               </p>
               <div className="flex items-start gap-3">
                 <div
@@ -614,7 +614,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
 
               {cutting.suggestions.length > 0 && (
                 <div className="mt-3.5 space-y-2 border-t border-black/10 pt-3">
-                  <p className="text-xs font-bold text-[#1E1510]">Solusi Cepat (1 Klik):</p>
+                  <p className="text-xs font-bold text-[#1E1510]">Solusi cepat (satu klik):</p>
                   <div className="grid gap-2">
                     {cutting.suggestions.map((sug) => (
                       <button
@@ -628,7 +628,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
                           {sug.label_id}
                         </span>
                         <span className="shrink-0 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-bold text-[#1F7A4C]">
-                          {sug.resulting_status === "cukup" ? "Jadi Cukup" : "Jadi Pas"}
+                          {sug.resulting_status === "cukup" ? "Jadi cukup" : "Jadi pas"}
                         </span>
                       </button>
                     ))}
@@ -642,7 +642,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
               <div className="relative z-10 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-sm font-bold text-[#1E1510]">
-                    3. Kirim ke Penjahit Lokal Wukirsari
+                    3. Kirim ke penjahit lokal Wukirsari
                   </h2>
                   <LiquidTabBar
                     layoutId="jahitWaLang"
@@ -686,7 +686,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
                     className="jelly-interactive flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#1F7A4C] px-5 text-sm font-semibold text-white shadow-[0_10px_22px_-8px_rgba(31,122,76,0.55)] transition-colors hover:bg-[#17613C]"
                   >
                     <MessageCircle className="h-4 w-4 shrink-0" />
-                    <span>Kirim ke WhatsApp Penjahit</span>
+                    <span>Kirim ke WhatsApp penjahit</span>
                   </a>
 
                   <div className="grid grid-cols-2 gap-2">
@@ -701,7 +701,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
                       ) : (
                         <Send className="h-3.5 w-3.5 text-[#1E3A5F]" />
                       )}
-                      <span>Kirim Telegram</span>
+                      <span>Kirim lewat Telegram</span>
                     </JellyButton>
                     <JellyButton
                       variant="glass"
@@ -713,7 +713,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
                       ) : (
                         <Copy className="h-3.5 w-3.5" />
                       )}
-                      <span>{copiedWa ? "Tersalin!" : "Salin Pesan"}</span>
+                      <span>{copiedWa ? "Tersalin" : "Salin pesan"}</span>
                     </JellyButton>
                   </div>
                 </div>
@@ -733,7 +733,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
                           ...(tgFeedback.shareUrl
                             ? [
                                 {
-                                  label: "Buka Telegram Share Link",
+                                  label: "Buka tautan Telegram",
                                   variant: "primary" as const,
                                   onClick: () =>
                                     window.open(
@@ -744,7 +744,7 @@ export function JahitClient({ fabric }: { fabric: FabricItem }) {
                                 },
                               ]
                             : []),
-                          { label: "Coba Lagi", onClick: () => void handleSendTelegram() },
+                          { label: "Coba lagi", onClick: () => void handleSendTelegram() },
                         ]}
                       />
                     )}

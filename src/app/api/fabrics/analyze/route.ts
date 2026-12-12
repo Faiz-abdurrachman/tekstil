@@ -65,12 +65,12 @@ export async function POST(req: Request) {
         ok: false,
         error_code: errorCode,
         message_id: isApiKeyMissing
-          ? "GEMINI_API_KEY belum terpasang atau tidak valid di server (.env.local)."
+          ? "Kunci API Gemini belum terpasang atau tidak valid di server."
           : isRateLimit
-            ? "Kuota harian API AI sementara tercapai (429). Tunggu sebentar, ganti API key di .env.local, atau gunakan kain sampel galeri."
+            ? "Kuota AI sementara habis. Tunggu sebentar, ganti kunci API, atau pakai kain contoh galeri."
             : isOverloaded
-              ? "Server Gemini Vision sedang padat sementara (503). Klik Coba Lagi untuk otomatis berpindah ke model cadangan."
-              : "Terjadi kendala pada server AI saat menganalisis foto. Anda tetap bisa melanjutkan dengan tombol \"Lanjutkan Foto Ini (Tanpa AI)\" atau mengulangi unggah.",
+              ? "Server analisis foto sedang sibuk. Tekan Coba lagi untuk beralih ke model cadangan."
+              : "Analisis foto gagal. Anda tetap bisa melanjutkan tanpa AI atau mengunggah ulang foto.",
       },
       { status }
     );

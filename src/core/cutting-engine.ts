@@ -14,9 +14,9 @@ import type {
  */
 
 export const FIT_LABELS: Record<FitStyle, { id: string; en: string; deltaLabel: string }> = {
-  slim: { id: "Slim Fit", en: "Slim Fit", deltaLabel: "-5 cm" },
-  regular: { id: "Regular", en: "Regular Fit", deltaLabel: "Standar" },
-  relaxed: { id: "Relaxed / Longgar", en: "Relaxed Fit", deltaLabel: "+15 cm" },
+  slim: { id: "Slim fit", en: "Slim Fit", deltaLabel: "-5 cm" },
+  regular: { id: "Standar", en: "Regular Fit", deltaLabel: "Standar" },
+  relaxed: { id: "Longgar", en: "Relaxed Fit", deltaLabel: "+15 cm" },
 };
 
 export const FIT_EXTRA_CM: Record<FitStyle, number> = {
@@ -37,12 +37,12 @@ export const MODEL_LABELS: Record<GarmentModelType, { id: string; short: string;
     en: "Short-Sleeve Shirt",
   },
   outer_modern: {
-    id: "Outer Modern / Kimono",
+    id: "Outer modern",
     short: "Outer",
     en: "Modern Kimono Outer",
   },
   tunik_dress: {
-    id: "Tunik / Dress Modern",
+    id: "Tunik modern",
     short: "Tunik/Dress",
     en: "Modern Tunic Dress",
   },
@@ -141,7 +141,7 @@ export function calculateFabricCutting(
       const sim = computeRaw({ ...input, combo_solid_enabled: true });
       suggestions.push({
         id: "enable_combo",
-        label_id: "Aktifkan Kombinasi Lengan & Kerah Polos",
+        label_id: "Aktifkan kombinasi lengan dan kerah polos",
         detail_id: `Hemat ${COMBO_SOLID_SAVING_CM[input.model_type]} cm — kebutuhan turun jadi ${sim.requiredCm} cm (${sim.deltaCm >= 0 ? `sisa +${sim.deltaCm} cm` : `kurang ${Math.abs(sim.deltaCm)} cm`}).`,
         resulting_status: sim.status,
         resulting_delta_cm: sim.deltaCm,
@@ -153,7 +153,7 @@ export function calculateFabricCutting(
       const sim = computeRaw({ ...input, model_type: "kemeja_pendek" });
       suggestions.push({
         id: "switch_short_sleeve",
-        label_id: "Ubah ke Model Kemeja Lengan Pendek",
+        label_id: "Ubah ke kemeja lengan pendek",
         detail_id: `Kebutuhan turun jadi ${sim.requiredCm} cm (${sim.deltaCm >= 0 ? `sisa +${sim.deltaCm} cm` : `kurang ${Math.abs(sim.deltaCm)} cm`}).`,
         resulting_status: sim.status,
         resulting_delta_cm: sim.deltaCm,
@@ -166,7 +166,7 @@ export function calculateFabricCutting(
       if (sim.deltaCm >= 0) {
         suggestions.push({
           id: "disable_sanggit",
-          label_id: "Matikan Pola Sanggit Presisi",
+          label_id: "Matikan pola sanggit",
           detail_id: `Hemat ${SANGGIT_EXTRA_CM[input.model_type]} cm — kebutuhan turun jadi ${sim.requiredCm} cm (sisa +${sim.deltaCm} cm).`,
           resulting_status: sim.status,
           resulting_delta_cm: sim.deltaCm,
@@ -180,7 +180,7 @@ export function calculateFabricCutting(
       const twoSheetDelta = sim.deltaCm;
       suggestions.push({
         id: "order_two_sheets",
-        label_id: "Pesan 2 Lembar Kain Motif Senada",
+        label_id: "Pesan dua lembar kain senada",
         detail_id: `Total ${input.fabric_length_cm * 2} cm — ${sim.deltaCm >= 0 ? `sisa +${sim.deltaCm} cm` : `masih kurang ${Math.abs(sim.deltaCm)} cm, pertimbangkan kombinasi polos`} untuk pola sanggit penuh.`,
         resulting_status: sim.status,
         resulting_delta_cm: twoSheetDelta,
@@ -192,14 +192,14 @@ export function calculateFabricCutting(
   let summary_id = "";
 
   if (res.status === "cukup") {
-    headline_id = `CUKUP AMAN — Sisa ±${res.deltaCm} cm`;
-    summary_id = `Kebutuhan ${res.requiredCm} cm dari kain ${input.fabric_length_cm}×${input.fabric_width_cm} cm. Sisa ±${res.deltaCm} cm bisa dimanfaatkan untuk saku dalam atau pouch serasi.`;
+    headline_id = `Cukup, sisa sekitar ${res.deltaCm} cm`;
+    summary_id = `Kain ini cukup. Kebutuhan ${res.requiredCm} cm dari kain ${input.fabric_length_cm}×${input.fabric_width_cm} cm. Sisa sekitar ${res.deltaCm} cm bisa dipakai untuk saku dalam atau pouch serasi.`;
   } else if (res.status === "pas") {
-    headline_id = `PAS / MEPEK — Toleransi ${res.deltaCm} cm`;
-    summary_id = `Kebutuhan ${res.requiredCm} cm sangat mepet dengan panjang kain ${input.fabric_length_cm} cm. Mohon konfirmasi ke penjahit sebelum potong atau aktifkan kombinasi polos agar lebih aman.`;
+    headline_id = `Pas, toleransi ${res.deltaCm} cm`;
+    summary_id = `Kebutuhan ${res.requiredCm} cm hampir sama dengan panjang kain ${input.fabric_length_cm} cm. Konfirmasi ke penjahit sebelum memotong, atau aktifkan kombinasi polos agar lebih aman.`;
   } else {
-    headline_id = `TIDAK CUKUP 1 LEMBAR — Kurang ${Math.abs(res.deltaCm)} cm`;
-    summary_id = `Model ${MODEL_LABELS[input.model_type].id} ukuran ${res.effectiveSize}${input.sanggit_enabled ? " + pola sanggit" : ""} butuh ${res.requiredCm} cm, sedangkan kain Anda ${input.fabric_length_cm} cm. Jangan dipaksakan potong 1 lembar full batik.`;
+    headline_id = `Kurang ${Math.abs(res.deltaCm)} cm untuk satu lembar`;
+    summary_id = `Model ${MODEL_LABELS[input.model_type].id} ukuran ${res.effectiveSize}${input.sanggit_enabled ? " dengan pola sanggit" : ""} membutuhkan ${res.requiredCm} cm, sedangkan kain Anda ${input.fabric_length_cm} cm. Jangan memaksakan potong satu lembar penuh.`;
   }
 
   return {

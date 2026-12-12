@@ -66,9 +66,9 @@ export async function POST(req: Request) {
         error_code: errorCode,
         ephemeral_notice: "Foto Anda tidak disimpan di server.",
         transparency_badge:
-          "Simulasi Full-Body AI sedang terkendala; akurasi motif tetap dapat dicek langsung di Pratinjau 3D 360°.",
+          "Simulasi try-on sedang terkendala. Akurasi motif tetap bisa diperiksa di pratinjau 3D 360°.",
         error_message:
-          "Simulasi Try-On sedang tidak tersedia sementara. Silakan klik tombol solusi di bawah untuk mencoba ulang atau beralih ke 3D 360°.",
+          "Simulasi try-on sedang tidak tersedia. Coba lagi atau kembali ke tampilan 3D.",
       },
       { status: errorCode === "AI_QUOTA_EXCEEDED" ? 429 : 500 }
     );

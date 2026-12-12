@@ -144,7 +144,7 @@ export function SystemAlertCard({
           {/* Actionable Numbered Solution Steps */}
           <div className="rounded-2xl border border-white/80 bg-white/75 p-3 text-[#1E1510]">
             <p className="text-[11px] font-bold tracking-wide text-[#5A4A3F]">
-              Solusi Cepat yang Bisa Langsung Dijalankan:
+              Yang bisa Anda lakukan:
             </p>
             <ol className="mt-1.5 space-y-1 text-xs leading-relaxed text-[#3E2F25]">
               {guide.solve_steps.map((step, idx) => (
@@ -206,7 +206,7 @@ export function SystemAlertCard({
                   ) : (
                     <Activity className="h-3.5 w-3.5 text-[#1E3A5F]" />
                   )}
-                  <span>{checkingHealth ? "Mengecek..." : "Cek Status Sistem"}</span>
+                  <span>{checkingHealth ? "Memeriksa..." : "Cek status sistem"}</span>
                 </button>
               )}
             </div>
@@ -217,17 +217,17 @@ export function SystemAlertCard({
             <div className="rounded-2xl border border-white/80 bg-white/88 p-3 text-xs text-[#1E1510]">
               {!health.ok || !health.services ? (
                 <p className="font-semibold text-[#B42318]">
-                  Backend Offline: {health.error || "Tidak dapat menghubungi /api/health."}
+                  Server tidak terhubung: {health.error || "Tidak dapat menghubungi /api/health."}
                 </p>
               ) : (
                 <div className="space-y-1.5">
                   <p className="text-[11px] font-bold text-[#1E3A5F]">
-                    Hasil Diagnosa Sistem Langsung (/api/health):
+                    Hasil pemeriksaan sistem (/api/health):
                   </p>
                   <div className="grid gap-1.5 sm:grid-cols-2">
                     <div className="flex items-center gap-1.5">
                       <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#1F7A4C]" />
-                      <span>Backend & 3D Engine: Aktif</span>
+                      <span>Server dan mesin 3D: aktif</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       {health.services.gemini_vision.ready ? (
@@ -236,17 +236,17 @@ export function SystemAlertCard({
                         <AlertCircle className="h-3.5 w-3.5 shrink-0 text-[#B42318]" />
                       )}
                       <span>
-                        Gemini Vision:{" "}
-                        {health.services.gemini_vision.ready ? "Siap" : "API Key Kosong"}
+                        Analisis foto:{" "}
+                        {health.services.gemini_vision.ready ? "Siap" : "Kunci API kosong"}
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#1F7A4C]" />
                       <span>
-                        Neural Try-On:{" "}
+                        Try-on AI:{" "}
                         {health.services.neural_vton.hf_token_set
-                          ? "Siap (HF Token Aktif)"
-                          : "Siap (Mode Gratis ZeroGPU)"}
+                          ? "Siap (token HF aktif)"
+                          : "Siap (mode gratis)"}
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5">
@@ -257,7 +257,7 @@ export function SystemAlertCard({
                       )}
                       <span>
                         Bot Telegram:{" "}
-                        {health.services.telegram_bot.ready ? "Aktif" : "Mode Share Link"}
+                        {health.services.telegram_bot.ready ? "Aktif" : "Lewat tautan"}
                       </span>
                     </div>
                   </div>

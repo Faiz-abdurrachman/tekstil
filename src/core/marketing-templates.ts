@@ -23,7 +23,7 @@ const HASHTAGS =
 const SHOPEE_TITLE_MAX = 255;
 
 export function formatRupiah(n: number): string {
-  return `Rp ${n.toLocaleString("id-ID")}`;
+  return `Rp${n.toLocaleString("id-ID")}`;
 }
 
 export function motifDisplayName(fabric: FabricItem): string {
@@ -41,7 +41,7 @@ function dyeLabel(fabric: FabricItem): string {
 }
 
 function dims(fabric: FabricItem): string {
-  return `${fabric.length_cm} x ${fabric.width_cm} cm`;
+  return `${fabric.length_cm} × ${fabric.width_cm} cm`;
 }
 
 export function buildMarketingKit(fabric: FabricItem, appBaseUrl: string): MarketingKit {
@@ -54,7 +54,7 @@ export function buildMarketingKit(fabric: FabricItem, appBaseUrl: string): Marke
 
   const storyBody =
     fabric.story_id?.trim() ||
-    `Kain batik tulis tangan asli dari Giriloyo, Wukirsari, Bantul. Satu lembar satu motif, dibuat dengan canting oleh perajin desa.`;
+    `Kain batik tulis tangan asli dari Giriloyo, Wukirsari, Bantul. Satu lembar, satu motif, dibuat dengan canting oleh perajin desa.`;
 
   const ig_feed_story = [
     storyBody,
@@ -62,31 +62,31 @@ export function buildMarketingKit(fabric: FabricItem, appBaseUrl: string): Marke
     `${motif} · ${dimsLabel} · ${dye[0].toUpperCase()}${dye.slice(1)}`,
     `Harga ${price} (kain lembaran, siap dijahit atau dikoleksi).`,
     ``,
-    `Lihat jadinya sebagai kemeja/outer dalam 3D 360°, lalu cek kecukupan kain bersama penjahit desa:`,
+    `Lihat jadinya sebagai kemeja atau outer dalam 3D 360°, lalu cek kecukupan kain bersama penjahit desa:`,
     rekaUrl,
     ``,
-    `Pesan langsung via WhatsApp galeri. Satu lembar = satu karya, tidak diproduksi massal.`,
+    `Pesan langsung lewat WhatsApp galeri. Satu lembar, satu karya, tidak diproduksi massal.`,
     HASHTAGS,
   ].join("\n");
 
   const ig_feed_direct = [
-    `BATIK TULIS ASLI GIRILOYO — ${motif}`,
+    `Batik tulis asli Giriloyo — ${motif}`,
     `${dimsLabel} · ${dye[0].toUpperCase()}${dye.slice(1)} · ${price}`,
     ``,
     `Tulis tangan, bukan printing. Bisa langsung dijahit jadi kemeja, outer, atau tunik.`,
-    `Cek pratinjau baju 3D + kecukupan kain: ${rekaUrl}`,
+    `Cek pratinjau baju 3D dan kecukupan kain: ${rekaUrl}`,
     ``,
-    `Stok 1 lembar. Chat galeri untuk pesan.`,
+    `Stok satu lembar. Hubungi galeri untuk memesan.`,
     HASHTAGS,
   ].join("\n");
 
   const ig_story = [
     `${motif} — batik tulis asli Giriloyo`,
     `${dimsLabel} · ${price}`,
-    `Yuk lihat jadinya baju 3D 👉 ${rekaUrl}`,
+    `Yuk, lihat baju 3D-nya: ${rekaUrl}`,
   ].join("\n");
 
-  const wa_status = `${motif} (${dimsLabel}) ${price} — batik tulis asli Giriloyo. Lihat jadi baju 3D: ${rekaUrl}`;
+  const wa_status = `${motif} (${dimsLabel}) ${price} — batik tulis asli Giriloyo. Lihat baju 3D-nya: ${rekaUrl}`;
 
   const shopee_title = `${motif} - Batik Tulis Asli Giriloyo - Kain Lembaran ${dimsLabel} - ${dye[0].toUpperCase()}${dye.slice(1)} - Handmade Bantul`.slice(
     0,
@@ -107,15 +107,15 @@ export function buildMarketingKit(fabric: FabricItem, appBaseUrl: string): Marke
     `- Harga: ${price}`,
     `- Pewarna: ${dye}`,
     `- Proses: ditulis manual dengan canting oleh perajin desa`,
-    `- Kain lembaran (belum dijahit), 1 lembar = 1 motif unik`,
+    `- Kain lembaran (belum dijahit), satu lembar, satu motif unik`,
     ``,
     `Keunggulan batik tulis asli:`,
     `- Guratan canting tampak dari dua sisi kain (bolak-balik)`,
     `- Motif tidak berulang sempurna seperti batik printing pabrik`,
     `- Mendukung langsung perajin batik tulis perempuan Wukirsari`,
     ``,
-    `Cek pratinjau baju 3D & kecukupan kain sebelum memesan: ${rekaUrl}`,
-    `Butuh dibuatkan baju? Bisa dijahit oleh penjahit mitra desa. Detail kit: ${kitUrl}`,
+    `Cek pratinjau baju 3D dan kecukupan kain sebelum memesan: ${rekaUrl}`,
+    `Butuh dijahit? Penjahit mitra desa bisa mengerjakannya. Detail kit: ${kitUrl}`,
     ``,
     dyeNote,
     HASHTAGS,

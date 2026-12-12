@@ -39,7 +39,7 @@ export async function GET() {
   if (!geminiConfigured) {
     issues.push({
       code: "API_KEY_MISSING",
-      component: "Gemini AI Vision",
+      component: "Analisis foto Gemini",
       message_id: "GEMINI_API_KEY belum terisi di .env.local.",
       fix_hint: 'Ambil key gratis di aistudio.google.com/apikey lalu isi GEMINI_API_KEY="AIzaSy..." dan restart pnpm dev.',
     });
@@ -47,11 +47,11 @@ export async function GET() {
   if (!falKeySet && !hfTokenSet) {
     issues.push({
       code: "VTON_TOKEN_OPTIONAL",
-      component: "Neural Try-On",
+      component: "Try-on AI",
       message_id:
-        "FAL_KEY belum diisi — Try-On berjalan memakai server publik gratis (bisa kena antrean jika dipakai berulang).",
+        "FAL_KEY belum diisi. Try-on berjalan di server publik gratis dan bisa terkena antrean.",
       fix_hint:
-        'Disarankan untuk demo juri: isi FAL_KEY="..." dari fal.ai/dashboard/keys (FASHN v1.6, 5–12 dtk, 0 antrean) atau HF_TOKEN gratis di .env.local.',
+        'Untuk demo, isi FAL_KEY="..." dari fal.ai/dashboard/keys (FASHN v1.6, 5–12 dtk, tanpa antrean) atau HF_TOKEN gratis di .env.local.',
     });
   }
   if (!telegramConfigured || !telegramTailorChat) {

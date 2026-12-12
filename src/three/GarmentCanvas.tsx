@@ -165,10 +165,10 @@ export const GarmentCanvas = forwardRef<GarmentCanvasHandle, GarmentCanvasProps>
           className="h-44 w-44 rounded-xl border border-[#E3D8CA] object-cover shadow-sm"
         />
         <div className="max-w-xs space-y-1">
-          <p className="text-xs font-bold text-[#1E3A5F]">Mode Hemat Perangkat (WebGL 3D Nonaktif)</p>
+          <p className="text-xs font-bold text-[#1E3A5F]">Mode hemat perangkat</p>
           <p className="text-xs leading-relaxed text-[#5A4A3F]">
-            Browser tidak mengaktifkan akselerasi 3D. Anda tetap bisa memeriksa motif 2D tajam dan
-            menghitung kecukupan kain (0% WebGL) di halaman penjahit.
+            Browser tidak mengaktifkan tampilan 3D. Anda tetap bisa memeriksa motif dan menghitung
+            kebutuhan kain di halaman penjahit.
           </p>
         </div>
       </div>
