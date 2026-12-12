@@ -44,7 +44,7 @@ export const SLIDES: SlideMeta[] = [
     title: "Batik tulis 3 bulan. Ditemukan online, tapi sulit dibeli jarak jauh.",
     summary:
       "Kain tulis Giriloyo dijual Rp 800 rb sampai 2,5 jt. Saat kunjungan wisata (~45.000/th) melandai, penjualan online tersendat karena foto kain datar.",
-    beats: 2,
+    beats: 1,
     pins: {
       buyer: { label: "Pembeli ragu wujud baju", status: "Masalah utama", tone: "alert" },
       seller: { label: "1/35 pengurus pegang promosi", status: "Terbebani", tone: "alert" },
@@ -59,7 +59,7 @@ export const SLIDES: SlideMeta[] = [
     title: "Kebutuhannya nyata. Di galeri sudah ada pola kaca.",
     summary:
       "Temuan langsung Giriloyo 10 Des 2026: pola kaca fisik 1 model, baru 1 dari 35 pengurus pegang konten harian, ongkos jahit desa Rp 250 rb vs Rp 500-700 rb kota, dan 315 UMKM vs 25 penjahit (GSDI).",
-    beats: 2,
+    beats: 1,
     pins: {
       buyer: { label: "Pembeli ragu wujud baju", status: "Pola kaca baru offline", tone: "alert" },
       seller: { label: "1/35 pengurus pegang promosi", status: "Terkonfirmasi", tone: "alert" },
@@ -74,7 +74,7 @@ export const SLIDES: SlideMeta[] = [
     title: "Bot membantu penjual promosi. 3D membantu pembeli yakin.",
     summary:
       "Satu alur lurus dari 1 foto kain di Bot Telegram menjadi materi jualan multi-platform, tautan/QR baju 3D 360 derajat (0% AI), hingga cek jahit WA ke penjahit desa.",
-    beats: 4,
+    beats: 1,
     pins: {
       buyer: { label: "Pembeli ragu wujud baju", status: "Dijawab 3D 360°", tone: "solved" },
       seller: { label: "1/35 pengurus pegang promosi", status: "Dijawab Bot Telegram", tone: "solved" },
@@ -104,7 +104,7 @@ export const SLIDES: SlideMeta[] = [
     title: "AI hanya di bagian yang tepat. Biayanya terukur sejak hari pertama.",
     summary:
       "Pemisahan tegas 0% AI (3D & rumus potong = Rp 0/scan) vs AI terkendali (Rp 2.604 per kain baru, Rp 0 saat ganti promo via cache), Golden Eval 20/20, dan 93/93 unit test.",
-    beats: 2,
+    beats: 1,
     pins: {
       buyer: { label: "Pembeli ragu wujud baju", status: "Rp 0 / scan 3D", tone: "measured" },
       seller: { label: "1/35 pengurus pegang promosi", status: "Rp 2.604 / kain baru", tone: "measured" },
@@ -119,7 +119,7 @@ export const SLIDES: SlideMeta[] = [
     title: "Dimulai dari 1-2 kain ber-QR di Galeri Giriloyo.",
     summary:
       "Rencana lanjut 3 tahap: Pilot 14 hari berbekal izin tatap muka 1-2 kain ber-QR, Bulan 2 operasional stok live & web desa, Bulan 3+ mandiri via Paguyuban/BUMDes & replikasi desa GSDI.",
-    beats: 3,
+    beats: 1,
     pins: {
       buyer: { label: "Pembeli ragu wujud baju", status: "Uji QR di Galeri", tone: "pilot" },
       seller: { label: "1/35 pengurus pegang promosi", status: "Pilot 14 Hari", tone: "pilot" },

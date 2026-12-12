@@ -67,7 +67,8 @@ const DOCK_ICONS: Record<DemoRouteId, React.ComponentType<{ className?: string }
 };
 
 const STAGE_STYLE = {
-  "--phone-w": "clamp(320px, calc((100dvh - 145px) * 0.462), 390px)",
+  "--phone-w": "clamp(360px, 31vw, 390px)",
+  "--phone-h": "min(calc(clamp(360px, 31vw, 390px) / 0.48), calc(100dvh - 134px))",
 } as React.CSSProperties;
 
 function StageDecor({ variant, step }: { variant: DemoStageVariant; step: string }) {
@@ -294,8 +295,17 @@ export function DemoViewportShell({ children }: { children: React.ReactNode }) {
       if (!isSafeInternalRoute(href)) return;
       if (href === syncedPath && !iframeLoading) return;
       setSyncedPath(href);
-      setIframeSrc(href);
       setIframeLoading(true);
+      try {
+        const win = iframeRef.current?.contentWindow;
+        if (win) {
+          win.location.assign(href);
+          return;
+        }
+      } catch {
+        // Fallback to React src prop update
+      }
+      setIframeSrc(href);
     },
     [syncedPath, iframeLoading]
   );
@@ -317,7 +327,7 @@ export function DemoViewportShell({ children }: { children: React.ReactNode }) {
     <DemoViewportContext.Provider value={contextValue}>
       {isMobileStageActive ? (
         <div
-          className={`relative flex min-h-[100dvh] w-full flex-col overflow-x-hidden ${STAGE_BACKGROUND[stageVariant]}`}
+          className={`relative flex h-[100dvh] w-full flex-col overflow-hidden ${STAGE_BACKGROUND[stageVariant]}`}
           style={STAGE_STYLE}
           data-demo-stage="mobile"
           data-stage-variant={stageVariant}
@@ -325,7 +335,7 @@ export function DemoViewportShell({ children }: { children: React.ReactNode }) {
           <StageDecor variant={stageVariant} step={routeMeta.step} />
 
           {/* Context header above the device */}
-          <header className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 pt-4 pb-2 sm:px-6">
+          <header className="relative z-10 mx-auto flex w-full max-w-5xl shrink-0 items-center justify-between gap-3 px-4 pt-2.5 pb-1 sm:px-6">
             <div className="flex min-w-0 items-center gap-2.5">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#C5A059]/45 bg-[#FFFDF9]">
                 <img
@@ -363,7 +373,7 @@ export function DemoViewportShell({ children }: { children: React.ReactNode }) {
           </header>
 
           {/* Centered smartphone showing the real, interactive site */}
-          <main className="relative z-10 flex w-full flex-1 items-start justify-center px-3 pb-2">
+          <main className="relative z-10 flex min-h-0 w-full flex-1 items-center justify-center px-3 py-1">
             <DemoPhoneFrame>
               <iframe
                 ref={iframeRef}
@@ -385,7 +395,7 @@ export function DemoViewportShell({ children }: { children: React.ReactNode }) {
           </main>
 
           {/* Bottom navigation dock driving the live iframe */}
-          <div className="relative z-10 flex w-full justify-center px-3 pb-2">
+          <div className="relative z-10 flex w-full shrink-0 justify-center px-3 pt-1 pb-2.5">
             <nav
               aria-label="Navigasi demo SANGGIT"
               className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#C5A059]/35 bg-[#FFFDF9]/88 p-1 shadow-[0_10px_28px_-16px_rgba(29,22,18,0.3)] backdrop-blur-md"

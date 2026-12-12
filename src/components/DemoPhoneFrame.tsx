@@ -16,8 +16,11 @@ export function DemoPhoneFrame({ children }: DemoPhoneFrameProps) {
   return (
     <div
       data-testid="demo-phone-frame"
-      className="relative shrink-0 rounded-[3.4rem] bg-gradient-to-b from-[#3B2F27] via-[#1D1612] to-[#120D0A] p-[9px] shadow-[0_42px_90px_-34px_rgba(29,22,18,0.55),0_0_0_1px_rgba(197,160,89,0.45)]"
-      style={{ width: "calc(var(--phone-w) + 18px)" }}
+      className="relative shrink-0 bg-gradient-to-b from-[#3B2F27] via-[#1D1612] to-[#120D0A] p-[9px] shadow-[0_42px_90px_-34px_rgba(29,22,18,0.55),0_0_0_1px_rgba(197,160,89,0.45)]"
+      style={{
+        width: "calc(var(--phone-w) + 18px)",
+        borderRadius: "calc(var(--phone-w) * 0.14)",
+      }}
     >
       {/* Matte side hardware */}
       <span
@@ -34,17 +37,20 @@ export function DemoPhoneFrame({ children }: DemoPhoneFrameProps) {
       />
 
       <div
-        className="relative overflow-hidden rounded-[2.85rem] bg-[#FAF6F0]"
-        style={{ height: "calc(var(--phone-w) / 0.462)" }}
+        className="relative overflow-hidden bg-[#FAF6F0]"
+        style={{
+          height: "var(--phone-h, calc(var(--phone-w) / 0.462))",
+          borderRadius: "calc(var(--phone-w) * 0.115)",
+        }}
       >
         <div className="flex h-full flex-col">
           {/* Device safe area: keeps the Dynamic Island clear of the app header */}
           <div
             data-testid="demo-phone-statusbar"
             className="relative shrink-0 overflow-hidden bg-[#FCF9F4]"
-            style={{ height: "calc(var(--phone-w) * 0.118)" }}
+            style={{ height: "calc(var(--phone-w) * 0.112)" }}
           >
-            <div className="flex h-full items-center justify-between px-[6.5%] text-[#1D1612]">
+            <div className="flex h-full items-center justify-between px-[8.5%] text-[#1D1612]">
               <span
                 className="font-mono-num leading-none font-semibold"
                 style={{ fontSize: "calc(var(--phone-w) * 0.032)" }}
@@ -80,9 +86,9 @@ export function DemoPhoneFrame({ children }: DemoPhoneFrameProps) {
               aria-hidden="true"
               className="pointer-events-none absolute left-1/2 z-20 -translate-x-1/2 rounded-full bg-[#0B0907] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
               style={{
-                top: "calc(var(--phone-w) * 0.026)",
+                top: "calc(var(--phone-w) * 0.022)",
                 width: "28%",
-                height: "calc(var(--phone-w) * 0.074)",
+                height: "calc(var(--phone-w) * 0.068)",
               }}
             />
           </div>
@@ -94,7 +100,8 @@ export function DemoPhoneFrame({ children }: DemoPhoneFrameProps) {
         {/* Inner glass hairline */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 rounded-[2.85rem] ring-1 ring-white/10 ring-inset"
+          className="pointer-events-none absolute inset-0 z-10 ring-1 ring-white/10 ring-inset"
+          style={{ borderRadius: "calc(var(--phone-w) * 0.115)" }}
         />
       </div>
     </div>

@@ -84,7 +84,7 @@ export function ProblemPinBar({
 }) {
   return (
     <div
-      className={`mx-auto mt-2 hidden max-w-[1200px] items-center justify-center gap-2.5 transition-opacity duration-300 sm:flex ${
+      className={`mx-auto mt-1.5 hidden max-w-[1200px] items-center justify-center gap-2.5 transition-opacity duration-300 sm:flex ${
         dimmed ? "opacity-55" : "opacity-100"
       }`}
     >

@@ -306,12 +306,12 @@ export function PresentasiClient() {
       />
 
       {/* Clean Public Keynote Top Chrome + Persistent Problem-Pin Thread */}
-      <header className="relative z-20 shrink-0 px-4 pt-3 pb-1 sm:px-6 sm:pt-3.5 lg:px-10">
+      <header className="relative z-20 shrink-0 px-4 pt-2.5 pb-0.5 sm:px-6 lg:px-10">
         <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => goToSlide(0)}
-            className="inline-flex cursor-pointer items-center gap-2 py-1 text-[#142235] transition-colors hover:text-[#8B5A2B]"
+            className="inline-flex cursor-pointer items-center gap-2 py-0.5 text-[#142235] transition-colors hover:text-[#8B5A2B]"
           >
             <img
               src="/brand/sanggit-mark.png"
@@ -335,18 +335,15 @@ export function PresentasiClient() {
           </Link>
         </div>
 
-        <ProblemPinBar
-          pins={currentSlide.pins}
-          dimmed={slideState.index === 0 && slideState.beat === 0}
-        />
+        <ProblemPinBar pins={currentSlide.pins} dimmed={false} />
       </header>
 
       {/* Main Vertically Centered Stage (mobile-scrollable with bottom dock clearance) */}
       <main
         ref={stageScrollRef}
-        className="glass-scroll relative z-10 flex flex-1 flex-col overflow-x-hidden overflow-y-auto px-4 pt-1 pb-22 sm:px-6 sm:pb-24 lg:px-10"
+        className="glass-scroll relative z-10 flex flex-1 flex-col overflow-x-hidden overflow-y-auto px-4 pt-0.5 pb-17 sm:px-6 sm:pb-18 lg:px-10"
       >
-        <div className="mx-auto my-auto w-full max-w-[1200px] py-1.5 sm:py-2.5">
+        <div className="mx-auto my-auto w-full max-w-[1200px] py-1">
           <AnimatePresence mode="wait" custom={slideState.direction} initial={false}>
             <motion.section
               key={currentSlide.id}
