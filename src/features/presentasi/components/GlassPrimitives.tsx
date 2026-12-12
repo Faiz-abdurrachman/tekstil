@@ -192,9 +192,6 @@ export function StoryActIndicator({
 interface FloatingDockProps {
   slides: SlideMeta[];
   currentIndex: number;
-  beat: number;
-  totalBeats: number;
-  onSelectBeat: (beat: number) => void;
   onPrev: () => void;
   onNext: () => void;
   onGoTo: (index: number) => void;
@@ -206,9 +203,6 @@ interface FloatingDockProps {
 export function FloatingDock({
   slides,
   currentIndex,
-  beat,
-  totalBeats,
-  onSelectBeat,
   onPrev,
   onNext,
   onGoTo,
@@ -248,19 +242,17 @@ export function FloatingDock({
 
   const progressPct = ((currentIndex + 1) / total) * 100;
   const hoveredSlide = hoverIndex !== null ? slides[hoverIndex] : null;
-  const isAtStart = currentIndex === 0 && beat === 0;
-  const isAtEnd = currentIndex === total - 1 && beat >= totalBeats - 1;
 
   return (
-    <div className="fixed bottom-3 left-1/2 z-30 w-[calc(100%-24px)] max-w-[610px] -translate-x-1/2 sm:bottom-5">
+    <div className="fixed bottom-3 left-1/2 z-30 w-[calc(100%-24px)] max-w-[580px] -translate-x-1/2 sm:bottom-5">
       <div className="glacial-glass-elevated flex items-center gap-2 rounded-full px-2.5 py-1.5 sm:gap-3 sm:px-3.5 sm:py-2">
         <motion.button
           type="button"
           whileTap={{ scale: 0.94 }}
           transition={SNAPPY_SPRING}
           onClick={onPrev}
-          disabled={isAtStart}
-          aria-label="Langkah atau slide sebelumnya"
+          disabled={currentIndex === 0}
+          aria-label="Slide sebelumnya"
           className="glacial-pill glass-interactive flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#0F172A] disabled:opacity-40 sm:h-9 sm:w-9"
         >
           <ChevronLeft className="h-4 w-4" strokeWidth={1.75} />
@@ -272,26 +264,6 @@ export function FloatingDock({
         >
           {String(currentIndex + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
         </span>
-
-        {totalBeats > 1 && (
-          <div className="hidden items-center gap-1 sm:flex" aria-label="Tahap di slide ini">
-            {Array.from({ length: totalBeats }).map((_, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => onSelectBeat(idx)}
-                aria-label={`Tahap ${idx + 1} dari ${totalBeats}`}
-                className={`h-1.5 cursor-pointer rounded-full transition-all ${
-                  idx === beat
-                    ? "w-4 bg-[#8B5A2B]"
-                    : idx < beat
-                      ? "w-1.5 bg-[#8B5A2B]/55"
-                      : "w-1.5 bg-[#DFD2BE] hover:bg-[#8B5A2B]/40"
-                }`}
-              />
-            ))}
-          </div>
-        )}
 
         <div
           ref={barRef}
@@ -331,8 +303,8 @@ export function FloatingDock({
           whileTap={{ scale: 0.94 }}
           transition={SNAPPY_SPRING}
           onClick={onNext}
-          disabled={isAtEnd}
-          aria-label="Langkah atau slide berikutnya"
+          disabled={currentIndex === total - 1}
+          aria-label="Slide berikutnya"
           className="glacial-pill glass-interactive flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#0F172A] disabled:opacity-40 sm:h-9 sm:w-9"
         >
           <ChevronRight className="h-4 w-4" strokeWidth={1.75} />

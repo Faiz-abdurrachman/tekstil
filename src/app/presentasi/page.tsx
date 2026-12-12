@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { PresentasiClient } from "@/features/presentasi/PresentasiClient";
 
 export const metadata: Metadata = {
-  title: "Presentasi SANGGIT (6 Slide + Lampiran Sumber Data) | Gotong Royong Desa Berdaya 2026",
+  title: "Presentasi SANGGIT (7 Slide + Lampiran Sumber Data) | Gotong Royong Desa Berdaya 2026",
   description:
-    "Deck presentasi interaktif SANGGIT untuk Kampung Batik Giriloyo, Wukirsari: masalah, data lapangan, solusi, demo live 3D & Telegram, biaya, kelanjutan, dan lampiran Q&A.",
+    "Deck presentasi minimalis SANGGIT untuk Kampung Batik Giriloyo, Wukirsari (7 slide utama dan Slide 8 lampiran sumber data beserta tautan langsung).",
 };
 
 export default function PresentasiPage() {
