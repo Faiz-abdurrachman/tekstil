@@ -32,9 +32,9 @@ const ACT_GLOWS = [
 ] as const;
 
 function getActIndex(slideIndex: number): number {
-  if (slideIndex <= 2) return 0;
-  if (slideIndex <= 4) return 1;
-  if (slideIndex <= 6) return 2;
+  if (slideIndex <= 1) return 0;
+  if (slideIndex <= 3) return 1;
+  if (slideIndex <= 5) return 2;
   return 3;
 }
 

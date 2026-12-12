@@ -184,9 +184,36 @@
   animation: causticDriftB 28s ease-in-out infinite;
 }
 
+@keyframes harnessDashFlow {
+  from { stroke-dashoffset: 36; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes harnessHighlightPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(139, 90, 43, 0.34), inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(139, 90, 43, 0), inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+  }
+}
+
+.harness-flow-dash {
+  stroke-dasharray: 6 6;
+  animation: harnessDashFlow 1.8s linear infinite;
+}
+
+.harness-hl {
+  border: 2px solid #8b5a2b;
+  background: rgba(139, 90, 43, 0.12);
+  animation: harnessHighlightPulse 2.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-caustic-a,
-  .animate-caustic-b {
+  .animate-caustic-b,
+  .harness-flow-dash,
+  .harness-hl {
     animation: none !important;
   }
 }
