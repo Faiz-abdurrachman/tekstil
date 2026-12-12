@@ -245,7 +245,7 @@ export function Slide2BuyerProblem() {
                   initial={reduced ? { scale: 1 } : { scale: 1.09, y: -6 }}
                   animate={{ scale: 1, y: 0 }}
                   transition={{ duration: 0.85, delay: 0.14, ease: EXPO_OUT }}
-                  className="h-full w-full object-cover object-left"
+                  className="h-full w-full object-cover object-[center_36%]"
                 />
                 <div
                   aria-hidden="true"
