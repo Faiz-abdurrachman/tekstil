@@ -33,18 +33,18 @@ export function formatTailorWaMessage(payload: WaOrderPayload): {
   const scalePct = `${Math.round(reka.uv_scale * 100)}%`;
 
   const sanggitTextId = reka.sanggit_enabled
-    ? "Ya — Pola Sanggit (simetri kancing depan)"
-    : "Tidak — Potong standar";
+    ? "Ya, pola sanggit (simetri kancing depan)"
+    : "Tidak, potong standar";
   const comboTextId = reka.combo_solid_enabled
-    ? `Ya — Kombinasi kain polos (${reka.combo_color_hex})`
-    : "Tidak — Full kain batik";
+    ? `Ya, kombinasi kain polos (${reka.combo_color_hex})`
+    : "Tidak, kain batik penuh";
 
   const statusEmoji =
     cutting.status === "cukup"
       ? "CUKUP AMAN"
       : cutting.status === "pas"
-      ? "PAS / PERLU CEK PENJAHIT"
-      : "PERLU PENYESUAIAN / 2 LEMBAR";
+      ? "Pas, perlu dicek penjahit"
+      : "Perlu penyesuaian atau dua lembar";
 
   let message = "";
 
@@ -60,32 +60,32 @@ export function formatTailorWaMessage(payload: WaOrderPayload): {
       `Sugeng rawuh Bapak/Ibu ${tailor.display_name} lan Pengurus Galeri ${fabric.group_name} (${fabric.dusun}).`,
       ``,
       `Kula badhe konsultasi pesen kain saha jahit lumantar SANGGIT:`,
-      `- Kode Pesanan: ${order_code}`,
+      `- Kode pesanan: ${order_code}`,
       `- Kain: ${fabric.motif_name} (${fabric.code})`,
-      `- Ukuran Kain: ${fabric.length_cm} x ${fabric.width_cm} cm (Pewarna ${fabric.dye_type})`,
-      `- Model Baju: ${modelName} (${fitLabel})`,
-      `- Ukuran Badan: ${size_label}`,
-      `- Pola Sanggit: ${sanggitJv}`,
-      `- Kombinasi Polos: ${comboJv}`,
-      `- Posisi Motif 3D: Geser X ${offsetX}, Y ${offsetY}, Skala ${scalePct}`,
-      `- Status Kain: ${statusEmoji} (Butuh ${cutting.required_cm} cm / Kain ${cutting.available_cm} cm)`,
+      `- Ukuran kain: ${fabric.length_cm} × ${fabric.width_cm} cm (Pewarna ${fabric.dye_type})`,
+      `- Model baju: ${modelName} (${fitLabel})`,
+      `- Ukuran badan: ${size_label}`,
+      `- Pola sanggit: ${sanggitJv}`,
+      `- Kombinasi polos: ${comboJv}`,
+      `- Posisi motif 3D: Geser X ${offsetX}, Y ${offsetY}, Skala ${scalePct}`,
+      `- Status kain: ${statusEmoji} (Butuh ${cutting.required_cm} cm / Kain ${cutting.available_cm} cm)`,
       ``,
       `Menapa kain punika tasih sumadya lan saged dipunjahitaken? Matur nuwun sanget.`,
     ].join("\n");
   } else {
     message = [
-      `Halo Bapak/Ibu ${tailor.display_name} & Pengurus Galeri ${fabric.group_name} (${fabric.dusun}).`,
+      `Halo Bapak/Ibu ${tailor.display_name} dan Pengurus Galeri ${fabric.group_name} (${fabric.dusun}).`,
       ``,
       `Saya tertarik memesan kain batik tulis sekaligus konsultasi jahit melalui SANGGIT:`,
-      `- Kode Pesanan: ${order_code}`,
+      `- Kode pesanan: ${order_code}`,
       `- Kain: ${fabric.motif_name} (${fabric.code})`,
-      `- Ukuran Kain: ${fabric.length_cm} x ${fabric.width_cm} cm (Pewarna ${fabric.dye_type})`,
-      `- Model Baju: ${modelName} (${fitLabel})`,
-      `- Ukuran Badan: ${size_label}`,
-      `- Pola Sanggit: ${sanggitTextId}`,
-      `- Kombinasi Polos: ${comboTextId}`,
-      `- Posisi Motif 3D: Geser X ${offsetX}, Y ${offsetY}, Skala ${scalePct}`,
-      `- Status Kain: ${statusEmoji} (Butuh ${cutting.required_cm} cm / Kain ${cutting.available_cm} cm)`,
+      `- Ukuran kain: ${fabric.length_cm} × ${fabric.width_cm} cm (Pewarna ${fabric.dye_type})`,
+      `- Model baju: ${modelName} (${fitLabel})`,
+      `- Ukuran badan: ${size_label}`,
+      `- Pola sanggit: ${sanggitTextId}`,
+      `- Kombinasi polos: ${comboTextId}`,
+      `- Posisi motif 3D: Geser X ${offsetX}, Y ${offsetY}, Skala ${scalePct}`,
+      `- Status kain: ${statusEmoji} (Butuh ${cutting.required_cm} cm / Kain ${cutting.available_cm} cm)`,
       ``,
       `Apakah kain ini masih tersedia dan bisa sekalian dijahitkan di Wukirsari? Terima kasih.`,
     ].join("\n");

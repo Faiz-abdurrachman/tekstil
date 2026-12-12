@@ -48,7 +48,7 @@ export function TopNav() {
       const res = await fetch("/api/health", { cache: "no-store" });
       if (!res.ok) {
         setHealth(null);
-        setOfflineError(`Server backend merespons HTTP ${res.status}.`);
+        setOfflineError(`Server merespons HTTP ${res.status}.`);
       } else {
         setHealth(await res.json());
       }
@@ -101,7 +101,7 @@ export function TopNav() {
                 aria-hidden="true"
               />
               <span className="hidden text-[10px] font-semibold tracking-[0.18em] uppercase text-[#5C4E44] sm:block">
-                Atelier Batik Tulis Giriloyo
+                Batik tulis Giriloyo
               </span>
             </div>
           </Link>
@@ -115,12 +115,12 @@ export function TopNav() {
                   fetchHealth();
                 }}
                 title="Ada kendala koneksi sistem"
-                aria-label={isBackendDown ? "Status Offline" : "Cek API"}
+                aria-label={isBackendDown ? "Status offline" : "Cek sistem"}
                 className="jelly-btn-glass jelly-interactive inline-flex h-8 w-8 shrink-0 items-center justify-center gap-1.5 rounded-full text-xs font-semibold text-[#A9281D] sm:h-9 sm:w-auto sm:px-3"
               >
                 <span className="h-2 w-2 shrink-0 rounded-full bg-[#A9281D]" />
                 <span className="hidden sm:inline">
-                  {isBackendDown ? "Offline" : "Cek API"}
+                  {isBackendDown ? "Offline" : "Cek sistem"}
                 </span>
               </button>
             )}
@@ -159,11 +159,11 @@ export function TopNav() {
                 type="button"
                 onClick={openMobileMode}
                 data-testid="switch-to-mobile-btn"
-                title="Pindah ke tampilan Mobile Portrait"
+                title="Pindah ke tampilan HP"
                 className="ml-1 hidden h-8 items-center gap-1.5 rounded-full border border-[#C5A059]/45 bg-[#FFFDF9] px-3 text-[11.5px] font-semibold text-[#1D1612] transition-colors hover:border-[#8B4A1E] hover:text-[#1B3654] md:inline-flex"
               >
                 <Smartphone className="h-3.5 w-3.5 text-[#8B4A1E]" />
-                <span>Mode HP</span>
+                <span>Tampilan HP</span>
               </button>
             )}
           </nav>
@@ -173,7 +173,7 @@ export function TopNav() {
       <LiquidModal
         open={statusModalOpen}
         onClose={() => setStatusModalOpen(false)}
-        ariaLabel="Diagnostik Status Sistem SANGGIT"
+        ariaLabel="Status sistem SANGGIT"
         maxWidthClass="max-w-md"
       >
         <div className="space-y-4 p-5 sm:p-6">
@@ -181,14 +181,14 @@ export function TopNav() {
             <div className="flex items-center gap-2">
               <Activity className="h-4.5 w-4.5 text-[#1B3654]" />
               <h2 className="font-editorial text-xl font-semibold text-[#1D1612]">
-                Status Sistem SANGGIT
+                Status sistem SANGGIT
               </h2>
             </div>
             <button
               type="button"
               onClick={() => setStatusModalOpen(false)}
               className="jelly-btn-glass inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#5C4E44]"
-              aria-label="Tutup diagnostik"
+              aria-label="Tutup status"
             >
               <X className="h-4 w-4" />
             </button>
@@ -196,27 +196,27 @@ export function TopNav() {
 
           {offlineError ? (
             <div className="rounded-2xl border border-[#A9281D]/35 bg-[#FEF3F2] p-3.5 text-xs text-[#7A271A]">
-              <p className="font-bold">Koneksi Server Terputus</p>
+              <p className="font-bold">Koneksi server terputus</p>
               <p className="mt-1 leading-relaxed">{offlineError}</p>
             </div>
           ) : health?.services ? (
             <div className="space-y-2.5 text-xs">
               <div className="liquid-subcard flex items-center justify-between p-3">
-                <span className="font-semibold text-[#1D1612]">Cloud &amp; QR Lintas HP</span>
+                <span className="font-semibold text-[#1D1612]">Penyimpanan dan QR lintas HP</span>
                 <span className="inline-flex items-center gap-1 font-semibold text-[#1E6B47]">
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  {health.blob_storage_ready ? "Vercel Blob Aktif" : "Lokal"}
+                  {health.blob_storage_ready ? "Aktif" : "Lokal"}
                 </span>
               </div>
               <div className="liquid-subcard flex items-center justify-between p-3">
-                <span className="font-semibold text-[#1D1612]">Gemini Vision (Analisis Foto)</span>
+                <span className="font-semibold text-[#1D1612]">Analisis foto (Gemini)</span>
                 {health.services.gemini_vision.ready ? (
                   <span className="inline-flex items-center gap-1 font-semibold text-[#1E6B47]">
                     <CheckCircle2 className="h-3.5 w-3.5" /> Siap
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 font-semibold text-[#A9281D]">
-                    <AlertCircle className="h-3.5 w-3.5" /> API Key Kosong
+                    <AlertCircle className="h-3.5 w-3.5" /> Kunci API kosong
                   </span>
                 )}
               </div>
@@ -228,14 +228,14 @@ export function TopNav() {
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 font-semibold text-[#A6600E]">
-                    <AlertTriangle className="h-3.5 w-3.5" /> Share Link
+                    <AlertTriangle className="h-3.5 w-3.5" /> Lewat tautan
                   </span>
                 )}
               </div>
             </div>
           ) : (
             <div className="flex items-center justify-center py-6 text-xs text-[#5C4E44]">
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Mengecek status sistem...
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Memeriksa status sistem...
             </div>
           )}
 
@@ -251,7 +251,7 @@ export function TopNav() {
               ) : (
                 <RefreshCw className="h-3.5 w-3.5" />
               )}
-              <span>Cek Ulang</span>
+              <span>Periksa ulang</span>
             </button>
           </div>
         </div>

@@ -348,7 +348,7 @@ async function runVisionPoseFitting(
           warning_code: warningCode ?? "VTON_GPU_BUSY",
           warning_detail: warningDetail,
           transparency_badge:
-            "Mode Cadangan Overlay 3D (Server GPU Neural VTON sedang padat): Menampilkan proyeksi cepat baju 3D bermotif 100% kain asli. Klik 'Coba Engine VTON Lain' untuk hasil fotorealistik penuh.",
+            "Mode cadangan 3D: server try-on sedang padat, jadi SANGGIT menampilkan proyeksi cepat baju bermotif kain asli. Tekan Coba mesin lain untuk hasil yang lebih fotorealistik.",
         };
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
@@ -453,7 +453,7 @@ export async function runEphemeralTryOn(input: TryOnInput): Promise<TryOnResult>
         fit_note_id: stylistAdvice.fit_note_id,
         ephemeral_notice,
         transparency_badge:
-          "Neural Virtual Try-On Fotorealistik: Baju lama diganti penuh mengikuti bentuk bahu, lengan & cahaya foto Anda dari pola 3D kain batik asli (cek detail canting mikro di tab 3D 360°).",
+          "Hasil try-on fotorealistik: bentuk bahu, lengan, dan cahaya mengikuti foto Anda. Untuk detail canting, buka tab Baju 3D 360°.",
       };
     }
 

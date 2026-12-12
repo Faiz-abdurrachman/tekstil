@@ -9,11 +9,7 @@ import { listAllFabrics } from "@/lib/storage";
 export const dynamic = "force-dynamic";
 
 function formatRupiah(n: number): string {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
-  }).format(n);
+  return `Rp${n.toLocaleString("id-ID")}`;
 }
 
 export default async function HomePage() {
@@ -32,47 +28,47 @@ export default async function HomePage() {
           <div className="liquid-subcard flex items-center gap-3.5 px-4 py-3.5">
             <span className="font-editorial text-2xl font-bold text-[#8B4A1E]">01</span>
             <div className="min-w-0">
-              <p className="text-xs font-bold text-[#1D1612]">Foto Kain 10 Detik</p>
+              <p className="text-xs font-bold text-[#1D1612]">Foto kain dalam 10 detik</p>
               <p className="text-[11.5px] text-[#5C4E44]">
-                Unggah dari HP atau Telegram, langsung terbit QR &amp; Kit Jualan.
+                Unggah dari HP atau Telegram, lalu periksa sebelum terbit.
               </p>
             </div>
           </div>
           <div className="liquid-subcard flex items-center gap-3.5 px-4 py-3.5">
             <span className="font-editorial text-2xl font-bold text-[#1B3654]">02</span>
             <div className="min-w-0">
-              <p className="text-xs font-bold text-[#1D1612]">Putar 3D &amp; Try-On Badan</p>
+              <p className="text-xs font-bold text-[#1D1612]">Lihat 3D dan try-on</p>
               <p className="text-[11.5px] text-[#5C4E44]">
-                Pembeli melihat motif asli di 4 model baju tanpa install aplikasi.
+                Pembeli melihat motif asli di empat model baju tanpa memasang aplikasi.
               </p>
             </div>
           </div>
           <div className="liquid-subcard flex items-center gap-3.5 px-4 py-3.5">
             <span className="font-editorial text-2xl font-bold text-[#1E6B47]">03</span>
             <div className="min-w-0">
-              <p className="text-xs font-bold text-[#1D1612]">Pola Pasti &amp; WA Penjahit</p>
+              <p className="text-xs font-bold text-[#1D1612]">Pastikan kain cukup</p>
               <p className="text-[11.5px] text-[#5C4E44]">
-                Rumus 0% AI cek cukup hingga XXL lalu kirim pola WA Jawa Krama.
+                Hitungan tanpa AI memastikan kain cukup hingga XXL, lalu menyiapkan pesan WhatsApp untuk penjahit desa.
               </p>
             </div>
           </div>
         </section>
 
-        <NitikDivider label="Koleksi Kain Giriloyo · Provenance" />
+        <NitikDivider label="Koleksi kain Giriloyo" />
 
         {/* Museum-Grade Batik Tulis Gallery */}
         <section>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 className="font-editorial text-3xl font-semibold text-[#1D1612] sm:text-4xl">
-                Pilih Kain <em className="font-medium italic text-[#8B4A1E]">untuk Dicoba</em>
+                Pilih kain <em className="font-medium italic text-[#8B4A1E]">untuk dicoba</em>
               </h2>
               <p className="mt-1 text-xs text-[#5C4E44] sm:text-sm">
-                Ketuk salah satu kain untuk masuk ke Studio 3D 360°, Try-On badan, atau unduh Kit Jualan.
+                Pilih kain untuk melihat baju 3D, mencoba try-on, atau membuka kit jualan.
               </p>
             </div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C5A059]/45 bg-[#FFFDF9]/80 px-4 py-1.5 text-xs font-medium text-[#5C4E44]">
-              Penjual menambah kain lewat Bot Telegram
+              Penjual menambah kain lewat bot Telegram
             </span>
           </div>
 
@@ -111,7 +107,7 @@ export default async function HomePage() {
                     <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-[#C5A059]/28 pt-3.5">
                       <div>
                         <span className="block text-[10px] font-medium text-[#847467]">
-                          Harga Lembaran
+                          Harga kain
                         </span>
                         <span className="font-mono-num text-sm font-bold text-[#1D1612]">
                           {formatRupiah(fabric.price_idr)}
@@ -121,17 +117,17 @@ export default async function HomePage() {
                       <div className="flex items-center gap-1.5">
                         <Link
                           href={`/pasar/${fabric.id}`}
-                          title="Buka Kit Jualan (Poster & Caption)"
+                          title="Buka kit jualan (kartu dan caption)"
                           className="jelly-btn-glass jelly-interactive inline-flex h-9 items-center gap-1 rounded-full px-3 text-[11px] font-semibold text-[#5C4E44] hover:text-[#1D1612]"
                         >
                           <Sparkles className="h-3 w-3 text-[#8B4A1E]" />
-                          <span>Kit</span>
+                          <span>Kit jualan</span>
                         </Link>
                         <Link
                           href={`/reka/${fabric.id}`}
                           className="jelly-btn-primary jelly-interactive inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-xs font-semibold"
                         >
-                          <span>Reka 3D</span>
+                          <span>Lihat 3D</span>
                           <ArrowRight className="h-3.5 w-3.5" />
                         </Link>
                       </div>
@@ -147,17 +143,17 @@ export default async function HomePage() {
         <footer className="liquid-subcard flex flex-col gap-3 px-5 py-4 text-xs text-[#5C4E44] sm:flex-row sm:items-center sm:justify-between">
           <p className="leading-relaxed">
             <strong className="font-semibold text-[#1D1612]">
-              SANGGIT · Kalurahan Wukirsari
+              SANGGIT, Kalurahan Wukirsari.
             </strong>{" "}
-            (315 usaha batik · 25 penjahit lokal · data GSDI{" "}
-            <span className="font-mono-num">3402090008</span>, tanpa data pribadi warga).
+            315 usaha batik dan 25 penjahit lokal. Data GSDI{" "}
+            <span className="font-mono-num">3402090008</span>, tanpa data pribadi warga.
           </p>
           <Link
             href="/studi-kasus"
             className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-[#1B3654] transition-colors hover:text-[#8B4A1E]"
           >
             <BookOpen className="h-3.5 w-3.5" />
-            <span>Studi Kasus &amp; Peta Lapangan</span>
+            <span>Studi kasus dan peta lapangan</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </footer>

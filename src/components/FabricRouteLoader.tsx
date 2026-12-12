@@ -59,7 +59,7 @@ export function FabricRouteLoader({
       <div className="min-h-screen">
         <TopNav />
         <div className="mx-auto max-w-xl px-4 py-16 text-center text-sm text-[#635449]">
-          Memuat data kain batik...
+          Memuat kain batik...
         </div>
       </div>
     );
@@ -72,12 +72,11 @@ export function FabricRouteLoader({
         <main className="mx-auto max-w-xl px-4 py-14">
           <div className="liquid-glass space-y-4 p-6 text-center sm:p-8">
             <h1 className="font-editorial text-2xl font-semibold text-[#1E1510]">
-              Kain belum ditemukan di sesi server ini
+              Kain belum bisa dibuka
             </h1>
             <p className="text-sm leading-relaxed text-[#5A4A3F]">
-              Kain kustom yang baru diunggah tersimpan sementara di perangkat pengunggah dan memori
-              server. Anda dapat memilih kain sampel galeri Wukirsari atau mengunggah ulang foto
-              kain.
+              Kain yang baru diunggah tersimpan sementara di perangkat pengunggah dan memori server.
+              Anda bisa memilih kain contoh dari galeri Wukirsari atau mengunggah ulang foto kain.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
               <Link
@@ -85,7 +84,7 @@ export function FabricRouteLoader({
                 className="jelly-btn-primary jelly-interactive inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold"
               >
                 <ArrowLeft className="h-4 w-4" />
-                Kembali ke Galeri
+                Kembali ke galeri
               </Link>
             </div>
           </div>

@@ -115,7 +115,7 @@ export function applyFabricGuardrails(
         ok: false,
         prompt_version: "v1",
         error_code: "NOT_A_FABRIC",
-        message_id: "Gambar tidak terdeteksi sebagai kain batik.",
+        message_id: "Foto belum terdeteksi sebagai kain batik.",
         tips_id: ["Unggah foto kain batik yang dibentangkan rata."],
       };
     }
@@ -154,7 +154,7 @@ export function applyFabricGuardrails(
       prompt_version: "v2",
       error_code: "NOT_A_FABRIC",
       message_id:
-        "Foto ini tidak terlihat seperti lembaran kain batik. Mohon foto kain batik yang dibentangkan rata.",
+        "Foto ini belum terlihat seperti lembaran kain batik. Foto kain batik yang dibentangkan rata, ya.",
       tips_id: [
         "Bentangkan lembaran kain batik di meja atau lantai bersih",
         "Pastikan motif kain memenuhi sebagian besar bingkai kamera",
@@ -168,7 +168,7 @@ export function applyFabricGuardrails(
       prompt_version: "v2",
       error_code: "BLURRY_IMAGE",
       message_id:
-        "Fotonya agak buram sehingga detail motif belum terbaca jelas. Mohon foto ulang dengan tangan lebih stabil.",
+        "Foto agak buram, jadi detail motif belum terbaca. Coba foto ulang dengan tangan yang lebih stabil.",
       tips_id: [
         "Tahan HP stabil sekitar 50–80 cm di atas kain",
         "Ketuk layar HP untuk fokus ke guratan motif sebelum memotret",
@@ -183,7 +183,7 @@ export function applyFabricGuardrails(
       prompt_version: "v2",
       error_code: "TOO_DARK",
       message_id:
-        "Pencahayaan foto terlalu gelap sehingga warna asli kain sulit terbaca. Mohon foto ulang di tempat terang.",
+        "Foto terlalu gelap, jadi warna asli kain sulit dibaca. Coba foto ulang di tempat terang.",
       tips_id: [
         "Buka tirai atau bawa kain dekat jendela/teras galeri",
         "Hindari bayangan badan menutupi permukaan kain",

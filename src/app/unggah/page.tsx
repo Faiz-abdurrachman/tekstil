@@ -169,7 +169,7 @@ export default function UnggahPage() {
     setDropError(null);
     const res = await fetch(samplePath);
     if (!res.ok) {
-      setDropError("Gagal memuat gambar sampel. Muat ulang halaman dan coba lagi.");
+      setDropError("Gagal memuat gambar contoh. Muat ulang halaman dan coba lagi.");
       return;
     }
     const blob = await res.blob();
@@ -179,7 +179,7 @@ export default function UnggahPage() {
       r.readAsDataURL(blob);
     });
     setRawImageUrl(dataUrl);
-    setRawFileName(hint ? `Sampel ${hint}` : "Sampel Batik");
+    setRawFileName(hint ? `Contoh ${hint}` : "Contoh batik");
     setMotifHint(hint);
   };
 
@@ -254,7 +254,7 @@ export default function UnggahPage() {
           prompt_version: "v2",
           error_code: resp.status === 429 ? "AI_QUOTA_EXCEEDED" : "AI_OVERLOADED",
           message_id:
-            "Server AI sedang padat atau timeout. Klik 'Lanjutkan Foto Ini (Tanpa AI Vision)' agar tetap bisa terbit!",
+            "Server AI sedang sibuk atau waktu tunggu habis. Tekan Lanjutkan tanpa AI agar tetap bisa terbit.",
         });
         setStep("rejected");
         return;
@@ -288,7 +288,7 @@ export default function UnggahPage() {
         message_id:
           code === "BACKEND_UNREACHABLE"
             ? "Tidak bisa terhubung ke server saat memeriksa foto."
-            : "Koneksi gagal saat memeriksa foto. Klik Coba Lagi atau Lanjutkan Foto Ini.",
+            : "Koneksi gagal saat memeriksa foto. Coba lagi.",
       });
       setStep("rejected");
     } finally {
@@ -388,9 +388,9 @@ export default function UnggahPage() {
           </Link>
           <span className="text-xs font-semibold text-[#9C5525]">
             {step === "input" && "Langkah 1 dari 2"}
-            {step === "rejected" && "Foto Perlu Diulang"}
-            {step === "review" && "Langkah 2 dari 2 · Konfirmasi"}
-            {step === "published" && "Selesai · Siap Scan"}
+            {step === "rejected" && "Foto perlu diulang"}
+            {step === "review" && "Langkah 2 dari 2 · periksa"}
+            {step === "published" && "Selesai · siap dipindai"}
           </span>
         </div>
 
@@ -406,13 +406,13 @@ export default function UnggahPage() {
             <div className="relative z-10 space-y-5">
               <div>
                 <p className="font-mono-num text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#8B4A1E]">
-                  Atelier Intake · Giriloyo
+                  Tambah kain · Giriloyo
                 </p>
                 <h1 className="font-editorial mt-1 text-3xl font-semibold text-[#1D1612] sm:text-4xl">
-                  Unggah Foto <em className="font-medium italic text-[#8B4A1E]">Kain Batik</em>
+                  Unggah foto <em className="font-medium italic text-[#8B4A1E]">kain batik</em>
                 </h1>
                 <p className="mt-1 text-xs leading-relaxed text-[#5C4E44] sm:text-sm">
-                  Cukup 1 foto kain — langsung jadi baju 3D, Kit Jualan, link WA, dan QR untuk rak galeri.
+                  Cukup satu foto kain. Setelah Anda periksa detailnya, SANGGIT membuat tautan 3D, QR untuk rak galeri, dan bahan kit jualan.
                 </p>
               </div>
 
@@ -493,10 +493,10 @@ export default function UnggahPage() {
                     </div>
                     <div>
                       <p className="text-sm font-semibold text-[#1D1612]">
-                        {isDragging ? "Lepaskan Foto di Sini" : "Ambil / Pilih Foto Kain"}
+                        {isDragging ? "Lepaskan foto di sini" : "Ambil atau pilih foto kain"}
                       </p>
                       <p className="mt-0.5 text-xs text-[#5C4E44]">
-                        Atau seret foto ke kotak ini · JPG/PNG/WebP
+                        Atau seret foto ke sini. Format JPG, PNG, atau WebP.
                       </p>
                     </div>
                   </div>
@@ -508,7 +508,7 @@ export default function UnggahPage() {
 
                 {!rawImageUrl && (
                   <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs text-[#5C4E44]">
-                    <span>Belum ada foto? Uji cepat:</span>
+                    <span>Belum ada foto? Coba contoh:</span>
                     <button
                       type="button"
                       onClick={() =>
@@ -516,7 +516,7 @@ export default function UnggahPage() {
                       }
                       className="rounded-full border border-[#C5A059]/45 bg-[#FFFDF9] px-3 py-1.5 text-xs font-semibold text-[#8B4A1E] transition-colors hover:border-[#8B4A1E]"
                     >
-                      Sampel Sogan
+                      Contoh sogan
                     </button>
                     <button
                       type="button"
@@ -525,7 +525,7 @@ export default function UnggahPage() {
                       }
                       className="rounded-full border border-[#C5A059]/45 bg-[#FFFDF9] px-3 py-1.5 text-xs font-semibold text-[#1B3654] transition-colors hover:border-[#1B3654]"
                     >
-                      Sampel Indigo
+                      Contoh indigo
                     </button>
                   </div>
                 )}
@@ -534,7 +534,7 @@ export default function UnggahPage() {
               {/* CORE INPUT 1: Ukuran Kain (Quick Presets) */}
               <div>
                 <label className="block text-xs font-semibold text-[#5C4E44]">
-                  1. Ukuran Kain
+                  1. Ukuran kain
                 </label>
                 <div className="mt-2">
                   <LiquidTabBar
@@ -543,9 +543,9 @@ export default function UnggahPage() {
                     activeId={sizePreset}
                     onChange={handleSizePresetChange}
                     tabs={[
-                      { id: "225", label: "225 × 110 cm", mobileLabel: "225 cm" },
-                      { id: "250", label: "250 × 110 cm", mobileLabel: "250 cm" },
-                      { id: "custom", label: "Ukuran Lain", mobileLabel: "Lainnya" },
+                      { id: "225", label: "225 × 110 cm", mobileLabel: "225×110" },
+                      { id: "250", label: "250 × 110 cm", mobileLabel: "250×110" },
+                      { id: "custom", label: "Ukuran lain", mobileLabel: "Lainnya" },
                     ]}
                   />
                 </div>
@@ -581,7 +581,7 @@ export default function UnggahPage() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs font-semibold text-[#5C4E44]">
-                    2. Harga Kain (Rp)
+                    2. Harga kain (Rp)
                   </label>
                   <input
                     type="number"
@@ -594,7 +594,7 @@ export default function UnggahPage() {
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#5C4E44]">
-                    3. Jenis Pewarna
+                    3. Jenis pewarna
                   </label>
                   <div className="mt-1.5">
                     <LiquidTabBar
@@ -618,7 +618,7 @@ export default function UnggahPage() {
                   onClick={() => setShowAdvanced((v) => !v)}
                   className="flex min-h-[38px] w-full items-center justify-between py-2 text-left text-xs font-semibold text-[#5C4E44] hover:text-[#1D1612]"
                 >
-                  <span>Opsi Tambahan (Nama Motif, Kelompok &amp; Bot Telegram)</span>
+                  <span>Opsi tambahan (nama motif, kelompok, dan bot Telegram)</span>
                   <ChevronDown
                     className={`h-4 w-4 shrink-0 transition-transform ${showAdvanced ? "rotate-180" : ""}`}
                   />
@@ -629,19 +629,19 @@ export default function UnggahPage() {
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div>
                         <label className="block text-[11px] font-semibold text-[#5A4A3F]">
-                          Nama Motif (Opsional)
+                          Nama motif (opsional)
                         </label>
                         <input
                           type="text"
                           value={motifHint}
                           onChange={(e) => setMotifHint(e.target.value)}
-                          placeholder="Misal: Sido Mukti Sogan"
+                          placeholder="Contoh: Sido Mukti Sogan"
                           className="mt-1 h-10 w-full rounded-xl border border-white/90 bg-white/80 px-3 text-xs text-[#1E1510] focus:border-[#1E3A5F] focus:outline-none"
                         />
                       </div>
                       <div>
                         <label className="block text-[11px] font-semibold text-[#5A4A3F]">
-                          Kelompok Galeri
+                          Kelompok galeri
                         </label>
                         <select
                           value={groupId}
@@ -660,7 +660,7 @@ export default function UnggahPage() {
                     <div className="liquid-subcard flex items-center justify-between gap-2 px-3 py-2 text-[11px] text-[#5A4A3F]">
                       <span className="inline-flex items-center gap-1.5">
                         <Send className="h-3.5 w-3.5 text-[#1E3A5F]" />
-                        Jalur alternatif: kirim foto kain langsung ke Bot Telegram Galeri.
+                        Cara lain: kirim foto kain ke bot Telegram galeri.
                       </span>
                       <span
                         className={`shrink-0 rounded-full px-2 py-0.5 font-semibold ${
@@ -683,12 +683,12 @@ export default function UnggahPage() {
                 {isAnalyzing ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    <span>Memeriksa &amp; Merapikan Foto...</span>
+                    <span>Memeriksa dan merapikan foto...</span>
                   </>
                 ) : (
                   <>
                     <Sparkles className="h-4 w-4" />
-                    <span>Periksa Foto &amp; Lanjut</span>
+                    <span>Periksa foto dan lanjut</span>
                   </>
                 )}
               </JellyButton>
@@ -705,7 +705,7 @@ export default function UnggahPage() {
               customExplanation={analysis.message_id}
               actions={[
                 {
-                  label: "Coba Lagi",
+                  label: "Coba lagi",
                   variant: "primary",
                   onClick: () => runAnalysis(),
                   disabled: isAnalyzing,
@@ -716,17 +716,17 @@ export default function UnggahPage() {
                 )
                   ? [
                       {
-                        label: "Lanjutkan Foto Ini (Tanpa AI)",
+                        label: "Lanjutkan tanpa AI",
                         onClick: () => void proceedWithManualFallback(),
                       },
                     ]
                   : []),
                 {
-                  label: "Ganti Foto Kain",
+                  label: "Ganti foto kain",
                   onClick: () => setStep("input"),
                 },
                 {
-                  label: "Pakai Sampel Sogan",
+                  label: "Pakai contoh sogan",
                   onClick: async () => {
                     await handleUseDemoSample("/samples/wahyu-tumurun.jpg", "Wahyu Tumurun");
                     setStep("input");
@@ -743,10 +743,10 @@ export default function UnggahPage() {
             <div className="relative z-10 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-editorial text-2xl font-semibold text-[#1E1510]">
-                  Periksa Sebelum Terbit
+                  Periksa sebelum terbit
                 </h2>
                 <span className="jelly-badge-mint inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold">
-                  <CheckCircle2 className="h-3.5 w-3.5" /> Foto Siap 3D
+                  <CheckCircle2 className="h-3.5 w-3.5" /> Foto siap dibuat 3D
                 </span>
               </div>
 
@@ -762,7 +762,7 @@ export default function UnggahPage() {
                 </div>
                 <div className="liquid-subcard p-2">
                   <p className="mb-1 text-[11px] font-semibold text-[#1F7A4C]">
-                    Tekstur 3D Rapi
+                    Tekstur rapi
                   </p>
                   <img
                     src={dewarpedUrl || rawImageUrl}
@@ -775,12 +775,12 @@ export default function UnggahPage() {
               {/* Motif Name Confirmation (Guardrail) */}
               <div>
                 <label className="block text-xs font-semibold text-[#5A4A3F]">
-                  Nama Motif (Konfirmasi Pengrajin)
+                  Nama motif (konfirmasi pengrajin)
                 </label>
                 {analysis.curation.motif_status === "needs_artisan_confirmation" && (
                   <p className="mt-1 flex items-center gap-1.5 text-xs text-[#9C5525]">
                     <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                    AI tidak menebak nama pakem keraton — silakan isi/koreksi nama motif aslinya.
+                    AI tidak menebak nama pakem. Isi atau koreksi nama motif sesuai keterangan pengrajin.
                   </p>
                 )}
                 <input
@@ -795,14 +795,14 @@ export default function UnggahPage() {
               <div className="liquid-subcard p-3.5">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs font-semibold text-[#1E1510]">
-                    Kartu Cerita Otomatis (Indonesia &amp; English)
+                    Kartu cerita otomatis (Indonesia dan Inggris)
                   </p>
                   <button
                     type="button"
                     onClick={() => setShowStoryEditor((v) => !v)}
                     className="text-xs font-semibold text-[#1E3A5F] hover:underline"
                   >
-                    {showStoryEditor ? "Sembunyikan" : "Ubah Teks"}
+                    {showStoryEditor ? "Sembunyikan" : "Ubah teks"}
                   </button>
                 </div>
                 {!showStoryEditor ? (
@@ -840,7 +840,7 @@ export default function UnggahPage() {
                   customExplanation={publishError.message}
                   actions={[
                     {
-                      label: "Coba Terbitkan Ulang",
+                      label: "Coba terbitkan ulang",
                       variant: "primary",
                       onClick: handleApproveAndPublish,
                     },
@@ -855,7 +855,7 @@ export default function UnggahPage() {
                   className="min-h-[46px] sm:w-auto"
                 >
                   <RefreshCw className="h-4 w-4" />
-                  <span>Ganti Foto</span>
+                  <span>Ganti foto</span>
                 </JellyButton>
                 <JellyButton
                   variant="primary"
@@ -866,12 +866,12 @@ export default function UnggahPage() {
                   {isPublishing ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Menyimpan &amp; Membuat QR...</span>
+                      <span>Menyimpan dan membuat QR...</span>
                     </>
                   ) : (
                     <>
                       <Check className="h-4 w-4" />
-                      <span>Setujui &amp; Buat QR 3D</span>
+                      <span>Setujui dan buat QR</span>
                     </>
                   )}
                 </JellyButton>
@@ -886,7 +886,7 @@ export default function UnggahPage() {
             <div className="relative z-10 space-y-5">
               <div className="mx-auto inline-flex items-center gap-1.5 rounded-full bg-[#ECFDF3] px-3.5 py-1 text-xs font-semibold text-[#1F7A4C]">
                 <CheckCircle2 className="h-4 w-4" />
-                Kain Siap Dicoba di HP Mana Pun
+                Kain siap dicoba di HP mana pun
               </div>
 
               <div>
@@ -902,14 +902,14 @@ export default function UnggahPage() {
                 <div className="mx-auto inline-block rounded-3xl border border-white bg-white p-3.5 shadow-sm">
                   <img
                     src={qrDataUrl}
-                    alt="QR Code Kain"
+                    alt="Kode QR kain"
                     className="h-52 w-52 sm:h-56 sm:w-56"
                   />
                 </div>
               )}
 
               <p className="mx-auto max-w-sm text-xs leading-relaxed text-[#5A4A3F]">
-                Tempel QR ini di rak Gazebo untuk tamu offline, atau kirim tautannya ke pembeli WA.
+                Tempel QR ini di rak galeri atau kirim tautannya ke pembeli lewat WhatsApp.
               </p>
 
               <div className="grid gap-2.5 sm:grid-cols-2">
@@ -919,7 +919,7 @@ export default function UnggahPage() {
                   className="min-h-[44px] w-full text-xs"
                 >
                   <Download className="h-4 w-4" />
-                  <span>Unduh Gambar QR</span>
+                  <span>Unduh gambar QR</span>
                 </JellyButton>
                 <JellyButton
                   variant="glass"
@@ -927,7 +927,7 @@ export default function UnggahPage() {
                   className="min-h-[44px] w-full text-xs"
                 >
                   {copied ? <Check className="h-4 w-4 text-[#1F7A4C]" /> : <Copy className="h-4 w-4" />}
-                  <span>{copied ? "Link Tersalin!" : "Salin Link untuk WA"}</span>
+                  <span>{copied ? "Tautan tersalin" : "Salin tautan untuk WhatsApp"}</span>
                 </JellyButton>
               </div>
 
@@ -937,7 +937,7 @@ export default function UnggahPage() {
                   className="jelly-btn-primary jelly-interactive inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold"
                 >
                   <span className="relative z-10 inline-flex items-center gap-2">
-                    Buka Pratinjau Baju 3D
+                    Buka pratinjau baju 3D
                     <ArrowRight className="h-4 w-4" />
                   </span>
                 </Link>

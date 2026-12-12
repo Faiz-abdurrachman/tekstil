@@ -87,16 +87,16 @@ export function HomeAtelierHero({ fabrics }: { fabrics: FabricItem[] }) {
               Yogyakarta · Batik Tulis Giriloyo
             </span>
 
-            <h1 className="font-editorial mt-3 text-[34px] font-semibold leading-[1.04] tracking-[-0.02em] text-[#1D1612] sm:mt-4 sm:text-[54px] lg:text-[60px]">
-              Reka Batik Tulis{" "}
-              <em className="font-medium italic text-[#8B4A1E]">Sebelum</em> Dipotong.
+            <h1 className="font-editorial mt-3 pb-1 text-[34px] font-semibold leading-[1.04] tracking-[-0.02em] text-[#1D1612] sm:mt-4 sm:text-[54px] lg:text-[60px]">
+              Lihat batik tulis sebagai baju,{" "}
+              <em className="font-medium italic text-[#8B4A1E]">sebelum dipotong</em>.
             </h1>
 
             <p className="mt-3 max-w-lg text-[13.5px] leading-relaxed text-[#5C4E44] sm:mt-4 sm:text-[15.5px]">
-              Ubah satu foto kain lembaran menjadi pratinjau baju 3D 360° akurat motif, simulasi
-              Try-On di badan, Kit Jualan siap-post, dan hitungan pola{" "}
-              <strong className="font-semibold text-[#1D1612]">sanggit</strong> langsung ke penjahit
-              Desa Wukirsari.
+              Unggah satu foto kain, lalu lihat bentuknya sebagai baju 3D 360° dan coba try-on
+              di foto Anda. Dari foto yang sama, penjual bisa membuat kit jualan. Pembeli bisa memastikan
+              kain cukup untuk pola <strong className="font-semibold text-[#1D1612]">sanggit</strong> dan menjahitnya
+              di Desa Wukirsari.
             </p>
 
             <div className="mt-4 flex w-full flex-col gap-2.5 sm:mt-6 sm:w-auto sm:flex-row sm:flex-wrap">
@@ -104,7 +104,7 @@ export function HomeAtelierHero({ fabrics }: { fabrics: FabricItem[] }) {
                 href={`/reka/${activeId}`}
                 className="jelly-btn-primary jelly-interactive inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full px-7 text-sm font-semibold sm:min-h-[48px]"
               >
-                <span>Mulai Reka 3D</span>
+                <span>Lihat baju 3D</span>
                 <ArrowRight className="h-4 w-4 shrink-0" />
               </Link>
             </div>
@@ -113,15 +113,15 @@ export function HomeAtelierHero({ fabrics }: { fabrics: FabricItem[] }) {
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-[#C5A059]/30 pt-3 text-[11.5px] font-medium text-[#5C4E44] sm:mt-6 sm:gap-x-5 sm:gap-y-2 sm:pt-4 sm:text-xs">
               <span className="inline-flex items-center gap-1.5">
                 <Check className="h-3.5 w-3.5 text-[#C5A059]" strokeWidth={2.5} />
-                Motif Canting Asli (0% AI)
+                Motif asli (0% AI)
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Check className="h-3.5 w-3.5 text-[#C5A059]" strokeWidth={2.5} />
-                Simulasi 3D &amp; Try-On HP
+                3D dan try-on di HP
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Check className="h-3.5 w-3.5 text-[#C5A059]" strokeWidth={2.5} />
-                Ukur Potong 250 cm
+                Hitung kain hingga 2,5 m
               </span>
             </div>
           </div>
@@ -145,7 +145,7 @@ export function HomeAtelierHero({ fabrics }: { fabrics: FabricItem[] }) {
             {/* Top Studio Pills */}
             <div className="pointer-events-none absolute top-3.5 left-3.5 z-10 inline-flex items-center gap-1.5 rounded-full border border-[#C5A059]/40 bg-[#FFFDF9]/90 px-3 py-1 font-mono-num text-[10px] font-semibold tracking-[0.1em] uppercase text-[#1D1612] backdrop-blur-sm">
               <span className="h-1.5 w-1.5 rounded-full bg-[#1E6B47]" />
-              3D Preview · 360°
+              Pratinjau 3D · 360°
             </div>
 
             <button
@@ -155,7 +155,7 @@ export function HomeAtelierHero({ fabrics }: { fabrics: FabricItem[] }) {
               aria-label={autoRotate ? "Hentikan putaran otomatis 3D" : "Putar otomatis 3D"}
             >
               <RotateCw className={`h-3 w-3 text-[#8B4A1E] ${autoRotate ? "animate-spin" : ""}`} />
-              <span>{autoRotate ? "Putar" : "Diam"}</span>
+              <span>{autoRotate ? "Hentikan" : "Putar"}</span>
             </button>
 
             {/* Live Three.js Garment Stage */}
@@ -184,7 +184,7 @@ export function HomeAtelierHero({ fabrics }: { fabrics: FabricItem[] }) {
               href={`/reka/${activeId}`}
               className="absolute right-3.5 bottom-3.5 z-10 inline-flex items-center gap-1.5 rounded-full border border-[#C5A059]/45 bg-[#FFFDF9]/92 px-3.5 py-1.5 text-[11px] font-semibold text-[#1D1612] shadow-xs backdrop-blur-sm transition-colors hover:border-[#8B4A1E]"
             >
-              <span>Buka Studio</span>
+              <span>Buka studio 3D</span>
               <ArrowRight className="h-3 w-3 text-[#8B4A1E]" />
             </Link>
           </div>

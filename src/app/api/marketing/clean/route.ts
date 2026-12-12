@@ -57,7 +57,7 @@ export async function POST(req: Request) {
       {
         ok: false,
         error_code: "API_KEY_MISSING",
-        message_id: "Fitur Foto Clean AI butuh GEMINI_API_KEY di server. Kartu komposit & caption tetap bisa dipakai.",
+        message_id: "Fitur foto latar bersih memerlukan kunci API Gemini di server. Kartu komposit dan caption tetap bisa dipakai.",
       },
       { status: 503 }
     );
@@ -68,7 +68,7 @@ export async function POST(req: Request) {
     parsedBody = CleanSchema.parse(await req.json());
   } catch {
     return NextResponse.json(
-      { ok: false, error_code: "INVALID_PAYLOAD", message_id: "Permintaan Foto Clean AI tidak valid." },
+      { ok: false, error_code: "INVALID_PAYLOAD", message_id: "Permintaan foto latar bersih tidak valid." },
       { status: 400 }
     );
   }
@@ -170,7 +170,7 @@ export async function POST(req: Request) {
         ok: false,
         error_code: /429|quota/i.test(msg) ? "AI_QUOTA_EXCEEDED" : "AI_OVERLOADED",
         message_id:
-          "Foto Clean AI sedang tidak tersedia. Kartu komposit & caption tetap bisa dipakai, coba lagi nanti.",
+          "Foto latar bersih sedang tidak tersedia. Kartu komposit dan caption tetap bisa dipakai. Coba lagi nanti.",
       },
       { status: 502 }
     );

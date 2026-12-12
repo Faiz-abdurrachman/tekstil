@@ -13,8 +13,8 @@ interface BeforeAfterSliderProps {
 export function BeforeAfterSlider({
   beforeSrc,
   afterSrc,
-  beforeLabel = "Foto Asli",
-  afterLabel = "Pakai Batik Wukirsari",
+  beforeLabel = "Foto asli",
+  afterLabel = "Hasil batik",
 }: BeforeAfterSliderProps) {
   const [pos, setPos] = useState(16);
 

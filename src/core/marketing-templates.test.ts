@@ -46,7 +46,7 @@ describe("marketing kit (deterministic, 0% AI)", () => {
       kit.wa_status,
       kit.shopee_description,
     ]) {
-      expect(text).toContain("250 x 115 cm");
+      expect(text).toContain("250 × 115 cm");
       expect(text).toContain("850.000");
     }
     expect(kit.ig_feed_story).toContain(`${BASE_URL}/reka/kain_wkr_abcd`);

@@ -62,13 +62,13 @@ const DEMO_MODELS: Array<{
 }> = [
   {
     id: "pria",
-    label: "Contoh Pria",
+    label: "Contoh pria",
     path: "/samples/model-pria.jpg",
     defaultModel: "kemeja_panjang",
   },
   {
     id: "wanita",
-    label: "Contoh Wanita",
+    label: "Contoh wanita",
     path: "/samples/model-wanita.jpg",
     defaultModel: "tunik_dress",
   },
@@ -123,11 +123,7 @@ const GENERIC_FALLBACK_LANDMARKS: Parameters<typeof compositeGarmentOnBody>[0]["
 };
 
 function formatRupiah(n: number): string {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
-  }).format(n);
+  return `Rp${n.toLocaleString("id-ID")}`;
 }
 
 export function RekaClient({ fabric }: { fabric: FabricItem }) {
@@ -347,7 +343,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
       setTryOnResult({
         image: localComposite,
         mode: "browser_local_fallback",
-        modelUsed: "Pratinjau Cepat 3D (Cadangan)",
+        modelUsed: "Pratinjau cepat 3D (cadangan)",
         warningCode,
       });
       return true;
@@ -400,7 +396,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
         if (await runLocalTryOnFallback(transparentSnap, "AI_OVERLOADED")) return;
         setTryOnResult({
           errorCode: classifyClientError(null, resp.status),
-          error: "Server AI sedang padat atau timeout. Klik Coba Lagi atau lihat di Baju 3D.",
+          error: "Server AI sedang padat atau waktu tunggu habis. Coba lagi atau buka Baju 3D.",
         });
         return;
       }
@@ -448,10 +444,10 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
         error: data.ok
           ? finalImage
             ? undefined
-            : "Model 3D belum selesai dimuat. Tunggu sebentar lalu klik Coba Lagi."
+            : "Model 3D belum selesai dimuat. Tunggu sebentar, lalu tekan Coba lagi."
           : typeof data.error_message === "string"
             ? data.error_message
-            : "Try-On gagal diproses.",
+            : "Try-on gagal diproses.",
       });
     } catch (err) {
       try {
@@ -461,7 +457,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
       }
       setTryOnResult({
         errorCode: classifyClientError(err),
-        error: "Gagal menghubungi server Try-On. Pastikan koneksi internet aktif.",
+        error: "Gagal menghubungi server try-on. Pastikan koneksi internet aktif.",
       });
     } finally {
       setTryOnLoading(false);
@@ -515,10 +511,10 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
             <Link
               href={`/pasar/${fabric.id}`}
               className="jelly-btn-glass jelly-interactive inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-[#1E1510]"
-              title="Buka Kit Jualan: caption & kartu siap-post"
+              title="Buka kit jualan: caption dan kartu siap posting"
             >
               <Sparkles className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Kit Jualan</span>
+              <span className="hidden sm:inline">Kit jualan</span>
             </Link>
           </div>
         </div>
@@ -538,8 +534,8 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
             },
             {
               id: "tryon",
-              label: "Coba di Badan (Try-On)",
-              mobileLabel: "Try-On Badan",
+              label: "Coba di badan (try-on)",
+              mobileLabel: "Try-on badan",
               icon: <Sparkles className="h-3.5 w-3.5" />,
             },
           ]}
@@ -582,7 +578,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                   {/* Top Studio Telemetry Badges */}
                   <div className="pointer-events-none absolute top-3.5 left-3.5 z-10 inline-flex items-center gap-1.5 rounded-full border border-[#C5A059]/40 bg-[#FFFDF9]/92 px-3 py-1 font-mono-num text-[10px] font-semibold tracking-[0.08em] uppercase text-[#1D1612] backdrop-blur-md">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#1E6B47]" />
-                    Live 3D · 0% AI
+                    Motif asli · 0% AI
                   </div>
 
                   <div className="absolute top-3.5 right-3.5 z-10 flex gap-1.5">
@@ -595,7 +591,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                           : "border-[#C5A059]/40 bg-[#FFFDF9]/92 text-[#1D1612] hover:bg-white"
                       }`}
                     >
-                      {autoRotate ? "Stop" : "Putar 360°"}
+                      {autoRotate ? "Hentikan" : "Putar 360°"}
                     </button>
                     <button
                       type="button"
@@ -655,21 +651,21 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                 <div className="relative z-10 space-y-5">
                   <div className="border-b border-[#C5A059]/28 pb-3">
                     <p className="font-mono-num text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8B4A1E]">
-                      Spesifikasi Atelier · {fabric.code}
+                      Detail kain · {fabric.code}
                     </p>
                     <h2 className="font-editorial mt-0.5 text-2xl font-semibold text-[#1D1612]">
-                      Gaya &amp; <em className="font-medium italic text-[#8B4A1E]">Pola Jahit</em>
+                      Gaya dan <em className="font-medium italic text-[#8B4A1E]">pola jahit</em>
                     </h2>
                   </div>
 
                   {/* 1. Core Tailoring Toggles */}
                   <div className="space-y-2.5">
-                    <p className="text-xs font-semibold text-[#5C4E44]">1. Gaya Jahit Batik</p>
+                    <p className="text-xs font-semibold text-[#5C4E44]">1. Gaya jahit</p>
 
                     <label className="liquid-subcard flex cursor-pointer items-center justify-between gap-3 px-3.5 py-3">
                       <div className="min-w-0">
                         <span className="block text-xs font-semibold text-[#1E1510]">
-                          Pola Sanggit (Simetri Kancing)
+                          Pola sanggit (simetri kancing)
                         </span>
                         <span className="text-[11px] text-[#5A4A3F]">
                           Motif kiri-kanan menyambung rapi
@@ -689,7 +685,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                       <label className="flex cursor-pointer items-center justify-between gap-3">
                         <div className="min-w-0">
                           <span className="block text-xs font-semibold text-[#1E1510]">
-                            Kombinasi Lengan &amp; Kerah Polos
+                            Kombinasi lengan dan kerah polos
                           </span>
                           <span className="text-[11px] text-[#5A4A3F]">
                             Hemat kain untuk ukuran besar
@@ -741,7 +737,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                     >
                       <span className="inline-flex items-center gap-1.5">
                         <SlidersHorizontal className="h-3.5 w-3.5 text-[#8B4A1E]" />
-                        2. Atur Detail (Fit &amp; Geser Motif)
+                        2. Atur detail (potongan dan posisi motif)
                       </span>
                       <ChevronDown
                         className={`h-4 w-4 shrink-0 transition-transform ${
@@ -754,7 +750,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                       <div className="mt-3 space-y-3">
                         <div>
                           <p className="mb-1.5 text-[11px] font-semibold text-[#5A4A3F]">
-                            Potongan Badan (Fit)
+                            Potongan badan
                           </p>
                           <LiquidTabBar
                             layoutId="reka3dFitBubble"
@@ -772,7 +768,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                         <div className="liquid-subcard space-y-2.5 p-3">
                           <div className="flex items-center justify-between">
                             <span className="text-[11px] font-semibold text-[#5A4A3F]">
-                              Posisi &amp; Skala Motif
+                              Posisi dan skala motif
                             </span>
                             <button
                               type="button"
@@ -791,7 +787,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                           </div>
                           <div>
                             <div className="flex justify-between text-[11px] text-[#5A4A3F]">
-                              <span>Geser Kiri/Kanan</span>
+                              <span>Geser kiri-kanan</span>
                               <span className="font-mono-num">
                                 {Math.round(config.uv_offset_x * 100)}%
                               </span>
@@ -810,7 +806,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                           </div>
                           <div>
                             <div className="flex justify-between text-[11px] text-[#5A4A3F]">
-                              <span>Geser Atas/Bawah</span>
+                              <span>Geser atas-bawah</span>
                               <span className="font-mono-num">
                                 {Math.round(config.uv_offset_y * 100)}%
                               </span>
@@ -865,10 +861,10 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono-num text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#8B4A1E]">
-                      {lang === "id" ? "Cerita Kain Asli · Provenance" : "Authentic Craft Story"}
+                      {lang === "id" ? "Cerita kain asli" : "Authentic craft story"}
                     </span>
                     <span className="text-[11px] font-medium text-[#5C4E44]">
-                      · {fabric.group_name} ({fabric.process_label})
+                      · {fabric.group_name} · {fabric.process_label}
                     </span>
                   </div>
                   <p className="text-sm leading-relaxed text-[#1D1612]">
@@ -915,7 +911,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                     <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#1E6B47]/30 bg-[#EEF7F2] px-3.5 py-2 text-xs text-[#164E34]">
                       <span className="inline-flex items-center gap-1.5 font-semibold">
                         <span className="h-2 w-2 rounded-full bg-[#1E6B47]" />
-                        {tryOnResult.modelUsed || "Neural VTON AI"}
+                        {tryOnResult.modelUsed || "Try-on AI"}
                       </span>
                       <span className="font-mono-num text-[11px] opacity-85">
                         Simulasi lipatan kain fotorealistik
@@ -924,7 +920,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                   ) : (
                     <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#C5A059]/60 bg-[#FDF6E8] px-3.5 py-2 text-xs text-[#713F12]">
                       <span className="font-semibold">
-                        Mode Pratinjau Cepat 3D (Server GPU Neural sedang padat)
+                        Pratinjau cepat 3D · server AI sedang padat
                       </span>
                       <button
                         type="button"
@@ -932,7 +928,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                         onClick={() => handleRunTryOn("leffa")}
                         className="rounded-full bg-[#8B4A1E] px-3 py-1 text-[11px] font-semibold text-[#FAF6F0] transition-colors hover:bg-[#6B3714] disabled:opacity-50"
                       >
-                        Coba Neural AI
+                        Coba AI fotorealistik
                       </button>
                     </div>
                   )}
@@ -942,8 +938,8 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                       <BeforeAfterSlider
                         beforeSrc={buyerPhoto}
                         afterSrc={tryOnResult.image}
-                        beforeLabel="Foto Asli"
-                        afterLabel="Hasil Try-On"
+                        beforeLabel="Foto asli"
+                        afterLabel="Hasil try-on"
                       />
                     </div>
                   </div>
@@ -969,7 +965,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                         className="h-8 px-3 text-xs"
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
-                        <span>Coba Engine Lain</span>
+                        <span>Coba mesin lain</span>
                       </JellyButton>
                       <JellyButton
                         variant="glass"
@@ -1011,7 +1007,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                     <div className="flex max-h-[440px] w-full items-center justify-center">
                       <img
                         src={buyerPhoto}
-                        alt="Foto badan Anda"
+                        alt="Foto badan"
                         className="max-h-[440px] w-full object-contain"
                       />
                     </div>
@@ -1053,7 +1049,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                     </div>
                     <div>
                       <h2 className="font-editorial text-xl font-semibold text-[#1E1510]">
-                        Unggah Foto Badan Anda
+                        Unggah foto badan
                       </h2>
                       <p className="mt-1 max-w-xs text-xs text-[#5A4A3F]">
                         Berdiri menghadap depan dengan pencahayaan terang. Foto tidak disimpan di
@@ -1066,7 +1062,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                       className="min-h-[44px] px-5 text-xs"
                     >
                       <Upload className="h-4 w-4" />
-                      <span>Pilih Foto Badan</span>
+                      <span>Pilih foto badan</span>
                     </JellyButton>
 
                     <div className="flex flex-wrap items-center justify-center gap-2 pt-1 text-xs text-[#5C4E44]">
@@ -1094,13 +1090,13 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                   customExplanation={tryOnResult.error}
                   actions={[
                     {
-                      label: "Coba Lagi",
+                      label: "Coba lagi",
                       variant: "primary",
                       onClick: () => handleRunTryOn("auto"),
                       disabled: tryOnLoading,
                     },
                     {
-                      label: "Kembali ke Baju 3D",
+                      label: "Kembali ke baju 3D",
                       onClick: () => switchTab("3d"),
                     },
                   ]}
@@ -1114,13 +1110,13 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                   customTitle="Server AI sedang padat — menampilkan pratinjau cepat"
                   actions={[
                     {
-                      label: "Coba Ulang AI",
+                      label: "Coba ulang AI",
                       variant: "primary",
                       onClick: () => handleRunTryOn("leffa"),
                       disabled: tryOnLoading,
                     },
                     {
-                      label: "Lihat Baju 3D (Akurat)",
+                      label: "Lihat baju 3D (akurat)",
                       onClick: () => switchTab("3d"),
                     },
                   ]}
@@ -1136,7 +1132,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
               />
               <div className="relative z-10 space-y-5">
                 <div>
-                  <p className="text-xs font-semibold text-[#5A4A3F]">Pilih Model Baju</p>
+                  <p className="text-xs font-semibold text-[#5A4A3F]">Pilih model baju</p>
                   <div className="mt-2 grid grid-cols-2 gap-2">
                     {GARMENT_MODELS.map((m) => {
                       const active = config.model_type === m.type;
@@ -1176,12 +1172,12 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                   {tryOnLoading ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Memasangkan Batik (±20–40 dtk)...</span>
+                      <span>Memasangkan batik (±20–40 dtk)...</span>
                     </>
                   ) : (
                     <>
                       <Sparkles className="h-4 w-4" />
-                      <span>Pasangkan Batik ke Foto</span>
+                      <span>Pasangkan batik ke foto</span>
                     </>
                   )}
                 </JellyButton>
@@ -1189,9 +1185,9 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
                 <div className="liquid-subcard flex items-start gap-2.5 p-3.5 text-xs leading-relaxed text-[#5A4A3F]">
                   <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#1F7A4C]" />
                   <p>
-                    <strong className="text-[#1E1510]">Privasi Terjaga:</strong> Foto Anda tidak
-                    disimpan di server. Try-On bersifat simulasi gaya — cek akurasi motif 100% asli
-                    di tab <strong className="text-[#1E1510]">Baju 3D 360°</strong>.
+                    <strong className="text-[#1E1510]">Foto tidak disimpan di server.</strong> Try-on hanya
+                    simulasi gaya. Untuk akurasi motif, buka tab{" "}
+                    <strong className="text-[#1E1510]">Baju 3D 360°</strong>.
                   </p>
                 </div>
               </div>
@@ -1217,7 +1213,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
           >
             <span className="relative z-10 inline-flex items-center gap-2">
               <Scissors className="h-4 w-4 shrink-0" />
-              <span>Cek Ukuran &amp; Pesan Jahit</span>
+              <span>Cek ukuran dan pesan jahit</span>
             </span>
           </Link>
         </div>
@@ -1227,12 +1223,12 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
       <LiquidModal
         open={qrModalOpen}
         onClose={() => setQrModalOpen(false)}
-        ariaLabel="QR Tag Kain"
+        ariaLabel="Label QR kain"
       >
         <div className="p-6 text-center">
           <div className="flex items-center justify-between">
             <span className="h-8 w-8" aria-hidden="true" />
-            <p className="text-xs font-bold text-[#9C5525]">QR Label Kain</p>
+            <p className="text-xs font-bold text-[#9C5525]">Label QR kain</p>
             <button
               type="button"
               onClick={() => setQrModalOpen(false)}
@@ -1253,7 +1249,7 @@ export function RekaClient({ fabric }: { fabric: FabricItem }) {
             />
           )}
           <p className="text-xs text-[#5A4A3F]">
-            Scan dari HP mana pun untuk langsung memutar baju 3D kain ini.
+            Pindai dari HP mana pun untuk membuka baju 3D kain ini.
           </p>
         </div>
       </LiquidModal>

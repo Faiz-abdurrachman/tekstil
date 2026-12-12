@@ -12,14 +12,14 @@ import { buildMarketingKit, formatRupiah, motifDisplayName } from "@/core/market
 type CardKind = "feed" | "story" | "shopee" | "pricetag";
 
 const CARDS: Array<{ kind: CardKind; label: string; hint: string }> = [
-  { kind: "feed", label: "Kartu Feed IG", hint: "1080×1080" },
-  { kind: "story", label: "Kartu Story IG", hint: "1080×1920" },
-  { kind: "shopee", label: "Foto Produk Shopee", hint: "1000×1000" },
-  { kind: "pricetag", label: "Pricetag Cetak + QR", hint: "≈8,5×5,4 cm" },
+  { kind: "feed", label: "Kartu feed Instagram", hint: "1080×1080" },
+  { kind: "story", label: "Kartu story Instagram", hint: "1080×1920" },
+  { kind: "shopee", label: "Foto produk Shopee", hint: "1000×1000" },
+  { kind: "pricetag", label: "Label harga cetak dan QR", hint: "≈8,5×5,4 cm" },
 ];
 
 const SCENES: Array<{ id: "meja_kayu" | "flatlay" | "model_polos"; label: string }> = [
-  { id: "flatlay", label: "Flat-lay bersih" },
+  { id: "flatlay", label: "Hamparan bersih" },
   { id: "meja_kayu", label: "Meja kayu hangat" },
   { id: "model_polos", label: "Model baju polos" },
 ];
@@ -109,7 +109,7 @@ export function PasarClient({ fabric }: { fabric: FabricItem }) {
 
   const motif = motifDisplayName(fabric);
   const price = formatRupiah(fabric.price_idr);
-  const dims = `${fabric.length_cm} x ${fabric.width_cm} cm`;
+  const dims = `${fabric.length_cm} × ${fabric.width_cm} cm`;
   const dye = fabric.dye_type === "alam" ? "Pewarna alam" : "Pewarna sintetis";
 
   async function copyText(key: string, text: string): Promise<void> {
@@ -166,7 +166,7 @@ export function PasarClient({ fabric }: { fabric: FabricItem }) {
       ctx.fillText(price, 64, 950);
       ctx.font = "400 24px sans-serif";
       ctx.fillStyle = "#5A4A3F";
-      ctx.fillText("Scan: lihat jadi baju 3D", 800, 920);
+      ctx.fillText("Pindai: lihat baju 3D", 800, 920);
       ctx.drawImage(qr, 800, 760, 200, 200);
     } else if (kind === "story") {
       canvas.width = 1080;
@@ -189,7 +189,7 @@ export function PasarClient({ fabric }: { fabric: FabricItem }) {
       ctx.drawImage(qr, 72, 1660, 220, 220);
       ctx.font = "500 32px sans-serif";
       ctx.fillStyle = "#5A4A3F";
-      ctx.fillText("Scan untuk lihat jadinya baju 3D", 330, 1760);
+      ctx.fillText("Pindai untuk melihat baju 3D", 330, 1760);
     } else if (kind === "shopee") {
       canvas.width = 1000;
       canvas.height = 1000;
@@ -232,7 +232,7 @@ export function PasarClient({ fabric }: { fabric: FabricItem }) {
       ctx.drawImage(qr, 510, 370, 190, 190);
       ctx.font = "400 22px sans-serif";
       ctx.fillStyle = "#5A4A3F";
-      ctx.fillText("Scan: lihat jadi baju 3D", 510, 600);
+      ctx.fillText("Pindai: lihat baju 3D", 510, 600);
     }
 
     return canvas.toDataURL("image/png");
@@ -250,7 +250,7 @@ export function PasarClient({ fabric }: { fabric: FabricItem }) {
     } catch (err) {
       setCardError(
         err instanceof Error
-          ? `${err.message}. Jika foto kain dari tautan eksternal, coba buka halaman ini dari galeri lokal.`
+          ? `${err.message}. Jika foto kain berasal dari tautan luar, buka halaman ini dari galeri lokal.`
           : "Gagal membuat kartu."
       );
     } finally {
@@ -270,12 +270,12 @@ export function PasarClient({ fabric }: { fabric: FabricItem }) {
       });
       const data = await res.json();
       if (!res.ok || !data?.ok) {
-        setCleanError(data?.message_id ?? "Foto Clean AI gagal. Coba lagi nanti.");
+        setCleanError(data?.message_id ?? "Foto latar bersih gagal. Coba lagi nanti.");
         return;
       }
       setCleanResult(data.image_data_url as string);
     } catch {
-      setCleanError("Koneksi gagal saat membuat Foto Clean AI.");
+      setCleanError("Koneksi gagal saat membuat foto latar bersih.");
     } finally {
       setCleanBusy(false);
     }
@@ -290,9 +290,9 @@ export function PasarClient({ fabric }: { fabric: FabricItem }) {
   }
 
   const captionBlocks: Array<{ key: string; title: string; text: string }> = [
-    { key: "ig_story", title: "Caption IG — gaya cerita", text: kit.ig_feed_story },
-    { key: "ig_direct", title: "Caption IG — gaya jual singkat", text: kit.ig_feed_direct },
-    { key: "story", title: "Caption Story IG / WA Status", text: kit.ig_story },
+    { key: "ig_story", title: "Caption Instagram: gaya cerita", text: kit.ig_feed_story },
+    { key: "ig_direct", title: "Caption Instagram: jual singkat", text: kit.ig_feed_direct },
+    { key: "story", title: "Caption story Instagram dan status WhatsApp", text: kit.ig_story },
     { key: "shopee_title", title: "Judul Shopee", text: kit.shopee_title },
     { key: "shopee_desc", title: "Deskripsi Shopee", text: kit.shopee_description },
   ];
@@ -305,7 +305,7 @@ export function PasarClient({ fabric }: { fabric: FabricItem }) {
           href={`/reka/${fabric.id}`}
           className="jelly-btn-glass jelly-interactive mb-5 inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-[#1D1612]"
         >
-          <ArrowLeft className="h-3.5 w-3.5" /> Kembali ke Studio 3D
+          <ArrowLeft className="h-3.5 w-3.5" /> Kembali ke studio 3D
         </Link>
 
         <header className="liquid-glass relative mb-6 overflow-hidden">
@@ -318,7 +318,7 @@ export function PasarClient({ fabric }: { fabric: FabricItem }) {
             <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="font-mono-num text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#8B4A1E]">
-                  Asisten Jualan · {fabric.code}
+                  Kit jualan · {fabric.code}
                 </p>
                 <h1 className="font-editorial mt-1.5 text-3xl font-semibold text-[#1D1612] sm:text-4xl">
                   {motif}
@@ -338,10 +338,10 @@ export function PasarClient({ fabric }: { fabric: FabricItem }) {
 
         <section className="liquid-glass mb-6 p-6">
           <h2 className="font-editorial text-2xl font-semibold text-[#1D1612]">
-            Kartu Gambar Siap-Post
+            Kartu gambar siap posting
           </h2>
           <p className="mt-1 text-sm text-[#5C4E44]">
-            Motif 100% dari foto asli kain. Unduh, lalu posting langsung ke Instagram/Shopee/WhatsApp.
+            Gambar memakai foto asli kain. Unduh, lalu unggah ke Instagram, Shopee, atau WhatsApp.
           </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {CARDS.map((card) => (
@@ -363,7 +363,7 @@ export function PasarClient({ fabric }: { fabric: FabricItem }) {
         </section>
 
         <section className="liquid-glass mb-6 p-6">
-          <h2 className="font-editorial text-2xl font-semibold text-[#1D1612]">Caption Siap-Copy</h2>
+          <h2 className="font-editorial text-2xl font-semibold text-[#1D1612]">Caption siap disalin</h2>
           <div className="mt-4 space-y-4">
             {captionBlocks.map((block) => (
               <div key={block.key} className="rounded-2xl border border-[#C5A059]/30 bg-[#FFFDF9]/85 p-4">
@@ -376,7 +376,7 @@ export function PasarClient({ fabric }: { fabric: FabricItem }) {
                     className="jelly-btn-glass inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-[#1D1612]"
                   >
                     {copied === block.key ? <Check className="h-3.5 w-3.5 text-[#1E6B47]" /> : <Copy className="h-3.5 w-3.5" />}
-                    {copied === block.key ? "Tersalin" : "Copy"}
+                    {copied === block.key ? "Tersalin" : "Salin"}
                   </button>
                 </div>
                 <pre className="mt-2 whitespace-pre-wrap font-sans text-sm leading-relaxed text-[#1D1612]/90">
@@ -392,7 +392,7 @@ export function PasarClient({ fabric }: { fabric: FabricItem }) {
                   className="jelly-btn-glass inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-[#1D1612]"
                 >
                   {copied === "hashtags" ? <Check className="h-3.5 w-3.5 text-[#1E6B47]" /> : <Copy className="h-3.5 w-3.5" />}
-                  {copied === "hashtags" ? "Tersalin" : "Copy"}
+                  {copied === "hashtags" ? "Tersalin" : "Salin"}
                 </button>
               </div>
               <p className="mt-2 text-sm text-[#1D1612]/90">{kit.hashtags}</p>
@@ -403,16 +403,16 @@ export function PasarClient({ fabric }: { fabric: FabricItem }) {
         <section className="liquid-glass mb-6 p-6">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="flex items-center gap-2 font-editorial text-2xl font-semibold text-[#1D1612]">
-              <Sparkles className="h-4 w-4 text-[#8B4A1E]" /> Foto Clean AI
+              <Sparkles className="h-4 w-4 text-[#8B4A1E]" /> Foto latar bersih (AI)
             </h2>
             <span className="rounded-full border border-[#E8DCCB] bg-white/80 px-2.5 py-0.5 text-[11px] font-medium text-[#7A6A5D]">
-              Opsional · butuh Gemini Billing aktif
+              Opsional · perlu billing Gemini aktif
             </span>
           </div>
           <p className="mt-1 text-sm text-[#5A4A3F]">
-            AI hanya memperindah latar &amp; cahaya. Setelah dibuat, bandingkan motif dengan foto asli dan
-            setujui sebelum dipakai. Tanpa fitur ini, 4 Kartu Komposit &amp; Caption 0% AI di atas tetap
-            100% siap pakai dan gratis.
+            AI hanya membersihkan latar dan cahaya. Bandingkan motif dengan foto asli, lalu setujui
+            sebelum dipakai. Tanpa fitur ini, empat kartu komposit dan caption tetap siap pakai
+            dan gratis.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {SCENES.map((scene) => (
@@ -435,7 +435,7 @@ export function PasarClient({ fabric }: { fabric: FabricItem }) {
             className="jelly-btn-primary jelly-interactive mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm font-semibold disabled:opacity-60"
           >
             <Sparkles className="h-4 w-4" />
-            {cleanBusy ? "Sedang membuat (10–30 dtk)..." : "Buat Foto Clean AI"}
+            {cleanBusy ? "Sedang membuat (10–30 dtk)..." : "Buat foto latar bersih"}
           </button>
 
           {cleanError && <p className="mt-3 text-sm text-[#B4482E]">{cleanError}</p>}
@@ -454,27 +454,27 @@ export function PasarClient({ fabric }: { fabric: FabricItem }) {
                 <figure>
                   <img
                     src={cleanResult}
-                    alt="Hasil Foto Clean AI"
+                    alt="Hasil foto latar bersih"
                     className="w-full rounded-xl border border-[#E8DCCB] object-cover"
                   />
                   <figcaption className="mt-1 text-center text-xs text-[#7A6A5D]">Hasil AI</figcaption>
                 </figure>
               </div>
               <p className="text-xs text-[#7A6A5D]">
-                Motif masih sama persis? Jika AI mengubah guratan motif, jangan pakai hasil ini.
+                Bandingkan dengan foto asli. Jika AI mengubah guratan motif, jangan pakai hasil ini.
               </p>
               <div className="flex flex-wrap gap-2">
                 <button
                   onClick={downloadCleanResult}
                   className="jelly-btn-primary jelly-interactive inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm font-semibold"
                 >
-                  <Download className="h-4 w-4" /> Pakai & Unduh
+                  <Download className="h-4 w-4" /> Pakai dan unduh
                 </button>
                 <button
                   onClick={() => void runCleanScene()}
                   className="jelly-btn-glass jelly-interactive inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm font-semibold text-[#1E1510]"
                 >
-                  Coba Lagi
+                  Coba lagi
                 </button>
               </div>
             </div>
