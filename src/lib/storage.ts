@@ -67,6 +67,35 @@ async function uploadDataUrlToBlob(pathname: string, dataUrl: string): Promise<s
   return blob.url;
 }
 
+async function uploadLocalFileToBlob(pathname: string, relativeUrl: string): Promise<string> {
+  const publicDir = path.resolve(process.cwd(), "public");
+  const cleanRel = relativeUrl.replace(/^\/+/, "");
+  const filePath = path.resolve(publicDir, cleanRel);
+  if (!filePath.startsWith(publicDir + path.sep) || !fs.existsSync(filePath)) return relativeUrl;
+
+  const ext = path.extname(filePath).toLowerCase();
+  const contentType =
+    ext === ".png" ? "image/png" : ext === ".webp" ? "image/webp" : "image/jpeg";
+  const buffer = fs.readFileSync(filePath);
+  const blob = await put(`${pathname}${ext || ".jpg"}`, buffer, {
+    access: "public",
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    contentType,
+  });
+  return blob.url;
+}
+
+/**
+ * Resolves any stored image reference to a URL the Vercel web app can serve:
+ * data URLs and local /uploads files are pushed to Blob; absolute URLs pass through.
+ */
+async function resolveImageUrlForBlob(pathname: string, url: string): Promise<string> {
+  if (url.startsWith("data:image/")) return uploadDataUrlToBlob(pathname, url);
+  if (/^\/?uploads\//.test(url)) return uploadLocalFileToBlob(pathname, url);
+  return url;
+}
+
 async function fetchFabricFromBlobById(id: string): Promise<FabricItem | null> {
   if (!isVercelBlobEnabled() || !FABRIC_ID_REGEX.test(id)) return null;
   try {
@@ -163,16 +192,18 @@ export async function saveFabric(item: FabricItem): Promise<FabricItem> {
 
   if (isVercelBlobEnabled() && FABRIC_ID_REGEX.test(item.id)) {
     try {
-      const origUrl = item.original_image_url.startsWith("data:image/")
-        ? await uploadDataUrlToBlob(`${BLOB_IMAGES_PREFIX}${item.id}-orig`, item.original_image_url)
-        : item.original_image_url;
+      const origUrl = await resolveImageUrlForBlob(
+        `${BLOB_IMAGES_PREFIX}${item.id}-orig`,
+        item.original_image_url
+      );
 
       const texUrl =
         item.texture_image_url === item.original_image_url
           ? origUrl
-          : item.texture_image_url.startsWith("data:image/")
-            ? await uploadDataUrlToBlob(`${BLOB_IMAGES_PREFIX}${item.id}-tex`, item.texture_image_url)
-            : item.texture_image_url;
+          : await resolveImageUrlForBlob(
+              `${BLOB_IMAGES_PREFIX}${item.id}-tex`,
+              item.texture_image_url
+            );
 
       finalItem = {
         ...item,
@@ -200,6 +231,66 @@ export async function saveFabric(item: FabricItem): Promise<FabricItem> {
   );
   writeLocalRuntimeFile(updated);
   return finalItem;
+}
+
+export interface BackfillResult {
+  id: string;
+  code: string;
+  status: "migrated" | "skipped" | "failed";
+  reason?: string;
+  original_image_url?: string;
+}
+
+/**
+ * One-time backfill: pushes every locally-stored custom fabric (images sitting in
+ * public/uploads or as data URLs) up to Vercel Blob so the deployed catalog can
+ * serve them. Existing Blob items the web already reads are skipped. Safe to run
+ * repeatedly — overwrite is enabled and remote URLs pass through untouched.
+ */
+export async function migrateLocalFabricsToBlob(): Promise<BackfillResult[]> {
+  if (!isVercelBlobEnabled()) {
+    throw new Error(
+      "BLOB_READ_WRITE_TOKEN belum diisi. Isi token Blob yang sama seperti web Vercel dulu."
+    );
+  }
+
+  const localItems = readLocalRuntimeFile();
+  const results: BackfillResult[] = [];
+
+  for (const item of localItems) {
+    if (!FABRIC_ID_REGEX.test(item.id)) {
+      results.push({ id: item.id, code: item.code, status: "skipped", reason: "id tidak valid" });
+      continue;
+    }
+    try {
+      const isLocal = (url: string) => url.startsWith("data:image/") || /^\/?uploads\//.test(url);
+      if (!isLocal(item.original_image_url) && !isLocal(item.texture_image_url)) {
+        results.push({
+          id: item.id,
+          code: item.code,
+          status: "skipped",
+          reason: "sudah memakai URL publik",
+        });
+        continue;
+      }
+      const saved = await saveFabric(item);
+      results.push({
+        id: saved.id,
+        code: saved.code,
+        status: "migrated",
+        original_image_url: saved.original_image_url,
+      });
+    } catch (err) {
+      results.push({
+        id: item.id,
+        code: item.code,
+        status: "failed",
+        reason: err instanceof Error ? err.message : "unknown",
+      });
+    }
+  }
+
+  return results;
 }
 
 export async function incrementFabricScan(id: string): Promise<number> {

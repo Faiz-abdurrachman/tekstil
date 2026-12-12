@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { handleTelegramUpdate } from "../src/telegram/bot-handler";
+import { getPublicLinkReadiness } from "../src/lib/app-url";
 import {
   configureTelegramNetwork,
   isTelegramConfigured,
@@ -56,6 +57,22 @@ async function main() {
   console.log("  Mode: Local Long-Polling (tanpa ngrok)");
   console.log(`  Web App URL: ${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}`);
   console.log("  Kirim foto kain atau /start ke bot di HP Anda sekarang!");
+
+  const readiness = getPublicLinkReadiness();
+  if (!readiness.ready) {
+    console.warn("---------------------------------------------------------------");
+    console.warn("  [PERINGATAN] Tautan baju 3D untuk pembeli BELUM SIAP dibagikan:");
+    if (!readiness.isHttps) {
+      console.warn(`  - NEXT_PUBLIC_APP_URL = "${readiness.baseUrl}" (bukan https).`);
+      console.warn("    Isi dengan domain web produksi, mis. https://sanggit-wukirsari.vercel.app");
+    }
+    if (!readiness.sharedStorage) {
+      console.warn("  - BLOB_READ_WRITE_TOKEN kosong; kain bot tidak terbaca di web Vercel.");
+      console.warn("    Isi dengan token Blob yang SAMA seperti web produksi.");
+    }
+    console.warn("  Kit gambar & caption tetap jalan; hanya tombol tautan 3D yang tertahan.");
+    console.warn("---------------------------------------------------------------");
+  }
   console.log("===============================================================\n");
 
   let offset = 0;

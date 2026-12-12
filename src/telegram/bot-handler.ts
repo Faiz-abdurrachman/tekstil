@@ -32,7 +32,7 @@ import { calculateFabricCutting, MODEL_LABELS } from "@/core/cutting-engine";
 import { buildMarketingKit, motifDisplayName } from "@/core/marketing-templates";
 import type { FabricItem, GarmentModelType, GarmentSizeCode } from "@/core/types";
 import { SAMPLE_ARTISAN_GROUPS } from "@/data/sample-partners";
-import { getAppBaseUrl } from "@/lib/app-url";
+import { getAppBaseUrl, getPublicLinkReadiness } from "@/lib/app-url";
 import { FABRIC_ID_REGEX, generateSafeId } from "@/lib/security";
 import { isVercelBlobEnabled, listAllFabrics, getFabricById, saveFabric } from "@/lib/storage";
 import { parseCekCommand, parseEditReply, parseFabricCaption } from "./caption-parser";
@@ -483,10 +483,11 @@ async function sendFullKitAlbum(chatId: number, fabric: FabricItem, channel: Kit
 
 async function sendFullKitCaptions(chatId: number, fabric: FabricItem, promo: PromoPercent): Promise<void> {
   const baseUrl = getAppBaseUrl();
+  const ready = getPublicLinkReadiness().ready;
   const priced = promoFabric(fabric, promo);
   const captions = buildMarketingKit(priced, baseUrl);
   const tiktok = `Batik tulis Giriloyo · ${motifDisplayName(fabric)}\nHarga kain${promo ? " promo" : ""}: ${formatRp(priced.price_idr)}\nLihat 4 model baju 3D: ${baseUrl}/reka/${fabric.id}\n${captions.hashtags}`;
-  const shareable = (text: string) => baseUrl.startsWith("https://")
+  const shareable = (text: string) => ready
     ? text
     : text.replaceAll(`${baseUrl}/reka/${fabric.id}`, "[tautan 3D belum publik]")
         .replaceAll(`${baseUrl}/pasar/${fabric.id}`, "[tautan kit belum publik]");
@@ -983,7 +984,6 @@ async function handleCallback(update: TelegramUpdate): Promise<void> {
       await tgAnswerCallbackQuery(cq.id, "Kain tidak ditemukan.");
       return;
     }
-    const baseUrl = getAppBaseUrl();
 
     if (action === "kit") {
       await tgAnswerCallbackQuery(cq.id, "Pilih harga promo.");
@@ -995,10 +995,55 @@ async function handleCallback(update: TelegramUpdate): Promise<void> {
       return;
     }
     if (action === "kit_3d") {
-      await tgAnswerCallbackQuery(cq.id, "Membuka pratinjau 3D...");
-      await tgSendMessage(chatId, baseUrl.startsWith("https://")
-        ? `Pratinjau baju 3D untuk pembeli:\n${baseUrl}/reka/${fabric.id}`
-        : "Tautan baju 3D belum publik. Sambungkan bot ke penyimpanan bersama dan web produksi dahulu.");
+      await tgAnswerCallbackQuery(cq.id, "Menyiapkan tautan 3D...");
+      const readiness = getPublicLinkReadiness();
+      const rekaUrl = `${readiness.baseUrl}/reka/${fabric.id}`;
+      const kitUrl = `${readiness.baseUrl}/pasar/${fabric.id}`;
+      // Sample fabrics ship in code, so they always resolve on production.
+      // Custom fabrics only resolve if the bot uploaded them to the same Blob
+      // bucket the Vercel web app reads from — verify before promising a link.
+      let buyerReady = readiness.isHttps;
+      if (buyerReady && fabric.is_sample !== true) {
+        try {
+          const response = await fetch(
+            `${readiness.baseUrl}/api/fabrics/${encodeURIComponent(fabric.id)}`,
+            { cache: "no-store", signal: AbortSignal.timeout(8_000) }
+          );
+          buyerReady = response.ok;
+        } catch {
+          buyerReady = false;
+        }
+      }
+      if (!readiness.isHttps) {
+        await tgSendMessage(
+          chatId,
+          `Tautan baju 3D belum publik.\n\nTautan saat ini (hanya bisa dibuka di perangkat bot):\n${rekaUrl}\n\nPenyebab: NEXT_PUBLIC_APP_URL masih "${readiness.baseUrl}", bukan alamat https yang bisa dibuka pembeli.\nPerbaikan: isi NEXT_PUBLIC_APP_URL dengan domain web produksi, mis. https://sanggit-wukirsari.vercel.app, lalu jalankan ulang bot.`
+        );
+        return;
+      }
+      if (!buyerReady) {
+        await tgSendMessage(
+          chatId,
+          `Kain ${fabric.code} belum terbaca di web produksi, jadi tautan 3D-nya belum bisa dibuka pembeli.\n\nTautan (belum aktif):\n${rekaUrl}\n\nPenyebab: ${readiness.sharedStorage ? "kain ini belum tersinkron ke Blob" : "BLOB_READ_WRITE_TOKEN belum diisi di bot"}.\nPerbaikan: isi BLOB_READ_WRITE_TOKEN dengan token yang sama seperti web Vercel, lalu jalankan "pnpm blob:backfill" atau unggah ulang kain lewat bot ini.`
+        );
+        return;
+      }
+      // Buyer-ready: send the raw URLs on their own lines so a long-press copies
+      // the exact link to paste into WhatsApp, plus an inline open-in-browser button.
+      await tgSendMessage(
+        chatId,
+        [
+          `Tautan baju 3D — ${fabric.code} (${motifDisplayName(fabric)})`,
+          `Tekan lama pada tautan untuk menyalin, lalu tempel ke WhatsApp.`,
+          ``,
+          `Baju 3D + Try-On:`,
+          rekaUrl,
+          ``,
+          `Kit jualan (kartu + caption):`,
+          kitUrl,
+        ].join("\n"),
+        [[{ text: "🌐 Buka di browser", url: rekaUrl }]]
+      );
       return;
     }
     await tgAnswerCallbackQuery(cq.id);
@@ -1142,13 +1187,15 @@ async function handleCallback(update: TelegramUpdate): Promise<void> {
     const saved = await saveFabric(item);
     deleteDraft(draftId);
 
-    // A local read hits memory even when Blob failed. Verify via the public web
-    // API so a buyer on another device can actually access this item.
-    const baseUrl = getAppBaseUrl();
+    // A local read hits memory even when Blob failed. The production /reka page
+    // returns HTTP 200 for ANY id (it renders a client error), so it is not a
+    // trustworthy signal — verify through the JSON API, which 404s for items the
+    // web app cannot actually load.
+    const readiness = getPublicLinkReadiness();
     let publicReady = false;
-    if (baseUrl.startsWith("https://") && !saved.original_image_url.startsWith("data:")) {
+    if (readiness.isHttps && !saved.original_image_url.startsWith("data:")) {
       try {
-        const response = await fetch(`${baseUrl}/api/fabrics/${encodeURIComponent(saved.id)}`, {
+        const response = await fetch(`${readiness.baseUrl}/api/fabrics/${encodeURIComponent(saved.id)}`, {
           cache: "no-store",
           signal: AbortSignal.timeout(8_000),
         });
@@ -1161,14 +1208,19 @@ async function handleCallback(update: TelegramUpdate): Promise<void> {
       }
     }
     if (!publicReady) {
+      const reason = !readiness.isHttps
+        ? `NEXT_PUBLIC_APP_URL masih "${readiness.baseUrl}". Isi dengan domain https produksi.`
+        : !readiness.sharedStorage
+          ? "BLOB_READ_WRITE_TOKEN belum diisi di bot, jadi kain tidak tersinkron ke web produksi."
+          : "Kain tersimpan tetapi belum terbaca di web produksi.";
       await tgSendMessage(
         chatId,
-        "Kain tersimpan, tetapi link web pembeli belum terverifikasi. Coba buka link 3D di perangkat lain sebelum membagikannya. Periksa penyimpanan bersama (BLOB_READ_WRITE_TOKEN) bila halaman belum muncul."
+        `Kain tersimpan di galeri bot, tetapi link web pembeli belum siap.\n${reason}\nSetelah env diperbaiki, unggah ulang kain lewat bot agar tautan 3D bisa dibuka pembeli.`
       );
     }
 
-    const rekaUrl = `${baseUrl}/reka/${saved.id}`;
-    const isHttps = baseUrl.startsWith("https://");
+    const rekaUrl = `${readiness.baseUrl}/reka/${saved.id}`;
+    const isHttps = readiness.isHttps;
 
     const caption = [
       publicReady ? "KAIN TERBIT DI SANGGIT" : "KAIN TERSIMPAN — PERIKSA LINK WEB",
