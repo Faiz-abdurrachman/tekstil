@@ -1164,32 +1164,56 @@ const PRIMARY_CITATIONS = [
   },
 ] as const;
 
-const EXTERNAL_CITATIONS = [
+const EXTERNAL_CITATIONS: {
+  tag: string;
+  metric: string;
+  links: { label: string; href: string }[];
+}[] = [
   {
     tag: "BPS PODES 2024 / GSDI",
     metric: "315 UMKM batik · 25 penjahit · 18.563 jiwa · 16 dusun · Skor 95/100",
-    sourceLabel: "solidaritasdigital.id/#desa=3402090008",
-    href: "https://solidaritasdigital.id/#desa=3402090008",
+    links: [
+      {
+        label: "solidaritasdigital.id/#desa=3402090008",
+        href: "https://solidaritasdigital.id/#desa=3402090008",
+      },
+    ],
   },
   {
     tag: "UN TOURISM 2024",
     metric: "Desa Wukirsari terpilih Best Tourism Villages 2024 (Kolombia) & Juara 1 ADWI 2023",
-    sourceLabel: "tourism-villages.unwto.org/wukirsari",
-    href: "https://tourism-villages.unwto.org/en/villages/wukirsari-indonesia/",
+    links: [
+      {
+        label: "tourism-villages.unwto.org/wukirsari",
+        href: "https://tourism-villages.unwto.org/en/villages/wukirsari-indonesia/",
+      },
+    ],
   },
   {
     tag: "GOOGLE OFFICIAL (14 JUN 2023)",
-    metric: "59% pembeli online kecewa beda ekspektasi; 42% kurang terwakili model",
-    sourceLabel: "blog.google/ai-virtual-try-on-google-shopping",
-    href: "https://blog.google/products-and-platforms/products/shopping/ai-virtual-try-on-google-shopping/",
+    metric: '59% ("fifty-nine percent") kecewa beda ekspektasi; 42% kurang terwakili model',
+    links: [
+      {
+        label: "blog.google/ai-virtual-try-on",
+        href: "https://blog.google/products-and-platforms/products/shopping/ai-virtual-try-on-google-shopping/",
+      },
+    ],
   },
   {
     tag: "SHOPIFY OFFICIAL (3D & AR)",
-    metric: "+44% add-to-cart, +27% order (Rebecca Minkoff); rata-rata konversi 3D/AR +94%",
-    sourceLabel: "shopify.com/blog/ar-shopping",
-    href: "https://www.shopify.com/blog/ar-shopping",
+    metric: "+44% add-to-cart, +27% order (Rebecca Minkoff); rata-rata konversi 3D +94%",
+    links: [
+      {
+        label: "shopify.com/ar (+44%)",
+        href: "https://www.shopify.com/blog/ar-shopping",
+      },
+      {
+        label: "changelog.shopify.com (+94%)",
+        href: "https://changelog.shopify.com/posts/shop-adds-3d-and-augmented-reality-ar-previews",
+      },
+    ],
   },
-] as const;
+];
 
 export function Slide8DataSourcesAppendix() {
   return (
@@ -1251,26 +1275,33 @@ export function Slide8DataSourcesAppendix() {
 
           <div className="space-y-2">
             {EXTERNAL_CITATIONS.map((item) => (
-              <a
+              <div
                 key={item.tag}
-                href={item.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group block rounded-xl border border-[#EFE7DB] bg-white/95 px-3 py-2 transition-all hover:border-[#8B5A2B]/55 hover:bg-white hover:shadow-xs"
+                className="rounded-xl border border-[#EFE7DB] bg-white/95 px-3 py-2 transition-all hover:border-[#8B5A2B]/55 hover:bg-white hover:shadow-xs"
               >
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-mono text-[10px] font-extrabold tracking-[0.06em] text-[#8B5A2B]">
                     {item.tag}
                   </span>
-                  <span className="inline-flex min-w-0 items-center gap-1 font-mono text-[9.5px] font-semibold text-[#13294B] underline-offset-2 group-hover:text-[#8B5A2B] group-hover:underline">
-                    <span className="truncate">{item.sourceLabel}</span>
-                    <ExternalLink className="h-2.5 w-2.5 shrink-0" />
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    {item.links.map((lnk) => (
+                      <a
+                        key={lnk.href}
+                        href={lnk.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-w-0 items-center gap-1 font-mono text-[9.5px] font-semibold text-[#13294B] underline-offset-2 hover:text-[#8B5A2B] hover:underline"
+                      >
+                        <span className="truncate">{lnk.label}</span>
+                        <ExternalLink className="h-2.5 w-2.5 shrink-0" />
+                      </a>
+                    ))}
+                  </div>
                 </div>
                 <p className="mt-0.5 text-[11.5px] font-semibold leading-snug text-[#142235]">
                   {item.metric}
                 </p>
-              </a>
+              </div>
             ))}
 
             {/* System Evidence Card with direct links to both Eval Report JSON & live /api/traces */}
