@@ -29,7 +29,7 @@ import {
   WORKER_MONTHLY_BASE_IDR,
 } from "@/data/presentation-slides";
 import { AGAR_SPRING, EXPO_OUT } from "../motion";
-import { CountUp, GlassPanel, MaskedReveal } from "./GlassPrimitives";
+import { GlassPanel, MaskedReveal } from "./GlassPrimitives";
 
 const GarmentCanvas = dynamic(
   () => import("@/three/GarmentCanvas").then((m) => m.GarmentCanvas),
@@ -96,7 +96,7 @@ function SlideHeading({
   accentTitle?: string;
 }) {
   return (
-    <div className="max-w-4xl space-y-1.5">
+    <div className="max-w-5xl space-y-1">
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
@@ -125,21 +125,21 @@ function SlideHeading({
 }
 
 /* ==========================================================================
-   SLIDE 01: LATAR BELAKANG MASALAH (STEPPED REVEAL: KAIN DATAR -> KERAGUAN)
+   SLIDE 01: LATAR BELAKANG MASALAH
    ========================================================================== */
 export function Slide1ProblemHook({
-  beat,
+  beat: _beat,
   onAdvance,
 }: {
   beat: number;
   onAdvance: () => void;
 }) {
   const reduced = useReducedMotion();
-  const showDoubt = beat >= 1;
+  void _beat;
 
   return (
     <div className="grid grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-10">
-      <div className="space-y-5 lg:col-span-6">
+      <div className="space-y-4 lg:col-span-6">
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -176,23 +176,23 @@ export function Slide1ProblemHook({
           className="max-w-lg text-[15px] font-medium leading-relaxed text-[#525D6B] sm:text-base"
         >
           Selembar batik tulis Giriloyo dijual{" "}
-          <strong className="text-[#142235]">Rp 800 rb – 2,5 jt</strong>{" "}
+          <strong className="text-[#142235]">Rp 800 rb sampai 2,5 jt</strong>{" "}
           (2,5 × 1,10 m). Saat kunjungan{" "}
           <strong className="text-[#142235]">~45.000 wisatawan/th</strong>{" "}
-          melandai, penjualan online menjadi penopang utama—namun pembeli hanya
+          melandai, penjualan online menjadi penopang utama, padahal pembeli hanya
           melihat foto lembaran kain datar.
         </motion.p>
 
         <div className="grid grid-cols-3 gap-2.5 pt-1">
           <div className="rounded-2xl border border-[#E7DAC7] bg-white/80 px-3.5 py-2.5">
             <p className="font-mono text-base font-extrabold tabular-nums text-[#142235] sm:text-lg">
-              2–3 bln
+              2-3 bln
             </p>
-            <p className="text-[11px] font-medium text-[#525D6B]">Proses canting & warna</p>
+            <p className="text-[11px] font-medium text-[#525D6B]">Proses canting &amp; warna</p>
           </div>
           <div className="rounded-2xl border border-[#E7DAC7] bg-white/80 px-3.5 py-2.5">
             <p className="font-mono text-base font-extrabold tabular-nums text-[#8B5A2B] sm:text-lg">
-              ~100–125
+              ~100-125
             </p>
             <p className="text-[11px] font-medium text-[#525D6B]">Lembar terjual / bln</p>
           </div>
@@ -210,7 +210,7 @@ export function Slide1ProblemHook({
             onClick={onAdvance}
             className="glass-interactive inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#13294B] px-5 py-2.5 text-xs font-bold text-white shadow-[0_14px_30px_-10px_rgba(19,41,75,0.42)] hover:bg-[#1E3B68] sm:text-sm"
           >
-            <span>{showDoubt ? "Lihat Bukti Lapangan" : "Kenapa Pembeli Ragu?"}</span>
+            <span>Lihat Bukti Lapangan</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
           <span className="font-mono text-[11px] font-semibold text-[#8B5A2B]">
@@ -219,7 +219,7 @@ export function Slide1ProblemHook({
         </div>
       </div>
 
-      {/* Right: Authentic flat cloth inside minimal browser frame (harness .shot style) */}
+      {/* Right: Authentic flat cloth inside minimal browser frame */}
       <motion.div
         className="lg:col-span-6"
         initial={
@@ -246,11 +246,11 @@ export function Slide1ProblemHook({
               katalog-online · foto-kain-datar.jpg
             </span>
             <span className="font-mono text-[10px] font-bold text-[#8B5A2B]">
-              Rp 800 rb – 2,5 jt
+              Rp 800 rb - 2,5 jt
             </span>
           </div>
 
-          <div className="relative h-[285px] w-full overflow-hidden rounded-[20px] border border-[#E5DACB] bg-[#FAF7F2] sm:h-[330px]">
+          <div className="relative h-[275px] w-full overflow-hidden rounded-[20px] border border-[#E5DACB] bg-[#FAF7F2] sm:h-[315px]">
             <img
               src="/dokumentasi/kain-mentahan-galeri.jpg"
               alt="Foto asli lembaran kain batik tulis mentahan di Galeri Giriloyo"
@@ -265,45 +265,23 @@ export function Slide1ProblemHook({
               FOTO ASLI GALERI GIRILOYO · KAIN 2,5 × 1,10 M
             </span>
 
-            {/* Stepped Beat 2: Buyer hesitation callout overlay */}
-            <AnimatePresence>
-              {showDoubt ? (
-                <motion.div
-                  initial={{ opacity: 0, y: 18, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 12 }}
-                  transition={{ duration: 0.36, ease: EXPO_OUT }}
-                  className="absolute right-3 bottom-3 left-3 rounded-2xl border border-white/25 bg-white/95 p-3.5 shadow-xl backdrop-blur-md"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="space-y-1">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#BE123C]">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#BE123C]" />
-                        Hambatan Checkout Jarak Jauh
-                      </span>
-                      <p className="text-xs font-bold leading-snug text-[#142235] sm:text-[13px]">
-                        &ldquo;Kalau kain 2,5 meter ini dijahit jadi kemeja atau tunik,
-                        jatuh motifnya di badan seperti apa?&rdquo;
-                      </p>
-                    </div>
-                  </div>
-                </motion.div>
-              ) : (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="absolute right-3 bottom-3 left-3 flex items-center justify-between text-white"
-                >
-                  <p className="text-xs font-semibold">
-                    Yang dilihat pembeli online hari ini: hanya lembaran datar.
-                  </p>
-                  <span className="rounded-full bg-white/20 px-2.5 py-0.5 font-mono text-[10px] font-bold">
-                    Tekan →
-                  </span>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.42, delay: 0.2, ease: EXPO_OUT }}
+              className="absolute right-3 bottom-3 left-3 rounded-2xl border border-white/25 bg-white/95 p-3 shadow-xl backdrop-blur-md"
+            >
+              <div className="space-y-1">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#BE123C]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#BE123C]" />
+                  Hambatan Checkout Jarak Jauh
+                </span>
+                <p className="text-xs font-bold leading-snug text-[#142235] sm:text-[13px]">
+                  &ldquo;Kalau kain 2,5 meter ini dijahit jadi kemeja atau tunik,
+                  jatuh motifnya di badan seperti apa?&rdquo;
+                </p>
+              </div>
+            </motion.div>
           </div>
         </GlassPanel>
       </motion.div>
@@ -320,38 +298,37 @@ const FIELD_TABS = [
   { id: "penjahit", label: "Sisi Penjahit" },
 ] as const;
 
-export function Slide2FieldData({ beat }: { beat: number }) {
+export function Slide2FieldData({ beat: _beat }: { beat: number }) {
   const [activeTab, setActiveTab] = useState<(typeof FIELD_TABS)[number]["id"]>("pembeli");
-  const showHardData = beat >= 1;
+  void _beat;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3.5">
       <SlideHeading
         eyebrow="02 · DATA TEMUAN LAPANGAN (WAWANCARA GIRILOYO · 10 DES 2026)"
         title="Kebutuhannya nyata."
         accentTitle="Di galeri sudah ada pola kaca."
       />
 
-      <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
-        {/* Left: Real Field Photo of Pola Kaca with animated harness highlight box */}
+      <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
+        {/* Left: Real Field Photo of Pola Kaca with animated highlight box */}
         <GlassPanel
           tone="elevated"
           rounded="3xl"
-          className="flex flex-col justify-between gap-4 p-4 sm:p-5 lg:col-span-6"
+          className="flex flex-col justify-between gap-3 p-4 lg:col-span-6"
         >
           <div className="grid grid-cols-12 gap-3">
             {/* Pola Kaca main evidence photo */}
-            <div className="relative col-span-7 h-[225px] overflow-hidden rounded-2xl border border-[#E5DACB] bg-[#FAF7F2] sm:h-[250px]">
+            <div className="relative col-span-7 h-[205px] overflow-hidden rounded-2xl border border-[#E5DACB] bg-[#FAF7F2] sm:h-[225px]">
               <img
                 src="/dokumentasi/pola-kaca-galeri.jpg"
                 alt="Foto asli pola kaca kerangka kemeja di Galeri Paguyuban Giriloyo"
                 className="h-full w-full object-cover object-left"
               />
-              {/* Harness-style highlight box framing the physical stencil */}
               <motion.div
                 initial={{ opacity: 0, scale: 0.92 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.5, delay: 0.25, ease: EXPO_OUT }}
+                transition={{ duration: 0.5, delay: 0.2, ease: EXPO_OUT }}
                 aria-hidden="true"
                 className="harness-hl pointer-events-none absolute top-[18%] left-[12%] h-[58%] w-[64%] rounded-xl"
               />
@@ -359,12 +336,12 @@ export function Slide2FieldData({ beat }: { beat: number }) {
                 GALERI FISIK · POLA KACA
               </span>
               <span className="absolute right-2.5 bottom-2.5 left-2.5 rounded-xl bg-black/65 px-2.5 py-1.5 text-[10.5px] font-semibold text-white backdrop-blur-xs">
-                Baru 1 model kemeja & hanya ada di galeri
+                Baru 1 model, 1 arah, &amp; 1 ukuran
               </span>
             </div>
 
             {/* Flat online cloth comparison */}
-            <div className="relative col-span-5 h-[225px] overflow-hidden rounded-2xl border border-[#E5DACB] bg-[#FAF7F2] sm:h-[250px]">
+            <div className="relative col-span-5 h-[205px] overflow-hidden rounded-2xl border border-[#E5DACB] bg-[#FAF7F2] sm:h-[225px]">
               <img
                 src="/dokumentasi/kain-mentahan-galeri.jpg"
                 alt="Foto kain batik tulis lembaran datar untuk katalog online"
@@ -379,23 +356,23 @@ export function Slide2FieldData({ beat }: { beat: number }) {
             </div>
           </div>
 
-          <p className="text-xs font-medium leading-relaxed text-[#475569] sm:text-[13px]">
+          <p className="text-xs font-medium leading-relaxed text-[#475569] sm:text-[12.5px]">
             <strong className="text-[#142235]">Bukti dari pengurus (W1 &amp; W2):</strong>{" "}
-            Web desa (<span className="font-mono text-[#8B5A2B]">batikgiriloyo.id</span>) sudah ramai
-            sebagai pintu survei, tapi transaksi dominan offline. Pengurus sampai membeli pola kaca
-            fisik agar tamu bisa membayangkan bajunya—alat ini belum ada di HP pembeli online.
+            Web desa (<span className="font-mono text-[#8B5A2B]">batikgiriloyo.id</span>) ramai
+            sebagai pintu survei, tapi transaksi dominan offline. Di galeri sudah ada pola kaca
+            fisik untuk membayangkan kemeja, tapi di HP pembeli online belum ada alatnya.
           </p>
         </GlassPanel>
 
-        {/* Right: 3 Verified Giriloyo Data Pillars + Interactive Focus Tabs */}
+        {/* Right: 3 Verified Giriloyo & Official Data Pillars */}
         <GlassPanel
           tone="azure"
           rounded="3xl"
-          className="flex flex-col justify-between gap-4 p-4 sm:p-5 lg:col-span-6"
+          className="flex flex-col justify-between gap-3 p-4 lg:col-span-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#8B5A2B]">
-              3 TEMUAN KERAS · GIRILOYO &amp; GSDI
+              3 TEMUAN KERAS · GIRILOYO, GSDI &amp; GOOGLE
             </span>
             <div className="flex items-center gap-1 rounded-full border border-[#E5D5C0] bg-white/85 p-0.5">
               {FIELD_TABS.map((t) => {
@@ -405,7 +382,7 @@ export function Slide2FieldData({ beat }: { beat: number }) {
                     key={t.id}
                     type="button"
                     onClick={() => setActiveTab(t.id)}
-                    className={`cursor-pointer rounded-full px-2.5 py-1 font-mono text-[10px] font-bold transition-colors ${
+                    className={`cursor-pointer rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold transition-colors ${
                       active
                         ? "bg-[#13294B] text-white"
                         : "text-[#525D6B] hover:text-[#142235]"
@@ -419,28 +396,25 @@ export function Slide2FieldData({ beat }: { beat: number }) {
           </div>
 
           {/* 3 Compact Data Blocks */}
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {/* Metric 1: 1/35 pengurus with 35-dot matrix */}
             <motion.div
-              animate={{
-                opacity: showHardData || activeTab === "penjual" ? 1 : 0.45,
-                scale: activeTab === "penjual" ? 1.01 : 1,
-              }}
-              transition={{ duration: 0.3, ease: EXPO_OUT }}
+              animate={{ scale: activeTab === "penjual" ? 1.01 : 1 }}
+              transition={{ duration: 0.25, ease: EXPO_OUT }}
               onClick={() => setActiveTab("penjual")}
-              className={`cursor-pointer rounded-2xl border p-3.5 transition-colors ${
+              className={`cursor-pointer rounded-2xl border p-3 transition-colors ${
                 activeTab === "penjual"
                   ? "border-[#8B5A2B] bg-white shadow-sm"
-                  : "border-[#EADBC8] bg-white/80"
+                  : "border-[#EADBC8] bg-white/85"
               }`}
             >
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="font-mono text-2xl font-extrabold tabular-nums text-[#8B5A2B]">
-                    1 <span className="text-sm font-bold text-[#525D6B]">dari 35 pengurus</span>
+                  <p className="font-mono text-xl font-extrabold tabular-nums text-[#8B5A2B]">
+                    1 <span className="text-xs font-bold text-[#525D6B]">dari 35 pengurus</span>
                   </p>
-                  <p className="mt-0.5 text-xs font-medium text-[#475569]">
-                    Mayoritas ibu pembatik senior; baru 1 pengurus muda rutin pegang konten online.
+                  <p className="mt-0.5 text-[11.5px] font-medium text-[#475569]">
+                    Mayoritas ibu pembatik senior; baru 1 pengurus rutin pegang operasional digital.
                   </p>
                 </div>
                 <div
@@ -461,28 +435,25 @@ export function Slide2FieldData({ beat }: { beat: number }) {
 
             {/* Metric 2: Tailoring cost Rp 250k vs Rp 500-700k */}
             <motion.div
-              animate={{
-                opacity: showHardData || activeTab === "penjahit" ? 1 : 0.45,
-                scale: activeTab === "penjahit" ? 1.01 : 1,
-              }}
-              transition={{ duration: 0.3, ease: EXPO_OUT }}
+              animate={{ scale: activeTab === "penjahit" ? 1.01 : 1 }}
+              transition={{ duration: 0.25, ease: EXPO_OUT }}
               onClick={() => setActiveTab("penjahit")}
-              className={`cursor-pointer rounded-2xl border p-3.5 transition-colors ${
+              className={`cursor-pointer rounded-2xl border p-3 transition-colors ${
                 activeTab === "penjahit"
                   ? "border-[#0F766E] bg-white shadow-sm"
-                  : "border-[#EADBC8] bg-white/80"
+                  : "border-[#EADBC8] bg-white/85"
               }`}
             >
               <div className="flex items-baseline justify-between gap-2">
-                <p className="font-mono text-xl font-extrabold tabular-nums text-[#0F766E]">
+                <p className="font-mono text-lg font-extrabold tabular-nums text-[#0F766E]">
                   Rp 250 rb{" "}
                   <span className="text-xs font-semibold text-[#525D6B]">
-                    vs Rp 500–700 rb di luar desa
+                    vs Rp 500-700 rb di luar desa
                   </span>
                 </p>
                 <span className="font-mono text-[10px] font-bold text-[#0F766E]">HEMAT ~50%</span>
               </div>
-              <div className="mt-2 space-y-1.5">
+              <div className="mt-1.5 space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="w-20 font-mono text-[10px] font-bold text-[#0F766E]">
                     Desa (25)
@@ -490,8 +461,8 @@ export function Slide2FieldData({ beat }: { beat: number }) {
                   <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#EFE7DB]">
                     <motion.div
                       initial={{ width: 0 }}
-                      animate={{ width: showHardData ? "40%" : "25%" }}
-                      transition={{ duration: 0.55, ease: EXPO_OUT }}
+                      animate={{ width: "40%" }}
+                      transition={{ duration: 0.5, ease: EXPO_OUT }}
                       className="h-full rounded-full bg-[#0F766E]"
                     />
                   </div>
@@ -503,8 +474,8 @@ export function Slide2FieldData({ beat }: { beat: number }) {
                   <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#EFE7DB]">
                     <motion.div
                       initial={{ width: 0 }}
-                      animate={{ width: showHardData ? "92%" : "60%" }}
-                      transition={{ duration: 0.65, delay: 0.08, ease: EXPO_OUT }}
+                      animate={{ width: "92%" }}
+                      transition={{ duration: 0.58, delay: 0.06, ease: EXPO_OUT }}
                       className="h-full rounded-full bg-[#94A3B8]"
                     />
                   </div>
@@ -512,31 +483,29 @@ export function Slide2FieldData({ beat }: { beat: number }) {
               </div>
             </motion.div>
 
-            {/* Metric 3: GSDI ratio + boutique AI gap */}
+            {/* Metric 3: Official Google 59% buyer expectation gap + GSDI ratio */}
             <motion.div
-              animate={{
-                opacity: showHardData || activeTab === "pembeli" ? 1 : 0.45,
-                scale: activeTab === "pembeli" ? 1.01 : 1,
-              }}
-              transition={{ duration: 0.3, ease: EXPO_OUT }}
+              animate={{ scale: activeTab === "pembeli" ? 1.01 : 1 }}
+              transition={{ duration: 0.25, ease: EXPO_OUT }}
               onClick={() => setActiveTab("pembeli")}
-              className={`cursor-pointer rounded-2xl border p-3.5 transition-colors ${
+              className={`cursor-pointer rounded-2xl border p-3 transition-colors ${
                 activeTab === "pembeli"
                   ? "border-[#13294B] bg-white shadow-sm"
-                  : "border-[#EADBC8] bg-white/80"
+                  : "border-[#EADBC8] bg-white/85"
               }`}
             >
               <div className="flex items-center justify-between gap-2">
                 <p className="font-mono text-lg font-extrabold tabular-nums text-[#13294B]">
-                  315 usaha batik : 25 penjahit
+                  59% pembeli kecewa{" "}
+                  <span className="text-xs font-semibold text-[#525D6B]">· 315 UMKM batik</span>
                 </p>
-                <span className="rounded-full bg-[#EEF3F9] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#13294B]">
-                  GSDI 3402090008 · 95/100
+                <span className="rounded-full bg-[#EEF3F9] px-2 py-0.5 font-mono text-[9.5px] font-bold text-[#13294B]">
+                  Google &amp; GSDI
                 </span>
               </div>
-              <p className="mt-1 text-xs font-medium text-[#475569]">
-                Butik mitra di Jakarta sudah memakai AI untuk visualisasi kain jadi baju; pengrajin
-                desa butuh alat serupa yang cukup diklik tanpa rumit.
+              <p className="mt-1 text-[11.5px] font-medium text-[#475569]">
+                59% pembeli online kecewa karena baju di badan beda dari foto datar (Google);
+                di Wukirsari 315 usaha batik dan 25 penjahit butuh alat visualisasi yang mudah diklik.
               </p>
             </motion.div>
           </div>
@@ -550,26 +519,28 @@ export function Slide2FieldData({ beat }: { beat: number }) {
    SLIDE 03: SOLUSI SANGGIT — INTERACTIVE SVG FLOW MAP (HARNESS STYLE)
    ========================================================================== */
 export function Slide3SolutionFlow({
-  beat,
-  onSelectBeat,
+  beat: _beat,
+  onSelectBeat: _onSelectBeat,
 }: {
   beat: number;
   onSelectBeat: (b: number) => void;
 }) {
-  const activeIdx = Math.min(SOLUTION_STATIONS.length - 1, Math.max(0, beat));
+  void _beat;
+  void _onSelectBeat;
+  const [activeIdx, setActiveIdx] = useState(0);
   const current = SOLUTION_STATIONS[activeIdx];
   const progressPct = ((activeIdx + 1) / SOLUTION_STATIONS.length) * 100;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3.5">
       <SlideHeading
         eyebrow="03 · SOLUSI SANGGIT · 1 FOTO KAIN, 2 SISI TERJAWAB"
         title="Bot membantu penjual promosi."
         accentTitle="3D membantu pembeli yakin."
       />
 
-      {/* Interactive 4-Station Flow Track (harness actSVG inspired) */}
-      <GlassPanel tone="elevated" rounded="3xl" className="p-5 sm:p-6">
+      {/* Interactive 4-Station Flow Track */}
+      <GlassPanel tone="elevated" rounded="3xl" className="p-4 sm:p-5">
         <div className="relative">
           {/* Connecting SVG track line visible on md+ */}
           <svg
@@ -611,13 +582,13 @@ export function Slide3SolutionFlow({
                 <button
                   key={station.id}
                   type="button"
-                  onClick={() => onSelectBeat(idx)}
-                  className={`group relative flex cursor-pointer flex-col items-start rounded-2xl border p-3.5 text-left transition-all ${
+                  onClick={() => setActiveIdx(idx)}
+                  className={`group relative flex cursor-pointer flex-col items-start rounded-2xl border p-3 text-left transition-all ${
                     isCurrent
                       ? "border-[#8B5A2B] bg-white shadow-[0_14px_30px_-14px_rgba(139,90,43,0.3)]"
                       : isReached
                         ? "border-[#E5D7C4] bg-[#FCF9F4]"
-                        : "border-[#EFE7DB] bg-white/60 opacity-70 hover:opacity-100"
+                        : "border-[#EFE7DB] bg-white/75 opacity-85 hover:opacity-100"
                   }`}
                 >
                   <div className="flex w-full items-center justify-between gap-2">
@@ -639,7 +610,7 @@ export function Slide3SolutionFlow({
                     </span>
                   </div>
 
-                  <p className="mt-3 text-sm font-extrabold text-[#142235]">{station.short}</p>
+                  <p className="mt-2.5 text-sm font-extrabold text-[#142235]">{station.short}</p>
                   <p className="mt-0.5 font-mono text-[10.5px] font-semibold text-[#525D6B]">
                     {station.owner}
                   </p>
@@ -657,9 +628,9 @@ export function Slide3SolutionFlow({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.28, ease: EXPO_OUT }}
-            className="mt-5 grid grid-cols-1 items-center gap-4 rounded-2xl border border-[#EADBC8] bg-[#FCF9F4] p-4 sm:p-5 lg:grid-cols-12"
+            className="mt-4 grid grid-cols-1 items-center gap-4 rounded-2xl border border-[#EADBC8] bg-[#FCF9F4] p-4 lg:grid-cols-12"
           >
-            <div className="space-y-1.5 lg:col-span-8">
+            <div className="space-y-1 lg:col-span-8">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-mono text-xs font-extrabold text-[#8B5A2B]">
                   TAHAP {current.step} / 04
@@ -668,10 +639,10 @@ export function Slide3SolutionFlow({
                   {current.metric}
                 </span>
               </div>
-              <h3 className="text-lg font-extrabold text-[#142235] sm:text-xl">
+              <h3 className="text-base font-extrabold text-[#142235] sm:text-lg">
                 {current.title}
               </h3>
-              <p className="text-sm font-medium leading-relaxed text-[#475569]">
+              <p className="text-xs font-medium leading-relaxed text-[#475569] sm:text-sm">
                 {current.detail}
               </p>
             </div>
@@ -691,7 +662,7 @@ export function Slide3SolutionFlow({
                 </div>
               </div>
               <p className="font-mono text-[10.5px] font-semibold text-[#525D6B]">
-                Klik tahap lain atau tekan → untuk melangkah
+                Klik kartu tahap 01 sampai 04 untuk lihat detail
               </p>
             </div>
           </motion.div>
@@ -699,7 +670,7 @@ export function Slide3SolutionFlow({
       </GlassPanel>
 
       {/* Honest Guardrail Footer */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E7DAC7] bg-white/75 px-4 py-2.5 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E7DAC7] bg-white/75 px-4 py-2 text-xs">
         <div className="flex items-center gap-2 text-[#142235]">
           <ShieldCheck className="h-4 w-4 shrink-0 text-[#0F766E]" />
           <span>
@@ -744,19 +715,19 @@ export function Slide4LiveDemoStage() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <SlideHeading
         eyebrow="04 · DEMO LIVE · BOT PENJUAL & LAYAR 3D PEMBELI"
         title="Satu kain yang sama."
-        accentTitle="Siap jual di Telegram, siap putar di 3D."
+        accentTitle="Jual di Telegram, putar 3D di web."
       />
 
-      <div className="grid grid-cols-1 items-center gap-5 lg:grid-cols-12">
-        {/* Left (6 cols): Clean Seller Telegram Bot Live Demo Cue (no 5 PNG cards embedded) */}
+      <div className="grid grid-cols-1 items-center gap-4 lg:grid-cols-12">
+        {/* Left (6 cols): Clean Seller Telegram Bot Live Demo Cue */}
         <GlassPanel
           tone="elevated"
           rounded="3xl"
-          className="flex flex-col justify-between gap-4 p-4 sm:p-5 lg:col-span-6"
+          className="flex flex-col justify-between gap-3 p-4 lg:col-span-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="inline-flex items-center gap-2">
@@ -772,38 +743,38 @@ export function Slide4LiveDemoStage() {
                 </p>
               </div>
             </div>
-            <span className="rounded-full bg-[#FBF3E8] px-2.5 py-1 font-mono text-[10px] font-bold text-[#8B5A2B]">
+            <span className="rounded-full bg-[#FBF3E8] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#8B5A2B]">
               Demo langsung di Telegram
             </span>
           </div>
 
           {/* 3-step live demo trigger track */}
           <div className="grid grid-cols-3 gap-2">
-            <div className="rounded-2xl border border-[#EADBC8] bg-[#FCF9F4] p-3">
+            <div className="rounded-2xl border border-[#EADBC8] bg-[#FCF9F4] p-2.5">
               <span className="font-mono text-[10px] font-extrabold text-[#8B5A2B]">LANGKAH 1</span>
-              <p className="mt-1 text-xs font-extrabold text-[#142235]">Pilih Kain &amp; Promo</p>
-              <p className="mt-0.5 text-[11px] leading-snug text-[#525D6B]">
+              <p className="mt-0.5 text-xs font-extrabold text-[#142235]">Pilih Kain &amp; Promo</p>
+              <p className="mt-0.5 text-[10.5px] leading-snug text-[#525D6B]">
                 Diskon tombol 0 / 5 / 10 / 15%, harga web tetap aman.
               </p>
             </div>
-            <div className="rounded-2xl border border-[#EADBC8] bg-[#FCF9F4] p-3">
+            <div className="rounded-2xl border border-[#EADBC8] bg-[#FCF9F4] p-2.5">
               <span className="font-mono text-[10px] font-extrabold text-[#8B5A2B]">LANGKAH 2</span>
-              <p className="mt-1 text-xs font-extrabold text-[#142235]">Generate 5 Kartu</p>
-              <p className="mt-0.5 text-[11px] leading-snug text-[#525D6B]">
+              <p className="mt-0.5 text-xs font-extrabold text-[#142235]">Generate 5 Kartu</p>
+              <p className="mt-0.5 text-[10.5px] leading-snug text-[#525D6B]">
                 1 kain asli + 4 model baju simulasi + QR 3D.
               </p>
             </div>
-            <div className="rounded-2xl border border-[#EADBC8] bg-[#FCF9F4] p-3">
+            <div className="rounded-2xl border border-[#EADBC8] bg-[#FCF9F4] p-2.5">
               <span className="font-mono text-[10px] font-extrabold text-[#0F766E]">LANGKAH 3</span>
-              <p className="mt-1 text-xs font-extrabold text-[#142235]">Siap Posting</p>
-              <p className="mt-0.5 text-[11px] leading-snug text-[#525D6B]">
+              <p className="mt-0.5 text-xs font-extrabold text-[#142235]">Siap Posting</p>
+              <p className="mt-0.5 text-[10.5px] leading-snug text-[#525D6B]">
                 Format &amp; caption terpisah per kanal jualan.
               </p>
             </div>
           </div>
 
           {/* Multi-platform output selector */}
-          <div className="space-y-2.5 rounded-2xl border border-[#E7DAC7] bg-white p-3.5">
+          <div className="space-y-2 rounded-2xl border border-[#E7DAC7] bg-white p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[#13294B]">
                 <MessageSquareText className="h-3.5 w-3.5 text-[#8B5A2B]" />
@@ -837,7 +808,7 @@ export function Slide4LiveDemoStage() {
               </span>
             </div>
 
-            <p className="rounded-xl bg-[#FAF7F2] px-3 py-2 text-[11.5px] leading-relaxed text-[#475569]">
+            <p className="rounded-xl bg-[#FAF7F2] px-3 py-1.5 text-[11px] leading-relaxed text-[#475569]">
               &ldquo;{activeChannel.captionSample}&rdquo;
             </p>
           </div>
@@ -847,7 +818,7 @@ export function Slide4LiveDemoStage() {
             <Link
               href="/reka/kain_wkr_001?mode=mobile"
               target="_blank"
-              className="glass-interactive inline-flex items-center gap-1.5 rounded-full bg-[#13294B] px-4 py-2 text-xs font-bold text-white"
+              className="glass-interactive inline-flex items-center gap-1.5 rounded-full bg-[#13294B] px-4 py-1.5 text-xs font-bold text-white"
             >
               <Rotate3d className="h-3.5 w-3.5" />
               <span>Buka Studio 3D</span>
@@ -856,7 +827,7 @@ export function Slide4LiveDemoStage() {
             <Link
               href="/jahit/kain_wkr_001?mode=mobile"
               target="_blank"
-              className="glacial-pill glass-interactive inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-[#0F766E]"
+              className="glacial-pill glass-interactive inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#0F766E]"
             >
               <Scissors className="h-3.5 w-3.5" />
               <span>Buka Cek Jahit XXL</span>
@@ -865,7 +836,7 @@ export function Slide4LiveDemoStage() {
             <Link
               href="/pasar/kain_wkr_001?mode=mobile"
               target="_blank"
-              className="glacial-pill glass-interactive inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-[#8B5A2B]"
+              className="glacial-pill glass-interactive inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#8B5A2B]"
             >
               <QrCode className="h-3.5 w-3.5" />
               <span>Kit Web /pasar</span>
@@ -873,15 +844,15 @@ export function Slide4LiveDemoStage() {
           </div>
         </GlassPanel>
 
-        {/* Right (6 cols): Hybrid DemoPhoneFrame (Zero-Lag Capture default + 1-click Live 3D) */}
-        <div className="flex flex-col items-center gap-3 lg:col-span-6">
+        {/* Right (6 cols): Hybrid DemoPhoneFrame sized cleanly so it NEVER clips 720p projectors */}
+        <div className="flex flex-col items-center gap-2.5 lg:col-span-6">
           {/* Top Hybrid Mode Switcher */}
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <div className="inline-flex items-center gap-1 rounded-full border border-[#E5D5C0] bg-white/90 p-1 shadow-xs">
+            <div className="inline-flex items-center gap-1 rounded-full border border-[#E5D5C0] bg-white/90 p-0.5 shadow-xs">
               <button
                 type="button"
                 onClick={() => setPhoneMode("capture")}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10.5px] font-bold transition-colors ${
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-bold transition-colors ${
                   phoneMode === "capture"
                     ? "bg-[#13294B] text-white"
                     : "text-[#525D6B] hover:text-[#142235]"
@@ -893,7 +864,7 @@ export function Slide4LiveDemoStage() {
               <button
                 type="button"
                 onClick={() => setPhoneMode("live3d")}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10.5px] font-bold transition-colors ${
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-bold transition-colors ${
                   phoneMode === "live3d"
                     ? "bg-[#8B5A2B] text-white"
                     : "text-[#525D6B] hover:text-[#142235]"
@@ -905,7 +876,7 @@ export function Slide4LiveDemoStage() {
             </div>
 
             {phoneMode === "capture" ? (
-              <div className="inline-flex items-center gap-1 rounded-full border border-[#E5D5C0] bg-white/80 p-1">
+              <div className="inline-flex items-center gap-1 rounded-full border border-[#E5D5C0] bg-white/80 p-0.5">
                 {CAPTURE_SCREENS.map((screen) => (
                   <button
                     key={screen.id}
@@ -922,7 +893,7 @@ export function Slide4LiveDemoStage() {
                 ))}
               </div>
             ) : (
-              <div className="inline-flex items-center gap-1 rounded-full border border-[#E5D5C0] bg-white/80 p-1">
+              <div className="inline-flex items-center gap-1 rounded-full border border-[#E5D5C0] bg-white/80 p-0.5">
                 {LIVE_MODELS.map((m) => (
                   <button
                     key={m.id}
@@ -941,10 +912,14 @@ export function Slide4LiveDemoStage() {
             )}
           </div>
 
-          {/* DemoPhoneFrame sized proportionally so it never clips on 720p projectors */}
+          {/* DemoPhoneFrame sized dynamically so total height fits inside 720p with 0px overflow */}
           <div
             className="flex items-center justify-center"
-            style={{ "--phone-w": "min(204px, 24vh)" } as React.CSSProperties}
+            style={
+              {
+                "--phone-w": "clamp(155px, calc((100dvh - 345px) * 0.462), 196px)",
+              } as React.CSSProperties
+            }
           >
             <DemoPhoneFrame>
               {phoneMode === "capture" ? (
@@ -954,7 +929,7 @@ export function Slide4LiveDemoStage() {
                     alt={`Tangkapan layar ${activeCapture.label} SANGGIT`}
                     className="h-full w-full object-cover object-top"
                   />
-                  <div className="pointer-events-none absolute right-2 bottom-2 left-2 rounded-xl bg-[#142235]/84 px-2.5 py-1.5 text-center font-mono text-[9px] font-semibold text-white backdrop-blur-xs">
+                  <div className="pointer-events-none absolute right-2 bottom-2 left-2 rounded-xl bg-[#142235]/84 px-2 py-1 text-center font-mono text-[8.5px] font-semibold text-white backdrop-blur-xs">
                     {activeCapture.caption}
                   </div>
                 </div>
@@ -967,22 +942,22 @@ export function Slide4LiveDemoStage() {
                       autoRotate
                       className="h-full w-full"
                     />
-                    <span className="pointer-events-none absolute top-2 left-2 rounded-full bg-white/90 px-2 py-0.5 font-mono text-[9px] font-bold text-[#0F766E] shadow-xs">
+                    <span className="pointer-events-none absolute top-2 left-2 rounded-full bg-white/90 px-2 py-0.5 font-mono text-[8.5px] font-bold text-[#0F766E] shadow-xs">
                       3D LIVE · 0% AI
                     </span>
                   </div>
-                  <div className="flex items-center justify-between border-t border-[#E8DEC8] bg-white/95 px-2.5 py-2">
-                    <span className="truncate font-mono text-[9.5px] font-bold text-[#142235]">
+                  <div className="flex items-center justify-between border-t border-[#E8DEC8] bg-white/95 px-2 py-1.5">
+                    <span className="truncate font-mono text-[9px] font-bold text-[#142235]">
                       {activeSwatch.name}
                     </span>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1">
                       {LIVE_SWATCHES.map((sw, idx) => (
                         <button
                           key={sw.name}
                           type="button"
                           onClick={() => setSwatchIdx(idx)}
                           aria-label={`Pilih motif ${sw.name}`}
-                          className={`h-5 w-5 cursor-pointer overflow-hidden rounded-full border ${
+                          className={`h-4.5 w-4.5 cursor-pointer overflow-hidden rounded-full border ${
                             idx === swatchIdx
                               ? "scale-110 border-[#8B5A2B] ring-2 ring-[#8B5A2B]/30"
                               : "border-[#D9C7B0] opacity-75"
@@ -1006,60 +981,62 @@ export function Slide4LiveDemoStage() {
 /* ==========================================================================
    SLIDE 05: PERAN AI, BUKTI MUTU & KALKULATOR BIAYA INTERAKTIF
    ========================================================================== */
-export function Slide5AiCostProof({ beat }: { beat: number }) {
+export function Slide5AiCostProof({ beat: _beat }: { beat: number }) {
+  void _beat;
   const [monthlyFabrics, setMonthlyFabrics] = useState<number>(100);
   const aiMonthlyIdr = monthlyFabrics * AI_KIT_COST_PER_NEW_FABRIC_IDR;
   const totalWithWorkerIdr = aiMonthlyIdr + WORKER_MONTHLY_BASE_IDR;
   const pctOfOneFabric = Math.min(100, Math.round((totalWithWorkerIdr / 1200000) * 100));
-  const highlightCalc = beat >= 1;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3.5">
       <SlideHeading
-        eyebrow="05 · PERAN AI, PENGUJIAN & BIAYA NYATA"
+        eyebrow="05 · KENAPA 3D, PERAN AI & BIAYA NYATA"
         title="AI hanya di bagian yang tepat."
         accentTitle="Biayanya terukur sejak hari pertama."
       />
 
-      <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
-        {/* Left: AI vs 0% AI Discipline + Verification Proof */}
+      <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
+        {/* Left: Why 3D (Shopify +44%/+94%) + AI Discipline + Verification Proof */}
         <GlassPanel
           tone="elevated"
           rounded="3xl"
-          className="flex flex-col justify-between gap-4 p-4 sm:p-5 lg:col-span-6"
+          className="flex flex-col justify-between gap-3 p-4 lg:col-span-6"
         >
-          <div className="space-y-3">
-            <div className="rounded-2xl border border-[#BFE5DF] bg-[#F2FBF9] p-3.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-extrabold text-[#0F766E]">
+          <div className="space-y-2.5">
+            <div className="rounded-2xl border border-[#BFE5DF] bg-[#F2FBF9] p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-extrabold text-[#0F766E]">
                   <Layers className="h-3.5 w-3.5" />
-                  0% AI · DETERMINISTIK &amp; RP 0 / SCAN
+                  0% AI · 3D THREE.JS &amp; RP 0 / SCAN
                 </span>
-                <span className="font-mono text-[10px] font-bold text-[#0F766E]">BROWSER</span>
+                <span className="rounded-full bg-white px-2 py-0.5 font-mono text-[9.5px] font-extrabold text-[#0F766E]">
+                  Shopify: +44% cart · +94% konversi
+                </span>
               </div>
-              <p className="mt-1.5 text-xs font-semibold leading-relaxed text-[#142235]">
-                Pratinjau 3D Three.js (<strong>100% piksel kain asli</strong>), rumus potong
-                sanggit S–XXL, dan template caption dasar. Bebas halusinasi motif.
+              <p className="mt-1 text-xs font-semibold leading-relaxed text-[#142235]">
+                3D 360° memakai <strong>100% piksel kain asli</strong> (bukan 2D satu sisi), plus
+                rumus potong sanggit S-XXL dan template caption. Bebas halusinasi motif.
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[#E7DAC7] bg-[#FCF9F4] p-3.5">
+            <div className="rounded-2xl border border-[#E7DAC7] bg-[#FCF9F4] p-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-extrabold text-[#8B5A2B]">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-extrabold text-[#8B5A2B]">
                   <Sparkles className="h-3.5 w-3.5" />
                   AI TERKENDALI · GUARDRAIL &amp; CACHE
                 </span>
-                <span className="font-mono text-[10px] font-bold text-[#8B5A2B]">TERBATAS</span>
+                <span className="font-mono text-[10px] font-bold text-[#8B5A2B]">SDLC TERUJI</span>
               </div>
-              <p className="mt-1.5 text-xs font-semibold leading-relaxed text-[#142235]">
-                Cek foto buram/gelap &amp; draf cerita (Gemini Vision), plus 4 ilustrasi baju
-                promosi Telegram (OpenRouter) dengan label simulasi, cache Blob, &amp; budget guard.
+              <p className="mt-1 text-xs font-semibold leading-relaxed text-[#142235]">
+                Cek foto buram/gelap (Gemini Vision), Try-On HuggingFace publik (Rp 0), plus 4
+                ilustrasi baju promosi Telegram (OpenRouter) dengan label simulasi &amp; cache Blob.
               </p>
             </div>
           </div>
 
           {/* Engineering Proof Strip */}
-          <div className="space-y-2.5 rounded-2xl border border-[#E5DACB] bg-white p-3.5">
+          <div className="space-y-2 rounded-2xl border border-[#E5DACB] bg-white p-3">
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[#13294B]">
                 BUKTI PENGUJIAN &amp; OBSERVABILITAS
@@ -1075,19 +1052,19 @@ export function Slide5AiCostProof({ beat }: { beat: number }) {
             </div>
 
             <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-xl bg-[#FAF7F2] px-2 py-2">
+              <div className="rounded-xl bg-[#FAF7F2] px-2 py-1.5">
                 <p className="font-mono text-lg font-extrabold tabular-nums text-[#0F766E]">
-                  <CountUp to={20} from={14} duration={0.6} />/20
+                  20/20
                 </p>
                 <p className="text-[10.5px] font-semibold text-[#525D6B]">Golden Eval</p>
               </div>
-              <div className="rounded-xl bg-[#FAF7F2] px-2 py-2">
+              <div className="rounded-xl bg-[#FAF7F2] px-2 py-1.5">
                 <p className="font-mono text-lg font-extrabold tabular-nums text-[#13294B]">
-                  <CountUp to={93} duration={0.6} />/93
+                  93/93
                 </p>
                 <p className="text-[10.5px] font-semibold text-[#525D6B]">Unit Test CI</p>
               </div>
-              <div className="rounded-xl bg-[#FAF7F2] px-2 py-2">
+              <div className="rounded-xl bg-[#FAF7F2] px-2 py-1.5">
                 <p className="font-mono text-lg font-extrabold tabular-nums text-[#8B5A2B]">0%</p>
                 <p className="text-[10.5px] font-semibold text-[#525D6B]">Salah Pakem</p>
               </div>
@@ -1099,9 +1076,7 @@ export function Slide5AiCostProof({ beat }: { beat: number }) {
         <GlassPanel
           tone="azure"
           rounded="3xl"
-          className={`flex flex-col justify-between gap-4 p-4 sm:p-5 lg:col-span-6 transition-all ${
-            highlightCalc ? "ring-2 ring-[#8B5A2B]/35" : ""
-          }`}
+          className="flex flex-col justify-between gap-3 p-4 ring-1 ring-[#8B5A2B]/25 lg:col-span-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#8B5A2B]">
@@ -1113,23 +1088,23 @@ export function Slide5AiCostProof({ beat }: { beat: number }) {
           </div>
 
           <div className="divide-y divide-[#EFE7DB] overflow-hidden rounded-2xl border border-[#EADBC8] bg-white">
-            <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs">
+            <div className="flex items-center justify-between gap-2 px-3.5 py-2 text-xs">
               <span className="font-semibold text-[#142235]">3D 360° &amp; Cek Jahit Pembeli</span>
               <span className="font-mono font-extrabold text-[#0F766E]">Rp 0 / scan</span>
             </div>
-            <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs">
+            <div className="flex items-center justify-between gap-2 px-3.5 py-2 text-xs">
               <span className="font-semibold text-[#142235]">Analisis Foto (Gemini Vision)</span>
               <span className="font-mono font-extrabold text-[#0F766E]">
                 Rp 0 <span className="font-normal text-[#525D6B]">(Free 500/hr)</span>
               </span>
             </div>
-            <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs">
+            <div className="flex items-center justify-between gap-2 px-3.5 py-2 text-xs">
               <span className="font-semibold text-[#142235]">
                 4 Foto Baju AI Telegram (1× kain baru)
               </span>
               <span className="font-mono font-extrabold text-[#8B5A2B]">Rp 2.604 / kain</span>
             </div>
-            <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs">
+            <div className="flex items-center justify-between gap-2 px-3.5 py-2 text-xs">
               <span className="font-semibold text-[#142235]">
                 Ganti Promo / Story / Shopee (Cache)
               </span>
@@ -1138,7 +1113,7 @@ export function Slide5AiCostProof({ beat }: { beat: number }) {
           </div>
 
           {/* Interactive Monthly Estimator */}
-          <div className="space-y-2.5 rounded-2xl border border-[#DFCEB8] bg-white/95 p-3.5">
+          <div className="space-y-2 rounded-2xl border border-[#DFCEB8] bg-white/95 p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold text-[#142235]">
                 Simulasi kain baru / bulan:
@@ -1190,7 +1165,7 @@ export function Slide5AiCostProof({ beat }: { beat: number }) {
               </div>
               <p className="text-[10.5px] font-medium text-[#525D6B]">
                 Perbandingan terhadap 1 lembar batik tulis tengah (Rp 1.200.000). Rentang jual
-                Giriloyo Rp 800 rb – 2,5 jt.
+                Giriloyo Rp 800 rb sampai 2,5 jt.
               </p>
             </div>
           </div>
@@ -1204,29 +1179,31 @@ export function Slide5AiCostProof({ beat }: { beat: number }) {
    SLIDE 06: KELANJUTAN PROYEK GIRILOYO (3-STATION TRANSIT ROADMAP)
    ========================================================================== */
 export function Slide6RoadmapGiriloyo({
-  beat,
-  onSelectBeat,
+  beat: _beat,
+  onSelectBeat: _onSelectBeat,
 }: {
   beat: number;
   onSelectBeat: (b: number) => void;
 }) {
-  const activeIdx = Math.min(ROADMAP_STATIONS.length - 1, Math.max(0, beat));
+  void _beat;
+  void _onSelectBeat;
+  const [activeIdx, setActiveIdx] = useState(0);
   const station = ROADMAP_STATIONS[activeIdx];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <SlideHeading
         eyebrow="06 · KELANJUTAN PROYEK · DARI IZIN PILOT KE EKOSISTEM DESA"
-        title="Dimulai dari 1–2 kain ber-QR"
+        title="Dimulai dari 1-2 kain ber-QR"
         accentTitle="di Galeri Giriloyo."
       />
 
-      {/* 3-Station Transit Rail (harness routeSVG inspired) */}
+      {/* 3-Station Transit Rail */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <GlassPanel
           tone="elevated"
           rounded="3xl"
-          className="flex flex-col justify-between gap-4 p-4 sm:p-5 lg:col-span-8"
+          className="flex flex-col justify-between gap-3 p-4 lg:col-span-8"
         >
           {/* Horizontal station tabs */}
           <div className="relative">
@@ -1242,11 +1219,11 @@ export function Slide6RoadmapGiriloyo({
                   <button
                     key={st.id}
                     type="button"
-                    onClick={() => onSelectBeat(idx)}
-                    className={`relative flex cursor-pointer flex-col items-start rounded-2xl border p-3 text-left transition-all ${
+                    onClick={() => setActiveIdx(idx)}
+                    className={`relative flex cursor-pointer flex-col items-start rounded-2xl border p-2.5 text-left transition-all ${
                       isActive
                         ? "border-[#0F766E] bg-white shadow-sm"
-                        : "border-[#EADBC8] bg-[#FCF9F4] opacity-75 hover:opacity-100"
+                        : "border-[#EADBC8] bg-[#FCF9F4] opacity-80 hover:opacity-100"
                     }`}
                   >
                     <div className="flex items-center gap-2">
@@ -1261,7 +1238,7 @@ export function Slide6RoadmapGiriloyo({
                         {st.horizon}
                       </span>
                     </div>
-                    <p className="mt-2 line-clamp-2 text-xs font-extrabold text-[#142235]">
+                    <p className="mt-1.5 line-clamp-2 text-xs font-extrabold text-[#142235]">
                       {st.title}
                     </p>
                   </button>
@@ -1278,7 +1255,7 @@ export function Slide6RoadmapGiriloyo({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.26, ease: EXPO_OUT }}
-              className="space-y-3 rounded-2xl border border-[#E7DAC7] bg-[#FCF9F4] p-4"
+              className="space-y-2.5 rounded-2xl border border-[#E7DAC7] bg-[#FCF9F4] p-3.5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono text-[10px] font-extrabold tracking-[0.08em] text-[#0F766E]">
@@ -1289,15 +1266,15 @@ export function Slide6RoadmapGiriloyo({
                 </span>
               </div>
 
-              <h3 className="text-base font-extrabold text-[#142235] sm:text-lg">
+              <h3 className="text-base font-extrabold text-[#142235]">
                 {station.title}
               </h3>
 
-              <ul className="space-y-1.5">
+              <ul className="space-y-1">
                 {station.bullets.map((bullet) => (
                   <li
                     key={bullet}
-                    className="flex items-start gap-2 text-xs font-medium leading-relaxed text-[#334155] sm:text-[13px]"
+                    className="flex items-start gap-2 text-xs font-medium leading-relaxed text-[#334155]"
                   >
                     <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0F766E]" />
                     <span>{bullet}</span>
@@ -1312,14 +1289,14 @@ export function Slide6RoadmapGiriloyo({
         <GlassPanel
           tone="emerald"
           rounded="3xl"
-          className="flex flex-col justify-between gap-3.5 p-4 sm:p-5 lg:col-span-4"
+          className="flex flex-col justify-between gap-3 p-4 lg:col-span-4"
         >
           <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#0F766E]">
             LOKASI PILOT · GIRILOYO
           </span>
 
-          <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-1">
-            <div className="relative h-[112px] overflow-hidden rounded-2xl border border-[#C6E5DF] bg-white">
+          <div className="grid grid-cols-2 gap-2 lg:grid-cols-1">
+            <div className="relative h-[96px] overflow-hidden rounded-2xl border border-[#C6E5DF] bg-white">
               <img
                 src="/dokumentasi/plang-giriloyo.jpg"
                 alt="Plang lokasi Sentra Batik Tulis Giriloyo Wukirsari"
@@ -1329,23 +1306,23 @@ export function Slide6RoadmapGiriloyo({
                 Kampung Batik Giriloyo
               </span>
             </div>
-            <div className="relative h-[112px] overflow-hidden rounded-2xl border border-[#C6E5DF] bg-white">
+            <div className="relative h-[96px] overflow-hidden rounded-2xl border border-[#C6E5DF] bg-white">
               <img
                 src="/dokumentasi/galeri-rak-giriloyo.jpg"
                 alt="Rak pajangan kain batik tulis di Galeri Paguyuban Giriloyo"
                 className="h-full w-full object-cover"
               />
               <span className="absolute bottom-1.5 left-2 rounded-md bg-black/65 px-2 py-0.5 font-mono text-[9.5px] font-bold text-white">
-                Rak Galeri · Uji 1–2 Kain QR
+                Rak Galeri · Uji 1-2 Kain QR
               </span>
             </div>
           </div>
 
-          <div className="space-y-2 pt-1">
+          <div className="space-y-1.5">
             <Link
               href="/"
               target="_blank"
-              className="glass-interactive flex w-full items-center justify-center gap-1.5 rounded-full bg-[#13294B] px-4 py-2 font-mono text-[11px] font-bold text-white"
+              className="glass-interactive flex w-full items-center justify-center gap-1.5 rounded-full bg-[#13294B] px-4 py-1.5 font-mono text-[11px] font-bold text-white"
             >
               <span>sanggit-wukirsari.vercel.app</span>
               <ExternalLink className="h-3 w-3" />
@@ -1361,15 +1338,15 @@ export function Slide6RoadmapGiriloyo({
       <GlassPanel
         tone="subtle"
         rounded="2xl"
-        className="flex flex-col items-center justify-between gap-2 px-4 py-2 text-[11px] sm:flex-row"
+        className="flex flex-col items-center justify-between gap-2 px-4 py-1.5 text-[11px] sm:flex-row"
       >
         <div className="flex items-center gap-2 text-[#142235]">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#0F766E]" />
           <span>
             <strong className="text-[#0F766E]">Live hari ini:</strong> Bot 5 Kartu + Promo, 3D
             360°, Try-On, Cek Jahit WA, Kit /pasar, /api/traces.{" "}
-            <strong className="text-[#8B5A2B]">Tahap lanjut:</strong> Foto Clean AI (billing
-            Gemini) &amp; stok live (Bulan 2).
+            <strong className="text-[#8B5A2B]">Tahap lanjut:</strong> migrasi WhatsApp API &amp;
+            stok live (Bulan 2).
           </span>
         </div>
         <span className="shrink-0 font-mono text-[10.5px] font-bold text-[#8B5A2B]">
@@ -1385,17 +1362,17 @@ export function Slide6RoadmapGiriloyo({
    ========================================================================== */
 const PRIMARY_CITATIONS = [
   {
-    metric: "Rp 800 rb – 2,5 jt",
-    detail: "Harga batik tulis manual (2–3 bln; 2× batik & 2× warna)",
+    metric: "Rp 800 rb - 2,5 jt",
+    detail: "Harga batik tulis manual (2-3 bln; 2× batik & 2× warna)",
     source: "W2 · 10 Des",
   },
   {
-    metric: "2,5 m × 1,05–1,10 m",
+    metric: "2,5 m × 1,05-1,10 m",
     detail: "Ukuran standar kain lembaran (cukup sampai XXL)",
     source: "W2 · 10 Des",
   },
   {
-    metric: "~100–125 ptg / bln",
+    metric: "~100-125 ptg / bln",
     detail: "Penjualan galeri Paguyuban (Nov: 120; puncak ~200)",
     source: "W1 & W2",
   },
@@ -1406,12 +1383,12 @@ const PRIMARY_CITATIONS = [
   },
   {
     metric: "Rp 250 rb / baju",
-    detail: "Jasa jahit mitra desa (vs Rp 500–700 rb di luar desa)",
+    detail: "Jasa jahit mitra desa (vs Rp 500-700 rb di luar desa)",
     source: "W2 · 10 Des",
   },
   {
     metric: "1 dari 35 pengurus",
-    detail: "Penggerak digital harian; pola kaca fisik; izin uji 1–2 kain",
+    detail: "Penggerak digital harian; pola kaca fisik; izin uji 1-2 kain",
     source: "W1 & W2",
   },
 ] as const;
@@ -1445,21 +1422,21 @@ const EXTERNAL_CITATIONS = [
 
 export function Slide7DataSourcesAppendix() {
   return (
-    <div className="space-y-4">
-      <div className="max-w-4xl space-y-1.5">
+    <div className="space-y-3">
+      <div className="max-w-5xl space-y-1">
         <p className="glacial-eyebrow">07 · Lampiran Q&amp;A (Sumber Data &amp; Tautan Langsung)</p>
         <h2 className="glacial-h2">
           Semua angka berasal dari lapangan, data resmi, dan log sistem.
         </h2>
       </div>
 
-      <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-stretch gap-3.5 lg:grid-cols-12">
         <GlassPanel
           tone="elevated"
-          className="flex flex-col justify-between gap-2.5 p-4 lg:col-span-6"
+          className="flex flex-col justify-between gap-2 p-3.5 lg:col-span-6"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#0F766E]">
+            <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#0F766E]">
               DATA PRIMER · WAWANCARA GIRILOYO (10 DES 2026)
             </span>
             <Link
@@ -1476,12 +1453,12 @@ export function Slide7DataSourcesAppendix() {
             {PRIMARY_CITATIONS.map((row) => (
               <div
                 key={row.metric}
-                className="grid grid-cols-12 items-center gap-2 px-3 py-2 text-xs"
+                className="grid grid-cols-12 items-center gap-2 px-3 py-1.5 text-xs"
               >
-                <span className="col-span-4 font-mono text-[11.5px] font-extrabold text-[#142235]">
+                <span className="col-span-4 font-mono text-[11px] font-extrabold text-[#142235]">
                   {row.metric}
                 </span>
-                <span className="col-span-5 text-[11.5px] leading-snug text-[#475569] sm:col-span-6">
+                <span className="col-span-5 text-[11px] leading-snug text-[#475569] sm:col-span-6">
                   {row.detail}
                 </span>
                 <span className="col-span-3 whitespace-nowrap text-right font-mono text-[10px] font-semibold text-[#0F766E] sm:col-span-2">
@@ -1494,10 +1471,10 @@ export function Slide7DataSourcesAppendix() {
 
         <GlassPanel
           tone="azure"
-          className="flex flex-col justify-between gap-2.5 p-4 lg:col-span-6"
+          className="flex flex-col justify-between gap-2 p-3.5 lg:col-span-6"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#8B5A2B]">
+            <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#8B5A2B]">
               SUMBER RESMI, RISET ONLINE &amp; BUKTI SISTEM
             </span>
             <span className="shrink-0 rounded-full bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#8B5A2B]">
@@ -1505,14 +1482,14 @@ export function Slide7DataSourcesAppendix() {
             </span>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             {EXTERNAL_CITATIONS.map((item) => (
               <a
                 key={item.tag}
                 href={item.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group block rounded-xl border border-[#EFE7DB] bg-white/95 px-3 py-2 transition-all hover:border-[#8B5A2B]/55 hover:bg-white hover:shadow-xs"
+                className="group block rounded-xl border border-[#EFE7DB] bg-white/95 px-3 py-1.5 transition-all hover:border-[#8B5A2B]/55 hover:bg-white hover:shadow-xs"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-[10px] font-extrabold tracking-[0.06em] text-[#8B5A2B]">
@@ -1523,13 +1500,13 @@ export function Slide7DataSourcesAppendix() {
                     <ExternalLink className="h-2.5 w-2.5 shrink-0" />
                   </span>
                 </div>
-                <p className="mt-0.5 text-[11.5px] font-semibold leading-snug text-[#142235]">
+                <p className="mt-0.5 text-[11px] font-semibold leading-snug text-[#142235]">
                   {item.metric}
                 </p>
               </a>
             ))}
 
-            <div className="rounded-xl border border-[#EFE7DB] bg-white/95 px-3 py-2">
+            <div className="rounded-xl border border-[#EFE7DB] bg-white/95 px-3 py-1.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono text-[10px] font-extrabold tracking-[0.06em] text-[#0F766E]">
                   BUKTI SISTEM SANGGIT
@@ -1554,7 +1531,7 @@ export function Slide7DataSourcesAppendix() {
                   </Link>
                 </div>
               </div>
-              <p className="mt-0.5 text-[11.5px] font-semibold leading-snug text-[#142235]">
+              <p className="mt-0.5 text-[11px] font-semibold leading-snug text-[#142235]">
                 20/20 Eval (0% salah motif) · 93/93 Vitest CI · Rp 2.604/kain baru · Rp 0/scan 3D
               </p>
             </div>
@@ -1565,7 +1542,7 @@ export function Slide7DataSourcesAppendix() {
       <GlassPanel
         tone="subtle"
         rounded="2xl"
-        className="flex flex-col gap-1.5 px-4 py-2 text-[11px] lg:flex-row lg:items-center lg:justify-between"
+        className="flex flex-col gap-1.5 px-4 py-1.5 text-[11px] lg:flex-row lg:items-center lg:justify-between"
       >
         <div className="flex items-center gap-2 text-[#142235]">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#8B5A2B]" />
